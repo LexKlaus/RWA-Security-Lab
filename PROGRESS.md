@@ -47,7 +47,7 @@ Last updated: 2026-12-15 (end of Phase 1). Rules: only executed tests are report
 | Slither 0.11.6 | `slither . --filter-paths lib/ --fail-medium` | **0 results** (1 contract, 102 detectors; tests/scripts excluded by Slither's Foundry defaults) | [slither.txt](docs/reports/phase-1-evidence/slither.txt) |
 | Semgrep 1.189.0 (5 project rules) | `semgrep scan --config .semgrep/ --error` | **0 findings** on 93 files (after fixing 1 true positive, see §5) | [semgrep.txt](docs/reports/phase-1-evidence/semgrep.txt) |
 | Semgrep rule self-test (SEC-SG-01) | `infrastructure/scripts/semgrep-rule-selftest.sh` | **Pass** - all 5 rules fire on bad fixtures | [semgrep-rule-selftest.txt](docs/reports/phase-1-evidence/semgrep-rule-selftest.txt) |
-| Gitleaks 8.30.1 | `gitleaks git . --config .gitleaks.toml --redact` | see [gitleaks.txt](docs/reports/phase-1-evidence/gitleaks.txt) | [gitleaks.txt](docs/reports/phase-1-evidence/gitleaks.txt) |
+| Gitleaks 8.30.1 | `gitleaks git . --config .gitleaks.toml --redact` | **no leaks found** (history of the Phase 1 commit) | [gitleaks.txt](docs/reports/phase-1-evidence/gitleaks.txt) |
 | Mermaid syntax (DOC-MM-01) | `make diagrams` | **11 parsed, 0 failed** | [mermaid-check.txt](docs/reports/phase-1-evidence/mermaid-check.txt) |
 | Ruff (root tools, backend) | `ruff check`, `ruff format --check` | clean | - |
 | `forge fmt --check` | contracts | clean | - |
