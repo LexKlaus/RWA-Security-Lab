@@ -1,0 +1,19 @@
+run at 2026-12-15T16:32:55Z
+ Container rwa-security-lab-postgres-1 Removing 
+ Container rwa-security-lab-postgres-1 Removed 
+ Volume rwa-security-lab_pgdata Removing 
+ Network rwa-security-lab_lab Removing 
+ Volume rwa-security-lab_pgdata Removed 
+ Network rwa-security-lab_lab Removed 
+docker image rm rwa-lab/anvil:foundry-v1.10.1 rwa-lab/backend:0.1.0
+Untagged: rwa-lab/anvil:foundry-v1.10.1
+Deleted: sha256:49bb96a9301957bd843f77ea3e8c96bd5acc1081dd9dcc6d376a9c3a293c895f
+Untagged: rwa-lab/backend:0.1.0
+Deleted: sha256:aec1fbbd0e20e6715524c3044b8de73047e6dc7a5301ce12c67a23d3588f231d
+rm -rf contracts/out contracts/cache contracts/broadcast .venv backend/.venv .pytest_cache backend/.pytest_cache tools/mermaid-check/node_modules
+--- after cleanup ---
+containers: 0
+volumes: 0
+lab images: 0
+ls: cannot access '.venv': No such file or directory
+ls: cannot access 'contracts/out': No such file or directory

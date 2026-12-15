@@ -49,6 +49,7 @@ Last updated: 2026-12-15 (end of Phase 1). Rules: only executed tests are report
 | Semgrep rule self-test (SEC-SG-01) | `infrastructure/scripts/semgrep-rule-selftest.sh` | **Pass** - all 5 rules fire on bad fixtures | [semgrep-rule-selftest.txt](docs/reports/phase-1-evidence/semgrep-rule-selftest.txt) |
 | Gitleaks 8.30.1 | `gitleaks git . --config .gitleaks.toml --redact` | **no leaks found** (history of the Phase 1 commit) | [gitleaks.txt](docs/reports/phase-1-evidence/gitleaks.txt) |
 | Mermaid syntax (DOC-MM-01) | `make diagrams` | **11 parsed, 0 failed** | [mermaid-check.txt](docs/reports/phase-1-evidence/mermaid-check.txt) |
+| Cleanup procedure | `make clean` | **0** lab containers, volumes and images left; build artefacts removed | [cleanup.txt](docs/reports/phase-1-evidence/cleanup.txt) |
 | Ruff (root tools, backend) | `ruff check`, `ruff format --check` | clean | - |
 | `forge fmt --check` | contracts | clean | - |
 
