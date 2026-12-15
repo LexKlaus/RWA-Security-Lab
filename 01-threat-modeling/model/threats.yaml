@@ -1,0 +1,675 @@
+# STRIDE threat catalogue.
+# Ratings: likelihood (L) and impact (I) on 1-5. inherent = before lab controls; target_residual = expected
+# rating ONCE the listed controls are implemented AND verified. In Phase 1 almost all controls are planned,
+# so the CURRENT residual risk equals the inherent risk. Do not read target_residual as achieved.
+# impact_dims: C confidentiality, I integrity, A availability, O ownership-record integrity.
+threats:
+  # ---------------- Issuance, supply and reserves ----------------
+  - id: TM-001
+    title: Unauthorised minting through a compromised minter key
+    stride: Elevation of Privilege
+    component: CT-TOKEN
+    flows: [DF-11]
+    boundaries: [TB-05, TB-08]
+    assets: [A-TOKEN-LEDGER, A-PRIVILEGED-KEYS]
+    description: An attacker who obtains the minter key mints tokens with no underlying bond, diluting all holders and breaking the 1:1 claim on reserves.
+    impact_dims: [I, O]
+    likelihood: 3
+    impact: 5
+    controls: [CTL-36, CTL-03, CTL-11, CTL-29, CTL-07, CTL-41]
+    target_residual: {likelihood: 1, impact: 4}
+    module: "05"
+  - id: TM-002
+    title: Issuance not backed by eligible reserves
+    stride: Tampering
+    component: SVC-RECON
+    flows: [DF-06, DF-11]
+    boundaries: [TB-04]
+    assets: [A-TOKEN-LEDGER, A-CUSTODY-RECORDS, A-RESERVE-ATTESTATION]
+    description: Tokens are issued against reserves that are ineligible, already pledged or not yet settled at the custodian, so supply exceeds backing.
+    impact_dims: [I, O]
+    likelihood: 3
+    impact: 5
+    controls: [CTL-11, CTL-12, CTL-13, CTL-29]
+    target_residual: {likelihood: 1, impact: 4}
+    module: "02"
+  - id: TM-003
+    title: Forged or altered custodian holdings statement
+    stride: Spoofing
+    component: SVC-CUSTODIAN
+    flows: [DF-05]
+    boundaries: [TB-06]
+    assets: [A-CUSTODY-RECORDS]
+    description: An attacker or faulty integration injects a statement that appears to come from the custodian, inflating reported reserves.
+    impact_dims: [I, O]
+    likelihood: 3
+    impact: 5
+    controls: [CTL-12, CTL-13, CTL-28]
+    target_residual: {likelihood: 1, impact: 4}
+    module: "02"
+  - id: TM-004
+    title: Stale reserve attestation accepted as current
+    stride: Tampering
+    component: CT-RESERVE
+    flows: [DF-06]
+    boundaries: [TB-04]
+    assets: [A-RESERVE-ATTESTATION]
+    description: An old Merkle root continues to authorise issuance after reserves have been reduced, because freshness is not enforced.
+    impact_dims: [I, O]
+    likelihood: 4
+    impact: 4
+    controls: [CTL-12, CTL-11, CTL-29]
+    target_residual: {likelihood: 2, impact: 3}
+    module: "02"
+  - id: TM-005
+    title: Duplicate or double-counted reserve records
+    stride: Tampering
+    component: SVC-ASSET-REGISTRY
+    flows: [DF-05, DF-06]
+    boundaries: [TB-06]
+    assets: [A-CUSTODY-RECORDS, A-RESERVE-ATTESTATION]
+    description: The same bond position appears twice (or under two programmes), so reserve totals are overstated while every individual record looks valid.
+    impact_dims: [I, O]
+    likelihood: 3
+    impact: 4
+    controls: [CTL-13, CTL-12]
+    target_residual: {likelihood: 1, impact: 3}
+    module: "02"
+  - id: TM-006
+    title: Overstated assurance from proof-of-reserve
+    stride: Repudiation
+    component: CT-RESERVE
+    flows: [DF-06]
+    boundaries: [TB-10]
+    assets: [A-RESERVE-ATTESTATION, A-LEGAL-ENTITLEMENT]
+    description: Stakeholders treat a Merkle attestation as proof of solvency, although it only proves inclusion in a dataset the custodian chose to publish; liabilities and encumbrances are not covered.
+    impact_dims: [I, O]
+    likelihood: 4
+    impact: 3
+    controls: [CTL-34, CTL-13, CTL-12]
+    target_residual: {likelihood: 2, impact: 3}
+    module: "02"
+  # ---------------- Identity and compliance ----------------
+  - id: TM-007
+    title: Transfer to an unverified or ineligible investor
+    stride: Elevation of Privilege
+    component: CT-COMPLIANCE
+    flows: [DF-12]
+    boundaries: [TB-07]
+    assets: [A-TOKEN-LEDGER, A-KYC-CLAIMS]
+    description: A holder sends restricted tokens to an address with no valid identity or from a prohibited jurisdiction because the receive-side check is missing or bypassable (e.g. via transferFrom, mint or vault share paths).
+    impact_dims: [I, O]
+    likelihood: 4
+    impact: 4
+    controls: [CTL-09, CTL-08, CTL-29]
+    target_residual: {likelihood: 1, impact: 4}
+    module: "03"
+  - id: TM-008
+    title: Expired or revoked KYC claim still grants eligibility
+    stride: Elevation of Privilege
+    component: CT-IDENTITY-REGISTRY
+    flows: [DF-04, DF-12]
+    boundaries: [TB-07]
+    assets: [A-KYC-CLAIMS]
+    description: Claims are checked for existence but not expiry or revocation, so an investor whose eligibility lapsed keeps receiving tokens.
+    impact_dims: [I]
+    likelihood: 4
+    impact: 3
+    controls: [CTL-08, CTL-09, CTL-29]
+    target_residual: {likelihood: 1, impact: 3}
+    module: "03"
+  - id: TM-009
+    title: Rogue or compromised claim issuer
+    stride: Spoofing
+    component: CT-IDENTITY-REGISTRY
+    flows: [DF-04]
+    boundaries: [TB-08]
+    assets: [A-KYC-CLAIMS]
+    description: A claim issuer key that is not (or no longer) trusted issues eligibility claims for attacker-controlled wallets.
+    impact_dims: [I, O]
+    likelihood: 3
+    impact: 4
+    controls: [CTL-08, CTL-01, CTL-29]
+    target_residual: {likelihood: 1, impact: 4}
+    module: "03"
+  - id: TM-010
+    title: Unauthorised modification of identity records
+    stride: Tampering
+    component: CT-IDENTITY-REGISTRY
+    flows: [DF-04]
+    boundaries: [TB-07, TB-08]
+    assets: [A-KYC-CLAIMS, A-TOKEN-LEDGER]
+    description: An account without the registry agent role binds, re-binds or deletes wallet-to-identity links, enabling ownership hijack or denial of service against an investor.
+    impact_dims: [I, O, A]
+    likelihood: 3
+    impact: 4
+    controls: [CTL-01, CTL-02, CTL-28]
+    target_residual: {likelihood: 1, impact: 3}
+    module: "03"
+  - id: TM-011
+    title: Personal data written on-chain
+    stride: Information Disclosure
+    component: CT-IDENTITY-REGISTRY
+    flows: [DF-04]
+    boundaries: [TB-04]
+    assets: [A-INVESTOR-PII]
+    description: Names, dates of birth or document numbers (or unsalted hashes of them) are stored on an immutable public ledger and cannot be erased.
+    impact_dims: [C]
+    likelihood: 3
+    impact: 4
+    controls: [CTL-10, CTL-31]
+    target_residual: {likelihood: 1, impact: 4}
+    module: "03"
+  - id: TM-012
+    title: Forged KYC provider webhook
+    stride: Spoofing
+    component: SVC-KYC
+    flows: [DF-03]
+    boundaries: [TB-06]
+    assets: [A-KYC-CLAIMS]
+    description: An attacker posts a fake "KYC approved" webhook to the platform, causing an eligibility claim to be issued without verification.
+    impact_dims: [I]
+    likelihood: 4
+    impact: 4
+    controls: [CTL-25, CTL-23, CTL-28]
+    target_residual: {likelihood: 1, impact: 3}
+    module: "09"
+  # ---------------- Signing, approvals and keys ----------------
+  - id: TM-013
+    title: Signature replay across transactions, chains or contracts
+    stride: Spoofing
+    component: SVC-SIGNER
+    flows: [DF-10, DF-11]
+    boundaries: [TB-05]
+    assets: [A-APPROVAL-RECORDS, A-TOKEN-LEDGER]
+    description: A valid approval signature is replayed with a reused nonce, after expiry, on a different chain id or against a different contract address.
+    impact_dims: [I, O]
+    likelihood: 3
+    impact: 5
+    controls: [CTL-04, CTL-28]
+    target_residual: {likelihood: 1, impact: 4}
+    module: "04"
+  - id: TM-014
+    title: Approver signs a different transaction than displayed (blind signing)
+    stride: Tampering
+    component: SVC-APPROVAL
+    flows: [DF-09, DF-10]
+    boundaries: [TB-02, TB-05]
+    assets: [A-APPROVAL-RECORDS, A-PRIVILEGED-KEYS]
+    description: A compromised front end or service shows approvers a benign payload while the signer receives a malicious one (changed recipient, amount or target function).
+    impact_dims: [I, O]
+    likelihood: 3
+    impact: 5
+    controls: [CTL-05, CTL-03, CTL-36, CTL-28]
+    target_residual: {likelihood: 2, impact: 4}
+    module: "04"
+  - id: TM-015
+    title: Insufficient or duplicate approvals counted as quorum
+    stride: Elevation of Privilege
+    component: SVC-APPROVAL
+    flows: [DF-09]
+    boundaries: [TB-02]
+    assets: [A-APPROVAL-RECORDS]
+    description: The same approver is counted twice, the requester approves their own request, or a quorum threshold can be lowered by one person.
+    impact_dims: [I]
+    likelihood: 3
+    impact: 4
+    controls: [CTL-03, CTL-02, CTL-28]
+    target_residual: {likelihood: 1, impact: 3}
+    module: "04"
+  - id: TM-016
+    title: Extraction of signing keys from the signer
+    stride: Information Disclosure
+    component: SVC-SIGNER
+    flows: [DF-10]
+    boundaries: [TB-05]
+    assets: [A-PRIVILEGED-KEYS]
+    description: Keys stored in software (environment variables, files, memory dumps) are exfiltrated, giving the attacker every role the key holds.
+    impact_dims: [C, I, O]
+    likelihood: 3
+    impact: 5
+    controls: [CTL-36, CTL-27, CTL-02, CTL-29, CTL-30]
+    target_residual: {likelihood: 2, impact: 4}
+    module: "04"
+  - id: TM-017
+    title: Signer used as an oracle to sign arbitrary payloads
+    stride: Elevation of Privilege
+    component: SVC-SIGNER
+    flows: [DF-10]
+    boundaries: [TB-05]
+    assets: [A-PRIVILEGED-KEYS]
+    description: Any internal service can ask the signer to sign anything, so compromise of one low-value service yields privileged transactions.
+    impact_dims: [I, O]
+    likelihood: 3
+    impact: 5
+    controls: [CTL-36, CTL-05, CTL-03, CTL-28]
+    target_residual: {likelihood: 1, impact: 4}
+    module: "04"
+  # ---------------- Governance and access control ----------------
+  - id: TM-018
+    title: Single administrator holds all roles
+    stride: Elevation of Privilege
+    component: CT-GOVERNANCE
+    flows: [DF-14]
+    boundaries: [TB-08]
+    assets: [A-CONTRACT-AUTHORITY]
+    description: DEFAULT_ADMIN_ROLE (or one EOA) can grant itself minter, pauser and oracle roles, defeating separation of duties.
+    impact_dims: [I, O]
+    likelihood: 4
+    impact: 5
+    controls: [CTL-02, CTL-01, CTL-06, CTL-29]
+    target_residual: {likelihood: 1, impact: 4}
+    module: "05"
+  - id: TM-019
+    title: Malicious or faulty contract upgrade
+    stride: Tampering
+    component: CT-GOVERNANCE
+    flows: [DF-14, DF-19]
+    boundaries: [TB-08, TB-11]
+    assets: [A-CONTRACT-AUTHORITY, A-TOKEN-LEDGER]
+    description: An upgrade replaces logic or corrupts the storage layout, changing balances or removing compliance checks, with no time for holders or the issuer's control functions to react.
+    impact_dims: [I, O, A]
+    likelihood: 3
+    impact: 5
+    controls: [CTL-06, CTL-35, CTL-03, CTL-31]
+    target_residual: {likelihood: 1, impact: 4}
+    module: "05"
+  - id: TM-020
+    title: Pause function abused or unavailable
+    stride: Denial of Service
+    component: CT-GOVERNANCE
+    flows: [DF-14]
+    boundaries: [TB-08]
+    assets: [A-TOKEN-LEDGER, A-REDEMPTIONS]
+    description: A compromised pauser freezes transfers and redemptions indefinitely, or the pause cannot be triggered quickly during an incident because it sits behind the timelock.
+    impact_dims: [A]
+    likelihood: 3
+    impact: 4
+    controls: [CTL-07, CTL-02, CTL-30]
+    target_residual: {likelihood: 2, impact: 3}
+    module: "05"
+  - id: TM-021
+    title: Privileged action without attributable record
+    stride: Repudiation
+    component: CT-GOVERNANCE
+    flows: [DF-14, DF-17]
+    boundaries: [TB-02, TB-08]
+    assets: [A-AUDIT-LOGS, A-CONTRACT-AUTHORITY]
+    description: Role grants, parameter changes or forced transfers happen through shared accounts or without events, so no one can be held accountable.
+    impact_dims: [I]
+    likelihood: 3
+    impact: 3
+    controls: [CTL-28, CTL-02, CTL-29, CTL-41]
+    target_residual: {likelihood: 1, impact: 3}
+    module: "05"
+  # ---------------- Oracle and valuation ----------------
+  - id: TM-022
+    title: Stale NAV used for issuance or redemption pricing
+    stride: Tampering
+    component: CT-ORACLE-ADAPTER
+    flows: [DF-08]
+    boundaries: [TB-04]
+    assets: [A-VALUATION, A-REDEMPTIONS]
+    description: The oracle stops updating and the last value keeps being used, so investors redeem or subscribe at a wrong price.
+    impact_dims: [I]
+    likelihood: 4
+    impact: 4
+    controls: [CTL-14, CTL-15, CTL-29]
+    target_residual: {likelihood: 2, impact: 3}
+    module: "06"
+  - id: TM-023
+    title: Manipulated or erroneous valuation update
+    stride: Tampering
+    component: SVC-VALUATION
+    flows: [DF-07, DF-08]
+    boundaries: [TB-06, TB-08]
+    assets: [A-VALUATION]
+    description: A compromised oracle operator or bad source price pushes a NAV far outside plausible bounds (fat-finger, decimal error, malicious).
+    impact_dims: [I]
+    likelihood: 3
+    impact: 5
+    controls: [CTL-14, CTL-15, CTL-03, CTL-29]
+    target_residual: {likelihood: 1, impact: 4}
+    module: "06"
+  - id: TM-024
+    title: Decimal or unit mismatch in valuation
+    stride: Tampering
+    component: CT-ORACLE-ADAPTER
+    flows: [DF-08]
+    boundaries: [TB-04]
+    assets: [A-VALUATION, A-TOKEN-LEDGER]
+    description: Price feeds with 8 decimals are combined with 18-decimal tokens without normalisation, mis-pricing by orders of magnitude.
+    impact_dims: [I]
+    likelihood: 3
+    impact: 5
+    controls: [CTL-14, CTL-18]
+    target_residual: {likelihood: 1, impact: 4}
+    module: "06"
+  - id: TM-025
+    title: Oracle unavailability halts operations without a safe state
+    stride: Denial of Service
+    component: CT-ORACLE-ADAPTER
+    flows: [DF-08]
+    boundaries: [TB-04]
+    assets: [A-VALUATION, A-REDEMPTIONS]
+    description: When valuation is missing the system either reverts unpredictably or, worse, continues with defaults, instead of entering a documented safe state.
+    impact_dims: [A, I]
+    likelihood: 3
+    impact: 3
+    controls: [CTL-15, CTL-30]
+    target_residual: {likelihood: 2, impact: 2}
+    module: "06"
+  # ---------------- Vault and redemption ----------------
+  - id: TM-026
+    title: Redemption settled twice
+    stride: Tampering
+    component: CT-VAULT
+    flows: [DF-13]
+    boundaries: [TB-07]
+    assets: [A-REDEMPTIONS, A-TOKEN-LEDGER]
+    description: A redemption request is claimed or settled more than once (reentrancy, missing state transition, replayed off-chain approval), paying out assets twice.
+    impact_dims: [I, O]
+    likelihood: 3
+    impact: 5
+    controls: [CTL-16, CTL-18, CTL-28]
+    target_residual: {likelihood: 1, impact: 4}
+    module: "07"
+  - id: TM-027
+    title: Share price manipulation through donation or rounding
+    stride: Tampering
+    component: CT-VAULT
+    flows: [DF-13]
+    boundaries: [TB-07]
+    assets: [A-TOKEN-LEDGER]
+    description: Classic ERC-4626 inflation attack or rounding in the wrong direction lets an attacker extract value from other depositors.
+    impact_dims: [I]
+    likelihood: 3
+    impact: 4
+    controls: [CTL-18, CTL-09]
+    target_residual: {likelihood: 1, impact: 3}
+    module: "07"
+  - id: TM-028
+    title: Redemption run exceeding available liquidity
+    stride: Denial of Service
+    component: CT-VAULT
+    flows: [DF-13]
+    boundaries: [TB-07, TB-10]
+    assets: [A-REDEMPTIONS]
+    description: Requests exceed the liquid portion of reserves; without caps and queuing the vault becomes insolvent for late redeemers.
+    impact_dims: [A, O]
+    likelihood: 3
+    impact: 4
+    controls: [CTL-17, CTL-16, CTL-29]
+    target_residual: {likelihood: 2, impact: 3}
+    module: "07"
+  - id: TM-029
+    title: Pending redemption requests not traceable
+    stride: Repudiation
+    component: CT-VAULT
+    flows: [DF-13]
+    boundaries: [TB-07]
+    assets: [A-REDEMPTIONS, A-AUDIT-LOGS]
+    description: Requests lack unique identifiers and lifecycle events, so disputes about whether an investor asked to redeem cannot be resolved.
+    impact_dims: [I]
+    likelihood: 3
+    impact: 3
+    controls: [CTL-16, CTL-28]
+    target_residual: {likelihood: 1, impact: 2}
+    module: "07"
+  # ---------------- Cross-chain ----------------
+  - id: TM-030
+    title: Replayed or duplicated cross-chain settlement message
+    stride: Spoofing
+    component: CT-SETTLEMENT
+    flows: [DF-15]
+    boundaries: [TB-09]
+    assets: [A-XCHAIN-MESSAGES, A-TOKEN-LEDGER]
+    description: The same lock or burn message is delivered twice, minting twice on the destination chain.
+    impact_dims: [I, O]
+    likelihood: 3
+    impact: 5
+    controls: [CTL-19, CTL-20]
+    target_residual: {likelihood: 1, impact: 4}
+    module: "08"
+  - id: TM-031
+    title: Forged cross-chain message from an unauthorised relayer
+    stride: Spoofing
+    component: SVC-RELAYER
+    flows: [DF-15]
+    boundaries: [TB-09]
+    assets: [A-XCHAIN-MESSAGES, A-TOKEN-LEDGER]
+    description: Destination contract accepts a message that was never emitted on the source chain, creating unbacked tokens.
+    impact_dims: [I, O]
+    likelihood: 3
+    impact: 5
+    controls: [CTL-19, CTL-04, CTL-20]
+    target_residual: {likelihood: 1, impact: 4}
+    module: "08"
+  - id: TM-032
+    title: Settlement acted on before source-chain finality
+    stride: Tampering
+    component: SVC-RELAYER
+    flows: [DF-15, DF-16]
+    boundaries: [TB-09, TB-04]
+    assets: [A-XCHAIN-MESSAGES]
+    description: A reorganisation removes the source lock after the destination mint, leaving supply on both chains.
+    impact_dims: [I, O]
+    likelihood: 2
+    impact: 5
+    controls: [CTL-20, CTL-38]
+    target_residual: {likelihood: 1, impact: 4}
+    module: "08"
+  - id: TM-033
+    title: Partial DvP settlement leaves one leg executed
+    stride: Denial of Service
+    component: CT-SETTLEMENT
+    flows: [DF-15]
+    boundaries: [TB-09]
+    assets: [A-XCHAIN-MESSAGES, A-TOKEN-LEDGER]
+    description: The asset leg settles but the payment leg fails (or vice versa) and the inconsistency is neither recorded nor reconciled.
+    impact_dims: [I, A, O]
+    likelihood: 3
+    impact: 4
+    controls: [CTL-20, CTL-29, CTL-30, CTL-39]
+    target_residual: {likelihood: 2, impact: 3}
+    module: "08"
+  # ---------------- Web, API and data ----------------
+  - id: TM-034
+    title: Broken object-level authorisation exposes another investor's holdings or KYC data
+    stride: Information Disclosure
+    component: SVC-API
+    flows: [DF-01, DF-18]
+    boundaries: [TB-01, TB-03]
+    assets: [A-INVESTOR-PII]
+    description: Changing an identifier in the URL returns another investor's or another organisation's records (OWASP API1:2023).
+    impact_dims: [C]
+    likelihood: 4
+    impact: 4
+    controls: [CTL-22, CTL-26, CTL-28]
+    target_residual: {likelihood: 1, impact: 3}
+    module: "09"
+  - id: TM-035
+    title: Investor reaches administrative functions
+    stride: Elevation of Privilege
+    component: SVC-API
+    flows: [DF-01, DF-09]
+    boundaries: [TB-01, TB-02]
+    assets: [A-APPROVAL-RECORDS, A-CUSTODY-RECORDS]
+    description: Admin endpoints rely on hidden UI rather than server-side checks, so an investor token can approve issuance or edit asset records (OWASP API5:2023).
+    impact_dims: [I, O]
+    likelihood: 3
+    impact: 5
+    controls: [CTL-22, CTL-21, CTL-03, CTL-28, CTL-29]
+    target_residual: {likelihood: 1, impact: 4}
+    module: "09"
+  - id: TM-036
+    title: Session hijacking or credential stuffing
+    stride: Spoofing
+    component: SVC-API
+    flows: [DF-01]
+    boundaries: [TB-01, TB-02]
+    assets: [A-SESSION]
+    description: Long-lived or predictable sessions and password-only login let attackers impersonate investors or staff.
+    impact_dims: [C, I]
+    likelihood: 4
+    impact: 4
+    controls: [CTL-21, CTL-24, CTL-29]
+    target_residual: {likelihood: 2, impact: 3}
+    module: "09"
+  - id: TM-037
+    title: API resource exhaustion
+    stride: Denial of Service
+    component: SVC-API
+    flows: [DF-01]
+    boundaries: [TB-01]
+    assets: [A-SESSION]
+    description: Unbounded requests or expensive queries degrade the investor portal and delay redemptions (OWASP API4:2023).
+    impact_dims: [A]
+    likelihood: 4
+    impact: 2
+    controls: [CTL-24, CTL-23]
+    target_residual: {likelihood: 2, impact: 2}
+    module: "09"
+  - id: TM-038
+    title: Secrets committed to the repository or leaked in logs
+    stride: Information Disclosure
+    component: INF-CICD
+    flows: [DF-19]
+    boundaries: [TB-11]
+    assets: [A-SECRETS-CONFIG, A-PRIVILEGED-KEYS]
+    description: Private keys, database passwords or API tokens are hardcoded, committed or printed, giving immediate privileged access.
+    impact_dims: [C, I]
+    likelihood: 4
+    impact: 5
+    controls: [CTL-27, CTL-26, CTL-31]
+    target_residual: {likelihood: 1, impact: 4}
+    module: "10"
+  # ---------------- Monitoring, logging and supply chain ----------------
+  - id: TM-039
+    title: Audit log tampering or deletion
+    stride: Repudiation
+    component: SVC-AUDIT
+    flows: [DF-17]
+    boundaries: [TB-03]
+    assets: [A-AUDIT-LOGS]
+    description: An insider deletes or edits log entries to hide unauthorised issuance or data access.
+    impact_dims: [I]
+    likelihood: 3
+    impact: 4
+    controls: [CTL-28, CTL-29, CTL-40]
+    target_residual: {likelihood: 1, impact: 3}
+    module: "10"
+  - id: TM-040
+    title: Compromised dependency, compiler or CI action
+    stride: Tampering
+    component: INF-CICD
+    flows: [DF-19]
+    boundaries: [TB-11]
+    assets: [A-SOURCE-AND-PIPELINE, A-CONTRACT-AUTHORITY]
+    description: A malicious package version, unpinned GitHub Action or tampered toolchain binary injects code into deployed contracts or services.
+    impact_dims: [I, C, O]
+    likelihood: 3
+    impact: 5
+    controls: [CTL-32, CTL-31, CTL-27]
+    target_residual: {likelihood: 2, impact: 4}
+    module: "10"
+  - id: TM-041
+    title: Undetected suspicious on-chain activity
+    stride: Repudiation
+    component: SVC-MONITOR
+    flows: [DF-16]
+    boundaries: [TB-04]
+    assets: [A-AUDIT-LOGS, A-TOKEN-LEDGER]
+    description: Unusual issuance, role changes or failed signature attempts are not alerted on, so incidents are discovered late.
+    impact_dims: [I, A]
+    likelihood: 4
+    impact: 4
+    controls: [CTL-29, CTL-30, CTL-28, CTL-41]
+    target_residual: {likelihood: 2, impact: 3}
+    module: "10"
+  - id: TM-042
+    title: Tampered or wrong RPC data drives off-chain decisions
+    stride: Spoofing
+    component: INF-NODE
+    flows: [DF-16]
+    boundaries: [TB-04]
+    assets: [A-TOKEN-LEDGER, A-AUDIT-LOGS]
+    description: A malicious or faulty RPC endpoint reports false balances or events, causing reconciliation and monitoring to reach wrong conclusions.
+    impact_dims: [I]
+    likelihood: 2
+    impact: 4
+    controls: [CTL-38, CTL-13]
+    target_residual: {likelihood: 1, impact: 3}
+    module: "10"
+  - id: TM-043
+    title: Lab code or keys used against a public network
+    stride: Elevation of Privilege
+    component: INF-NODE
+    flows: [DF-19]
+    boundaries: [TB-11]
+    assets: [A-PRIVILEGED-KEYS, A-SECRETS-CONFIG]
+    description: Unaudited lab contracts or well-known Anvil keys are deployed or used on a public chain, or tooling is pointed at real infrastructure.
+    impact_dims: [I, C]
+    likelihood: 3
+    impact: 4
+    controls: [CTL-33, CTL-27, CTL-31]
+    target_residual: {likelihood: 1, impact: 3}
+    module: "01"
+  # ---------------- Legal-technical boundary ----------------
+  - id: TM-044
+    title: On-chain balance diverges from legal ownership register
+    stride: Tampering
+    component: LEGAL-REGISTER
+    flows: [DF-20]
+    boundaries: [TB-10]
+    assets: [A-LEGAL-ENTITLEMENT, A-TOKEN-LEDGER]
+    description: A court order, lost wallet or operational error changes entitlement off-chain but not on-chain (or vice versa), leaving two conflicting "truths".
+    impact_dims: [I, O]
+    likelihood: 3
+    impact: 5
+    controls: [CTL-34, CTL-37, CTL-28, CTL-42]
+    target_residual: {likelihood: 2, impact: 4}
+    module: "02"
+  - id: TM-045
+    title: Lost investor wallet strands entitlement
+    stride: Denial of Service
+    component: EXT-WALLET
+    flows: [DF-12]
+    boundaries: [TB-07, TB-10]
+    assets: [A-INVESTOR-KEYS, A-TOKEN-LEDGER]
+    description: An investor loses their key; without a governed recovery process the tokens are frozen forever, or an ad-hoc recovery becomes an abuse path.
+    impact_dims: [A, O]
+    likelihood: 3
+    impact: 3
+    controls: [CTL-37, CTL-03, CTL-28]
+    target_residual: {likelihood: 2, impact: 2}
+    module: "03"
+  # ---------------- Added after first validation run (gaps found by rules V-05 and W-01) ----------------
+  - id: TM-046
+    title: KYC documents exposed in transit or over-collected
+    stride: Information Disclosure
+    component: SVC-KYC
+    flows: [DF-02]
+    boundaries: [TB-01]
+    assets: [A-INVESTOR-PII]
+    description: Identity documents are uploaded over weak channels, collected beyond what eligibility requires, or kept longer than needed, enlarging the impact of any breach.
+    impact_dims: [C]
+    likelihood: 3
+    impact: 4
+    controls: [CTL-26, CTL-23, CTL-29]
+    target_residual: {likelihood: 1, impact: 3}
+    module: "09"
+  - id: TM-047
+    title: SQL injection or over-privileged database access
+    stride: Tampering
+    component: DS-POSTGRES
+    flows: [DF-18]
+    boundaries: [TB-03]
+    assets: [A-INVESTOR-PII, A-APPROVAL-RECORDS]
+    description: Unparameterised queries or a superuser application role let an attacker read KYC data or alter approval records directly in the database.
+    impact_dims: [C, I]
+    likelihood: 3
+    impact: 5
+    controls: [CTL-23, CTL-22, CTL-26, CTL-29]
+    target_residual: {likelihood: 1, impact: 4}
+    module: "09"

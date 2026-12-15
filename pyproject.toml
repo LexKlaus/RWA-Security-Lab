@@ -1,0 +1,32 @@
+# Repository-level Python tooling (threat-model tooling and repository hygiene tests).
+# The backend has its own project in backend/pyproject.toml.
+[project]
+name = "rwa-lab-tools"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "pyyaml==6.0.5",
+  "jsonschema==4.26.0",
+]
+
+[dependency-groups]
+dev = [
+  "pytest==9.2.0",
+  "ruff==0.17.7",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["01-threat-modeling/tests", "tests"]
+pythonpath = ["01-threat-modeling"]
+addopts = "-q -ra"
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+extend-exclude = ["contracts/lib", "backend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

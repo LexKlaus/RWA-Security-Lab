@@ -1,0 +1,11 @@
+{
+  "name": "rwa-lab-mermaid-check",
+  "private": true,
+  "description": "Syntax check for every Mermaid diagram in the repository documentation (test ID DOC-MM-01)",
+  "type": "module",
+  "scripts": { "check": "node check.mjs" },
+  "dependencies": {
+    "jsdom": "26.1.0",
+    "mermaid": "11.17.2"
+  }
+}

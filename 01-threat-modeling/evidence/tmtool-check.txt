@@ -1,0 +1,14 @@
+run at 2026-12-15T16:31:03Z
+WARN  W-01: component SVC-IDENTITY is not the primary target of any threat
+WARN  W-01: component CT-ASSET-REGISTRY is not the primary target of any threat
+WARN  W-01: component UI-INVESTOR is not the primary target of any threat
+WARN  W-01: component UI-ISSUER is not the primary target of any threat
+WARN  W-01: component UI-CUSTODIAN is not the primary target of any threat
+WARN  W-01: component UI-COMPLIANCE is not the primary target of any threat
+WARN  W-01: component UI-SECMON is not the primary target of any threat
+WARN  W-01: component EXT-CUSTODY-FEED is not the primary target of any threat
+WARN  W-01: component EXT-KYC-PROVIDER is not the primary target of any threat
+WARN  W-01: component EXT-PRICE-SOURCE is not the primary target of any threat
+Model valid: 47 threats, 42 controls, 38 requirements, 11 trust boundaries.
+Generated documents are up to date.
+exit code: 0

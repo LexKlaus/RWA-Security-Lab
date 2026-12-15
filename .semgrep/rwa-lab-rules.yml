@@ -1,0 +1,40 @@
+# Project-specific Semgrep rules (run locally and in CI with --config .semgrep/).
+# They complement, not replace, registry rulesets; registry rules need network access to semgrep.dev.
+rules:
+  - id: rwa-lab-public-rpc-url
+    message: >-
+      Public blockchain RPC endpoint found. The lab must only talk to local Anvil nodes (CTL-33, TM-043).
+    severity: ERROR
+    languages: [generic]
+    paths:
+      exclude: ["contracts/lib/**", "**/*.md", ".semgrep/**", "**/tests/**", "**/test_*.py"]
+    pattern-regex: (?i)https?://[a-z0-9.-]*(infura\.io|alchemy\.com|quiknode\.pro|ankr\.com|llamarpc\.com|publicnode\.com|cloudflare-eth\.com|etherscan\.io)
+  - id: rwa-lab-hardcoded-private-key
+    message: Possible hardcoded private key. Use environment configuration (CTL-27, TM-038).
+    severity: ERROR
+    languages: [generic]
+    paths:
+      exclude: ["contracts/lib/**", "**/uv.lock", ".semgrep/**"]
+    pattern-regex: (?i)(private[_-]?key|PRIVATE_KEY|pk)\s*[:=]\s*["']?0x[0-9a-f]{64}
+  - id: rwa-lab-python-requests-verify-false
+    message: TLS verification disabled.
+    severity: ERROR
+    languages: [python]
+    pattern-either:
+      - pattern: $X.get(..., verify=False, ...)
+      - pattern: $X.post(..., verify=False, ...)
+      - pattern: httpx.Client(..., verify=False, ...)
+  - id: rwa-lab-solidity-tx-origin-auth
+    message: tx.origin used for authorisation; use msg.sender and roles (CTL-01).
+    severity: ERROR
+    languages: [solidity]
+    pattern-either:
+      - pattern: require(tx.origin == $X, ...);
+      - pattern: if (tx.origin != $X) { ... }
+  - id: rwa-lab-solidity-floating-pragma
+    message: Floating pragma; pin the compiler version exactly (ADR-0003).
+    severity: WARNING
+    languages: [generic]
+    paths:
+      include: ["contracts/src/**/*.sol", "contracts/script/**/*.sol"]
+    pattern-regex: pragma solidity\s*[\^>~]

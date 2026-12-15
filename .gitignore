@@ -1,0 +1,36 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+keystore/
+
+# Foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/*/31337/
+contracts/broadcast/*/31338/
+crytic-export/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+
+# Tool output (evidence that should be kept is copied into a module's evidence/ folder deliberately)
+reports/tmp/
+*.log
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

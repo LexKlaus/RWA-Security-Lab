@@ -1,0 +1,16 @@
+# Gitleaks configuration: default rules plus a lab-specific rule.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "rwa-lab-hex-private-key-assignment"
+description = "Hex private key assigned to a variable"
+regex = '''(?i)(private[_-]?key|deployer[_-]?key|signer[_-]?key)\s*[:=]\s*["']?0x[0-9a-f]{64}'''
+keywords = ["private", "deployer", "signer"]
+
+[allowlist]
+description = "Third-party code and lock files"
+paths = [
+  '''contracts/lib/''',
+  '''(^|/)uv\.lock$''',
+]

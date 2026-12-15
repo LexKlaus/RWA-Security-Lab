@@ -1,0 +1,30 @@
+run at 2026-12-15T16:31:15Z
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 94 files tracked by git with 5 Code rules:
+                                                                                                                        
+  Language      Rules   Files          Origin   Rules                                                                   
+ ─────────────────────────────        ────────────────                                                                  
+  <multilang>       3      93          Custom       5                                                                   
+  python            1       8                                                                                           
+  solidity          1       2                                                                                           
+                                                                                                                        
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 0 (0 blocking)
+ • Rules run: 5
+ • Targets scanned: 93
+ • Parsed lines: ~100.0%
+ • Scan skipped: 
+   ◦ Files matching .semgrepignore patterns: 7
+ • Scan was limited to files tracked by git
+ • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+Ran 5 rules on 93 files: 0 findings.
+exit code: 0

@@ -1,0 +1,98 @@
+# RWA Security Lab - minimal local development environment (Phase 1).
+#
+# Security posture (see ARCHITECTURE.md section 8 and ADR-0004):
+#   * Every published port is bound to 127.0.0.1 only. Nothing is exposed on the LAN.
+#   * No secret has a default value; Compose refuses to start without a .env file (copy .env.example).
+#   * Images are pinned by digest, or built locally from checksum-verified release artifacts.
+#   * Anvil is a throwaway development chain. Its accounts are well-known test accounts with no value.
+#
+# Usage:  cp .env.example .env  &&  edit .env  &&  docker compose up -d --build
+# Cleanup: docker compose down -v   (removes containers, network and the database volume)
+
+name: rwa-security-lab
+
+services:
+  anvil:
+    build:
+      context: infrastructure/anvil
+    image: rwa-lab/anvil:foundry-v1.10.1
+    environment:
+      ANVIL_CHAIN_ID: "31337"
+      ANVIL_HARDFORK: "osaka"
+    ports:
+      - "127.0.0.1:${ANVIL_HOST_PORT:-8545}:8545"
+    networks: [lab]
+    read_only: true
+    tmpfs: ["/tmp", "/home/anvil"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    restart: unless-stopped
+
+  # Second isolated chain used by Module 08 (cross-chain settlement). Start with:
+  #   docker compose --profile crosschain up -d
+  anvil-b:
+    profiles: ["crosschain"]
+    image: rwa-lab/anvil:foundry-v1.10.1
+    build:
+      context: infrastructure/anvil
+    environment:
+      ANVIL_CHAIN_ID: "31338"
+      ANVIL_HARDFORK: "osaka"
+    ports:
+      - "127.0.0.1:${ANVIL_B_HOST_PORT:-8546}:8545"
+    networks: [lab]
+    read_only: true
+    tmpfs: ["/tmp", "/home/anvil"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+
+  postgres:
+    image: postgres:18.7-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-rwa_lab}
+      POSTGRES_USER: ${POSTGRES_USER:-rwa_lab}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      # PostgreSQL 18 images keep data under /var/lib/postgresql/<major>/docker.
+      - pgdata:/var/lib/postgresql
+    networks: [lab]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: backend
+    image: rwa-lab/backend:0.1.0
+    environment:
+      LAB_ENVIRONMENT: local
+      LAB_RPC_URL: http://anvil:8545
+      LAB_EXPECTED_CHAIN_ID: "31337"
+      LAB_DATABASE_URL: postgresql://${POSTGRES_USER:-rwa_lab}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-rwa_lab}
+    ports:
+      - "127.0.0.1:${BACKEND_HOST_PORT:-8000}:8000"
+    depends_on:
+      anvil:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks: [lab]
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    restart: unless-stopped
+
+networks:
+  lab:
+    driver: bridge
+
+volumes:
+  pgdata:

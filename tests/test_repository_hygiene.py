@@ -1,0 +1,144 @@
+"""Repository-wide hygiene tests (REPO-xx). They guard the security posture of the lab itself."""
+
+import re
+import subprocess
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+MODULES = [
+    "01-threat-modeling",
+    "02-proof-of-reserve",
+    "03-identity-security",
+    "04-signature-security",
+    "05-access-control",
+    "06-oracle-security",
+    "07-vault-security",
+    "08-cross-chain-security",
+    "09-web-api-security",
+    "10-assessment-framework",
+]
+README_SECTIONS = [
+    "Executive Summary",
+    "Business Context",
+    "Technical Background",
+    "System Architecture",
+    "Security Threats",
+    "Security Assumptions",
+    "Security Controls",
+    "Test Environment",
+    "Security Test Cases",
+    "Expected Results",
+    "Actual Results",
+    "Residual Risks",
+    "Financial Institution Implications",
+    "References",
+    "LinkedIn Article Draft",
+]
+
+
+def tracked_files() -> list[Path]:
+    out = subprocess.run(
+        ["git", "ls-files", "-co", "--exclude-standard"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.split()
+    return [ROOT / p for p in out if not p.startswith("contracts/lib/")]
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "README.md",
+        "LICENSE",
+        "SECURITY.md",
+        "CONTRIBUTING.md",
+        "docker-compose.yml",
+        ".env.example",
+        ".gitignore",
+        "ARCHITECTURE.md",
+        "THREAT_MODEL.md",
+        "ROADMAP.md",
+        "SECURITY_REQUIREMENTS.md",
+        "PROGRESS.md",
+        ".github/workflows/ci.yml",
+        "docs/IMPLEMENTATION_PLAN.md",
+    ],
+)
+def test_REPO_01_required_root_files_exist(name):
+    assert (ROOT / name).is_file()
+
+
+@pytest.mark.parametrize("module", MODULES)
+def test_REPO_02_every_module_has_a_readme(module):
+    assert (ROOT / module / "README.md").is_file()
+
+
+def test_REPO_03_module01_readme_has_all_mandatory_sections():
+    text = (ROOT / "01-threat-modeling/README.md").read_text(encoding="utf-8")
+    headings = re.findall(r"^## (\d+)\. (.+)$", text, flags=re.M)
+    assert [h[1].strip() for h in headings] == README_SECTIONS
+
+
+def _compose():
+    return yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
+
+
+def test_REPO_04_compose_ports_bound_to_loopback_only():
+    for name, svc in _compose()["services"].items():
+        for port in svc.get("ports", []):
+            assert str(port).startswith("127.0.0.1:"), f"{name} publishes {port} on a non-loopback interface"
+
+
+def test_REPO_05_compose_images_pinned_by_digest_or_built_locally():
+    for name, svc in _compose()["services"].items():
+        if "build" in svc:
+            continue
+        assert "@sha256:" in svc["image"], f"{name} image is not digest-pinned"
+
+
+def test_REPO_06_compose_has_no_default_secrets():
+    raw = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+    assert "${POSTGRES_PASSWORD:?" in raw
+    assert not re.search(r"POSTGRES_PASSWORD:\s*['\"]?[A-Za-z0-9]", raw)
+
+
+def test_REPO_07_env_file_ignored_and_example_has_no_values_for_secrets():
+    assert ".env" in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+    example = (ROOT / ".env.example").read_text(encoding="utf-8")
+    assert re.search(r"^LAB_DEPLOYER_PRIVATE_KEY=$", example, flags=re.M)
+    assert re.search(r"^POSTGRES_PASSWORD=CHANGE_ME$", example, flags=re.M)
+
+
+def test_REPO_08_github_actions_pinned_to_commit_sha():
+    for wf in (ROOT / ".github/workflows").glob("*.yml"):
+        for ref in re.findall(r"uses:\s*([^\s#]+)", wf.read_text(encoding="utf-8")):
+            assert re.fullmatch(r"[\w.-]+/[\w.-]+(/[\w./-]+)?@[0-9a-f]{40}", ref), f"{wf.name}: {ref} not SHA-pinned"
+
+
+def test_REPO_09_no_private_key_material_in_repository():
+    pattern = re.compile(r"(?i)(private[_-]?key|PRIVATE_KEY)\s*[:=]\s*['\"]?0x[0-9a-f]{64}")
+    pem = re.compile(r"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----")
+    offenders = []
+    for f in tracked_files():
+        if not f.is_file() or f.suffix in {".lock"} or f.name == "test_repository_hygiene.py":
+            continue
+        text = f.read_text(encoding="utf-8", errors="ignore")
+        if pattern.search(text) or pem.search(text):
+            offenders.append(str(f.relative_to(ROOT)))
+    assert offenders == []
+
+
+def test_REPO_10_solidity_pragmas_are_pinned():
+    files = [f for d in ("src", "test", "script") for f in (ROOT / "contracts" / d).rglob("*.sol")]
+    assert files, "no Solidity sources found"
+    for f in files:
+        text = f.read_text(encoding="utf-8")
+        assert "pragma solidity 0.8.39;" in text, f"{f.name} must pin solc 0.8.39"
+
+
+def test_REPO_11_linkedin_article_length_module01():
+    text = (ROOT / "docs/articles/01-threat-modeling.md").read_text(encoding="utf-8")
+    body = text.split("<!-- article-start -->")[1].split("<!-- article-end -->")[0]
+    words = len(re.findall(r"\b[\w'’-]+\b", body))
+    assert 300 <= words <= 500, f"article body has {words} words"

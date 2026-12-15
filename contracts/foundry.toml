@@ -1,0 +1,38 @@
+# Foundry configuration for the RWA Security Lab.
+# Versions are pinned deliberately; see docs/architecture/adr/ADR-0003-toolchain-pinning.md.
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.39"
+evm_version = "osaka"
+optimizer = true
+optimizer_runs = 200
+via_ir = false
+# Never fall back to a different compiler silently.
+auto_detect_solc = false
+offline = false
+fs_permissions = [{ access = "read", path = "./" }]
+remappings = [
+  "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+  "forge-std/=lib/forge-std/src/",
+]
+
+[profile.default.fuzz]
+runs = 256
+seed = "0x5241"   # fixed seed for reproducible CI runs; override with FOUNDRY_FUZZ_SEED
+
+[profile.default.invariant]
+runs = 64
+depth = 32
+fail_on_revert = false
+
+[profile.ci.fuzz]
+runs = 1024
+
+[fmt]
+line_length = 110
+tab_width = 4
+bracket_spacing = false
