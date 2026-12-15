@@ -1,0 +1,141 @@
+# RWA Security Lab CI. All third-party actions are pinned to full commit SHAs (ADR-0003).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FOUNDRY_VERSION: v1.10.1
+  UV_VERSION: "0.11.32"
+  SLITHER_VERSION: "0.11.6"
+  SEMGREP_VERSION: "1.189.0"
+  GITLEAKS_VERSION: "8.30.1"
+
+jobs:
+  contracts:
+    name: Solidity build and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - name: Format check
+        working-directory: contracts
+        run: forge fmt --check src test script
+      - name: Build
+        working-directory: contracts
+        run: forge build --sizes
+      - name: Test
+        working-directory: contracts
+        env:
+          FOUNDRY_PROFILE: ci
+        run: forge test -vvv
+
+  python:
+    name: Threat model, tooling and backend tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: Repository tools and Module 01 tests
+        run: |
+          uv sync --frozen
+          uv run ruff check .
+          uv run pytest
+      - name: Threat model drift check
+        working-directory: 01-threat-modeling
+        run: uv run --project .. python -m tmtool check
+      - name: Mermaid diagram syntax check
+        run: |
+          (cd tools/mermaid-check && npm ci --no-audit --no-fund)
+          node tools/mermaid-check/check.mjs $(git grep -l '```mermaid' -- '*.md') \
+            01-threat-modeling/generated/data-flow-diagram.mmd
+      - name: Backend tests
+        working-directory: backend
+        run: |
+          uv sync --frozen
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run pytest
+
+  security:
+    name: Static analysis and secret scanning
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: Slither
+        working-directory: contracts
+        run: |
+          forge build --build-info
+          uvx --from "slither-analyzer==${SLITHER_VERSION}" slither . --filter-paths "lib/" --fail-medium
+      - name: Semgrep (project rules) and rule self-test
+        env:
+          SEMGREP_ENABLE_VERSION_CHECK: "0"
+        run: |
+          uv tool install "semgrep==${SEMGREP_VERSION}"
+          semgrep scan --config .semgrep/ --error --metrics off --disable-version-check
+          infrastructure/scripts/semgrep-rule-selftest.sh
+      - name: Gitleaks (full history)
+        run: |
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLO "${base}/${tarball}"
+          curl -fsSLO "${base}/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          grep " ${tarball}\$" "gitleaks_${GITLEAKS_VERSION}_checksums.txt" | sha256sum -c -
+          tar -xzf "${tarball}" gitleaks
+          ./gitleaks git . --config .gitleaks.toml --redact --exit-code 1
+
+  environment:
+    name: Local environment smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    needs: [contracts, python]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+      - name: Create ephemeral .env
+        run: |
+          cp .env.example .env
+          sed -i "s|^POSTGRES_PASSWORD=CHANGE_ME|POSTGRES_PASSWORD=$(openssl rand -hex 16)|" .env
+      - name: Start stack
+        run: docker compose up -d --build --wait
+      - name: Smoke test
+        run: infrastructure/scripts/env-smoke-test.sh
+      - name: Tear down
+        if: always()
+        run: docker compose down -v

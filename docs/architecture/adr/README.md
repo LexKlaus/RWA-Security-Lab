@@ -1,0 +1,13 @@
+# Architecture Decision Records
+
+Format: context, decision, consequences (lightweight MADR). Status is Accepted, Proposed or Superseded.
+
+| ADR | Title | Status |
+|---|---|---|
+| [0001](ADR-0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
+| [0002](ADR-0002-monorepo-shared-platform.md) | Monorepo with shared platform code and module directories | Accepted |
+| [0003](ADR-0003-toolchain-pinning.md) | Toolchain and dependency pinning | Accepted |
+| [0004](ADR-0004-local-only-environment.md) | Local-only environment with defensive guards | Accepted |
+| [0005](ADR-0005-defer-redis.md) | Defer Redis until needed | Accepted |
+| [0006](ADR-0006-threat-model-as-code.md) | Threat model as validated code | Accepted |
+| [0007](ADR-0007-erc3643-approximation.md) | ERC-3643 as an educational approximation | Proposed |

@@ -1,0 +1,8 @@
+run at 2026-12-15T16:31:07Z
+PASS  ENV-E2E-01 anvil chain id is 31337
+PASS  ENV-E2E-02 all published ports bound to 127.0.0.1
+PASS  ENV-E2E-03 backend ready: {"status":"ok","checks":{"chain":"ok","database":"ok"}}
+PASS  ENV-E2E-04 OpenAPI document served
+PASS  ENV-E2E-05 LabSmokeTarget deployed at 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0 and callable
+All environment smoke tests passed.
+chain B id: 31338

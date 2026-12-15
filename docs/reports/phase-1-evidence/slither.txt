@@ -1,0 +1,7 @@
+run at 2026-12-15T16:23:10Z
+slither 0.11.6
+'forge clean' running (wd: /home/user/RWA-Security-Lab/contracts)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: /home/user/RWA-Security-Lab/contracts)
+INFO:Slither:. analyzed (1 contracts with 102 detectors), 0 result(s) found
+exit code: 0

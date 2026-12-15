@@ -1,0 +1,147 @@
+<!-- GENERATED FILE - do not edit by hand. Source: 01-threat-modeling/model/*.yaml. Regenerate with `make threat-model`. -->
+# Security Control Matrix - RWA Security Lab
+
+42 controls. Status: implemented 1, partial 3, planned 38.
+
+## 1. Controls, threats and requirements
+
+| Control | Name | Type | Layer | Module | Status | Mitigates | Requirements |
+|---|---|---|---|---|---|---|---|
+| CTL-01 | On-chain role-based access control (least privilege) | preventive | on-chain | M05 | planned | TM-009, TM-010, TM-018 | SR-05 |
+| CTL-02 | Separation of duties between privileged roles | preventive | on-chain | M05 | planned | TM-010, TM-015, TM-016, TM-018, TM-020, TM-021 | SR-06 |
+| CTL-03 | Multi-party (M-of-N) approval for privileged operations | preventive | off-chain | M04 | planned | TM-001, TM-014, TM-015, TM-017, TM-019, TM-023, TM-035, TM-045 | SR-07 |
+| CTL-04 | EIP-712 signatures with nonce, expiry and domain separation | preventive | on-chain | M04 | planned | TM-013, TM-031 | SR-08 |
+| CTL-05 | Transaction content verification (what you see is what you sign) | preventive | off-chain | M04 | planned | TM-014, TM-017 | SR-09 |
+| CTL-06 | Governance timelock for configuration and upgrades | preventive | on-chain | M05 | planned | TM-018, TM-019 | SR-10 |
+| CTL-07 | Emergency pause with independent pauser and runbook | corrective | on-chain | M05 | planned | TM-001, TM-020 | SR-11 |
+| CTL-08 | Identity registry with trusted issuers, claim expiry and revocation | preventive | on-chain | M03 | planned | TM-007, TM-008, TM-009 | SR-02, SR-03 |
+| CTL-09 | Transfer compliance checks on every balance-changing path | preventive | on-chain | M03 | planned | TM-007, TM-008, TM-027 | SR-02 |
+| CTL-10 | No personal data on-chain (salted claim references only) | preventive | on-chain | M03 | planned | TM-011 | SR-04 |
+| CTL-11 | Reserve-backed issuance check | preventive | on-chain | M02 | planned | TM-001, TM-002, TM-004 | SR-12 |
+| CTL-12 | Signed, timestamped Merkle reserve attestation with freshness window | preventive | off-chain | M02 | planned | TM-002, TM-003, TM-004, TM-005, TM-006 | SR-13 |
+| CTL-13 | Independent reserve reconciliation and exception flags | detective | off-chain | M02 | planned | TM-002, TM-003, TM-005, TM-006, TM-042 | SR-14 |
+| CTL-14 | Oracle freshness, bounds, deviation circuit breaker and decimal normalisation | preventive | on-chain | M06 | planned | TM-022, TM-023, TM-024 | SR-15, SR-16 |
+| CTL-15 | Documented safe state and fallback when valuation is untrusted | corrective | on-chain | M06 | planned | TM-022, TM-023, TM-025 | SR-15 |
+| CTL-16 | Redemption request state machine with unique request ids | preventive | on-chain | M07 | planned | TM-026, TM-028, TM-029 | SR-17 |
+| CTL-17 | Liquidity limits and redemption caps | preventive | on-chain | M07 | planned | TM-028 | SR-18 |
+| CTL-18 | Accounting invariants verified by fuzz and invariant tests | detective | on-chain | M07 | planned | TM-024, TM-026, TM-027 | SR-19 |
+| CTL-19 | Cross-chain message authentication, unique ids and replay protection | preventive | on-chain | M08 | planned | TM-030, TM-031 | SR-20 |
+| CTL-20 | Finality threshold and cross-chain supply reconciliation | detective | off-chain | M08 | planned | TM-030, TM-031, TM-032, TM-033 | SR-21 |
+| CTL-21 | Strong authentication, MFA (simulated) and session expiry | preventive | off-chain | M09 | planned | TM-035, TM-036 | SR-22 |
+| CTL-22 | Object-level and function-level authorisation with tenant isolation | preventive | off-chain | M09 | planned | TM-034, TM-035, TM-047 | SR-23 |
+| CTL-23 | Input validation and schema enforcement | preventive | off-chain | M09 | planned | TM-012, TM-037, TM-046, TM-047 | SR-24 |
+| CTL-24 | Rate limiting and resource quotas | preventive | off-chain | M09 | planned | TM-036, TM-037 | SR-25 |
+| CTL-25 | Webhook signature verification with timestamp and replay window | preventive | off-chain | M09 | planned | TM-012 | SR-26 |
+| CTL-26 | KYC data protection (encryption, minimisation, masking in logs and responses) | preventive | off-chain | M09 | planned | TM-034, TM-038, TM-046, TM-047 | SR-27 |
+| CTL-27 | Secret management and secret scanning | preventive | infrastructure | M10 | partial | TM-016, TM-038, TM-040, TM-043 | SR-28 |
+| CTL-28 | Tamper-evident audit logging of security-sensitive operations | detective | off-chain | M10 | planned | TM-003, TM-010, TM-012, TM-013, TM-014, TM-015, TM-017, TM-021, TM-026, TM-029, TM-034, TM-035, TM-039, TM-041, TM-044, TM-045 | SR-29 |
+| CTL-29 | Security monitoring and alerting across on-chain and off-chain events | detective | off-chain | M10 | planned | TM-001, TM-002, TM-004, TM-007, TM-008, TM-009, TM-016, TM-018, TM-021, TM-022, TM-023, TM-028, TM-033, TM-035, TM-036, TM-039, TM-041, TM-046, TM-047 | SR-30 |
+| CTL-30 | Incident response playbooks and exercises | corrective | process | M10 | planned | TM-016, TM-020, TM-025, TM-033, TM-041 | SR-31 |
+| CTL-31 | Secure SDLC with static analysis and automated security tests in CI | detective | infrastructure | M10 | partial | TM-011, TM-019, TM-038, TM-040, TM-043 | SR-32 |
+| CTL-32 | Dependency and toolchain pinning, checksum verification and SBOM | preventive | infrastructure | M10 | partial | TM-040 | SR-33 |
+| CTL-33 | Local-only environment guard | preventive | infrastructure | M01 | implemented | TM-043 | SR-01 |
+| CTL-34 | Legal-technical reconciliation and transparent token terms | detective | process | M02 | planned | TM-006, TM-044 | SR-34 |
+| CTL-35 | Upgrade safety (storage layout checks, minimal upgradeability) | preventive | on-chain | M05 | planned | TM-019 | SR-35 |
+| CTL-36 | Key isolation and signer policy engine | preventive | off-chain | M04 | planned | TM-001, TM-014, TM-016, TM-017 | SR-36 |
+| CTL-37 | Governed wallet recovery and forced transfer procedure | corrective | on-chain | M03 | planned | TM-044, TM-045 | SR-37 |
+| CTL-38 | Event confirmation depth and RPC cross-checking | preventive | off-chain | M08 | planned | TM-032, TM-042 | SR-38 |
+| CTL-39 | Atomic DvP settlement with escrow and timeout | preventive | on-chain | M08 | planned | TM-033 | SR-21 |
+| CTL-40 | Append-only audit storage with restricted write access and external hash anchoring | preventive | off-chain | M10 | planned | TM-039 | SR-29 |
+| CTL-41 | Mandatory security events for privileged and state-changing contract operations | preventive | on-chain | M05 | planned | TM-001, TM-021, TM-041 | SR-29, SR-30 |
+| CTL-42 | Defined register of record and event-driven register synchronisation | preventive | process | M02 | planned | TM-044 | SR-34 |
+
+## 2. Verification and evidence
+
+| Control | Verification method | Evidence |
+|---|---|---|
+| CTL-01 | Module 05 role matrix tests: every privileged function reverts for every non-authorised role | - |
+| CTL-02 | Module 05 tests: no single account can hold conflicting roles; admin cannot self-grant minter without timelock | - |
+| CTL-03 | Module 04 tests: execution fails below threshold, duplicate approver signatures counted once, requester cannot self-approve | - |
+| CTL-04 | Module 04 tests: modified payload, expired deadline, reused nonce, wrong chain id and wrong verifying contract all rejected | - |
+| CTL-05 | Module 04 tests: signer refuses when decoded calldata differs from the approved request digest | - |
+| CTL-06 | Module 05 tests: change executes only after minimum delay; cancel path works; delay cannot be reduced without delay | - |
+| CTL-07 | Module 05 tests: pauser can pause immediately, cannot unpause alone; paused state blocks transfers, mint and redemption settlement | - |
+| CTL-08 | Module 03 tests: unverified, expired, revoked and untrusted-issuer claims rejected | - |
+| CTL-09 | Module 03 tests and invariant: no ineligible address ever holds a non-zero balance across transfer, transferFrom, mint and vault paths | - |
+| CTL-10 | Module 03 review plus test: registry stores only bytes32 claim ids; Semgrep rule flags string PII fields | - |
+| CTL-11 | Module 02/07 tests and invariant: totalSupply <= attested eligible reserves at all times | - |
+| CTL-12 | Module 02 tests: tampered leaf, wrong root, unsigned or stale attestation rejected | - |
+| CTL-13 | Module 02 tests: missing, duplicated, inconsistent and outdated records flagged | - |
+| CTL-14 | Module 06 tests: stale, out-of-bounds, excessive-deviation and malformed updates rejected; decimals normalised | - |
+| CTL-15 | Module 06 tests: issuance and redemption pricing halt when oracle is stale or unavailable; resume only after governance action | - |
+| CTL-16 | Module 07 tests: request can move Pending->Claimable->Claimed once; second claim reverts; events emitted at each step | - |
+| CTL-17 | Module 07 tests: settlement beyond configured liquidity reverts or queues | - |
+| CTL-18 | Module 07 Foundry invariant suite and Echidna properties | - |
+| CTL-19 | Module 08 tests: duplicate and unauthorised messages rejected | - |
+| CTL-20 | Module 08 tests: supply(A)+supply(B) constant; incomplete settlements recorded and reconciled | - |
+| CTL-21 | Module 09 tests: expired sessions rejected; privileged actions require MFA step-up | - |
+| CTL-22 | Module 09 tests: cross-account, cross-organisation and admin-endpoint access denied | - |
+| CTL-23 | Module 09 tests: malformed, oversized and unexpected fields rejected | - |
+| CTL-24 | Module 09 tests: requests above limit receive 429 | - |
+| CTL-25 | Module 09 tests: invalid, missing, expired and replayed webhook signatures rejected | - |
+| CTL-26 | Module 09 tests: PII fields encrypted at rest, masked in API responses and absent from logs | - |
+| CTL-27 | Gitleaks scan in CI and locally; .env git-ignored; Compose refuses to start without POSTGRES_PASSWORD | Phase 1: gitleaks run recorded in PROGRESS.md; repository hygiene tests REPO-* |
+| CTL-28 | Module 10 tests: hash chain detects modification and deletion; every privileged operation produces an entry | - |
+| CTL-29 | Module 10 tests: seeded suspicious events raise alerts with all mandatory fields | - |
+| CTL-30 | Module 10 tabletop exercise record and playbook review | - |
+| CTL-31 | CI runs forge test, pytest, Slither, Semgrep and Gitleaks on every push | Phase 1: workflow committed; tools executed locally, results in PROGRESS.md |
+| CTL-32 | Versions pinned (uv.lock, git submodule commits, image digests, action SHAs); Foundry tarball checksum verified at build; SBOM generation planned | Phase 1: docker build verifies Foundry SHA-256; ADR-0003 |
+| CTL-33 | Contracts refuse non-lab chain ids; backend refuses non-local RPC/DB and non-lab chain ids; Compose binds ports to 127.0.0.1 | Phase 1 tests ENV-SC-01..05 (forge), ENV-BE-01..13 (pytest), ENV-E2E-01..05 (smoke script) - see PROGRESS.md |
+| CTL-34 | Module 02 reconciliation report compares token ledger with off-chain register; disclaimers present in UI and docs | - |
+| CTL-35 | Module 05 tests: storage layout diff check; upgrade only via timelock; initializers locked | - |
+| CTL-36 | Module 04 tests: signer refuses non-allowlisted targets, selectors and amounts above limit; keys never returned by any API | - |
+| CTL-37 | Module 03/05 tests: recovery needs compliance approval plus timelock and emits an event | - |
+| CTL-38 | Module 08/10 tests: events acted on only after N confirmations; mismatch between two RPC sources raises alert | - |
+| CTL-39 | Module 08 tests: if either leg fails before timeout both legs revert or refund; no state where only one leg is final | - |
+| CTL-40 | Module 10 tests: application role cannot UPDATE or DELETE audit rows; periodic head hash anchored on-chain | - |
+| CTL-41 | Module 05 tests use vm.expectEmit for every privileged function; Module 10 monitor consumes them | - |
+| CTL-42 | Module 02: programme terms name the register of record; sync job applies on-chain events to the off-chain register and the reconciliation report shows zero unexplained breaks | - |
+
+## 3. Indicative framework mapping
+
+> These mappings are reference points for learning and gap analysis. Mapping a lab control to a framework item does **not** mean the lab complies with, or is certified against, that framework. ISO = ISO/IEC 27001:2022 Annex A control; CSF = NIST CSF 2.0 category; ASVS = OWASP ASVS 5.0 chapter; API = OWASP API Security Top 10 (2023); SCSVS = OWASP Smart Contract Security Verification Standard category identifier. Mappings will be reviewed in Module 10.
+
+| Control | ISO/IEC 27001:2022 | NIST CSF 2.0 | OWASP ASVS 5.0 | OWASP API Top 10 | OWASP SCSVS |
+|---|---|---|---|---|---|
+| CTL-01 | 5.15, 8.2 | PR.AA | - | - | SCSVS-AUTH |
+| CTL-02 | 5.3, 8.2 | PR.AA, GV.RR | - | - | SCSVS-AUTH, SCSVS-GOV |
+| CTL-03 | 5.3, 8.2 | PR.AA | - | - | SCSVS-AUTH |
+| CTL-04 | 8.24 | PR.DS | V11 | - | SCSVS-CRYPTO |
+| CTL-05 | 8.24, 8.26 | PR.DS | - | - | SCSVS-CRYPTO |
+| CTL-06 | 8.32 | PR.PS | - | - | SCSVS-GOV |
+| CTL-07 | 5.26 | RS.MI | - | - | SCSVS-GOV |
+| CTL-08 | 5.16 | PR.AA | - | - | SCSVS-AUTH |
+| CTL-09 | 5.15 | PR.AA | - | - | SCSVS-GOV |
+| CTL-10 | 5.34, 8.11 | PR.DS | V14 | - | - |
+| CTL-11 | 8.26 | PR.DS | - | - | SCSVS-GOV |
+| CTL-12 | 8.24 | PR.DS | - | - | SCSVS-CRYPTO |
+| CTL-13 | 5.33 | DE.CM, ID.AM | - | - | - |
+| CTL-14 | 8.26 | PR.DS | - | - | SCSVS-ORACLE |
+| CTL-15 | 5.29, 8.14 | RS.MI, PR.IR | - | - | SCSVS-ORACLE |
+| CTL-16 | 8.26 | PR.DS | - | - | SCSVS-GOV |
+| CTL-17 | 8.6 | PR.IR | - | - | SCSVS-DEFI |
+| CTL-18 | 8.29 | ID.RA | - | - | SCSVS-DEFI |
+| CTL-19 | 8.24 | PR.DS | - | - | SCSVS-BRIDGE |
+| CTL-20 | 5.33 | DE.CM | - | - | SCSVS-BRIDGE |
+| CTL-21 | 8.5, 5.17 | PR.AA | V6, V7 | API2 | - |
+| CTL-22 | 5.15, 8.3 | PR.AA | V8 | API1, API3, API5 | - |
+| CTL-23 | 8.28 | PR.PS | V1, V2 | API3, API10 | - |
+| CTL-24 | 8.6 | PR.IR | V2 | API4, API6 | - |
+| CTL-25 | 8.24 | PR.DS | V4, V11 | API10 | - |
+| CTL-26 | 5.34, 8.11, 8.12 | PR.DS | V14 | API3 | - |
+| CTL-27 | 5.17, 8.4 | PR.DS, PR.PS | V13 | - | - |
+| CTL-28 | 8.15, 5.28 | DE.CM, PR.PS | V16 | - | SCSVS-CODE |
+| CTL-29 | 8.16 | DE.CM, DE.AE | - | - | - |
+| CTL-30 | 5.24, 5.26 | RS.MA, RS.MI, RC.RP | - | - | - |
+| CTL-31 | 8.25, 8.28, 8.29 | PR.PS, ID.RA | V15 | - | SCSVS-CODE |
+| CTL-32 | 5.21, 8.8 | GV.SC, ID.AM | - | - | - |
+| CTL-33 | 8.31, 8.20 | PR.PS, PR.IR | - | - | - |
+| CTL-34 | 5.31, 5.33 | GV.OC, DE.CM | - | - | - |
+| CTL-35 | 8.32 | PR.PS | - | - | SCSVS-ARCH, SCSVS-GOV |
+| CTL-36 | 8.24, 8.2 | PR.AA, PR.DS | - | - | SCSVS-CRYPTO |
+| CTL-37 | 5.29 | RC.RP | - | - | SCSVS-GOV |
+| CTL-38 | 8.16 | DE.CM, PR.DS | - | - | SCSVS-BRIDGE |
+| CTL-39 | 8.26 | PR.DS | - | - | SCSVS-BRIDGE, SCSVS-DEFI |
+| CTL-40 | 8.15, 5.33 | PR.DS, PR.PS | V16 | - | - |
+| CTL-41 | 8.15 | DE.CM | - | - | SCSVS-CODE |
+| CTL-42 | 5.31, 5.33 | GV.OC, ID.AM | - | - | - |

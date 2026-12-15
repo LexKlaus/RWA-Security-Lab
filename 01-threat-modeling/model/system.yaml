@@ -1,0 +1,155 @@
+# RWA Security Lab - system model (Module 01).
+# Single source of truth for components, trust boundaries, data flows, stakeholders and assumptions.
+# Everything here describes a SIMULATED platform. All organisations, people and assets are fictional.
+metadata:
+  model_id: RWA-LAB-TM
+  version: 0.1.0
+  date: 2026-12-15
+  scope: >-
+    Simulated tokenized government bond platform operated by the fictional "Example Issuer Bank" with
+    underlying bonds held by the fictional "Example Custody Trust". Covers off-chain services, on-chain
+    contracts, user-facing applications, the local blockchain, and the software supply chain.
+  methodology: STRIDE per element and per data flow, risk = likelihood x impact (5x5)
+  status: Phase 1 baseline - controls are PLANNED unless marked implemented
+
+stakeholders:
+  - {id: SH-ISSUER, name: "Issuer (Example Issuer Bank)", interest: "Issues and redeems tokens; legally responsible for the programme"}
+  - {id: SH-CUSTODIAN, name: "Custodian (Example Custody Trust)", interest: "Holds the underlying simulated bonds; reports holdings"}
+  - {id: SH-INVESTOR, name: "Investors (synthetic professional investors)", interest: "Hold, transfer and redeem tokens; privacy of KYC data"}
+  - {id: SH-COMPLIANCE, name: "Compliance Officer", interest: "KYC/eligibility decisions and transfer restrictions"}
+  - {id: SH-ORACLE-OP, name: "Oracle Operator", interest: "Publishes NAV / valuation data"}
+  - {id: SH-GOV-ADMIN, name: "Governance Administrator", interest: "Contract configuration, upgrades and emergency actions through timelock"}
+  - {id: SH-AUDITOR, name: "Auditor", interest: "Read-only verification of reserves, logs and controls"}
+  - {id: SH-REGULATOR, name: "Regulator (simulated)", interest: "Investor protection, reporting, market integrity"}
+  - {id: SH-SECOPS, name: "Security Operations", interest: "Detect and respond to security events"}
+  - {id: SH-ENGINEERING, name: "Platform Engineering", interest: "Build, deploy and operate the platform"}
+
+zones:
+  - {id: Z-PUBLIC, name: "Public / untrusted clients", trust: untrusted}
+  - {id: Z-STAFF, name: "Authenticated staff workstations", trust: partially-trusted}
+  - {id: Z-PLATFORM, name: "Platform services (off-chain)", trust: trusted}
+  - {id: Z-KEYS, name: "Key custody (signer / simulated HSM or MPC)", trust: highly-trusted}
+  - {id: Z-EXTERNAL, name: "External data providers (simulated)", trust: partially-trusted}
+  - {id: Z-CHAIN-A, name: "Blockchain A (local Anvil, chain id 31337)", trust: public-verifiable}
+  - {id: Z-CHAIN-B, name: "Blockchain B (local Anvil, chain id 31338)", trust: public-verifiable}
+  - {id: Z-LEGAL, name: "Legal / off-chain ownership domain", trust: authoritative}
+  - {id: Z-SUPPLY, name: "Software supply chain and CI", trust: partially-trusted}
+
+components:
+  # --- Off-chain layer ---
+  - {id: SVC-API, name: "Platform API (FastAPI gateway)", layer: off-chain, zone: Z-PLATFORM, module: "09", description: "REST API used by all portals; authentication, authorization and routing to services"}
+  - {id: SVC-ASSET-REGISTRY, name: "Asset Registry Service", layer: off-chain, zone: Z-PLATFORM, module: "02", description: "Master record of simulated bond positions eligible as reserves"}
+  - {id: SVC-CUSTODIAN, name: "Custodian Service", layer: off-chain, zone: Z-PLATFORM, module: "02", description: "Ingests custodian holdings statements and signs them"}
+  - {id: SVC-IDENTITY, name: "Investor Identity Service", layer: off-chain, zone: Z-PLATFORM, module: "03", description: "Investor master data, wallet binding, identity lifecycle"}
+  - {id: SVC-KYC, name: "KYC Service", layer: off-chain, zone: Z-PLATFORM, module: "03", description: "Runs simulated KYC checks and issues eligibility claims"}
+  - {id: SVC-VALUATION, name: "Asset Valuation Service", layer: off-chain, zone: Z-PLATFORM, module: "06", description: "Computes NAV from simulated price data and publishes to the oracle adapter"}
+  - {id: SVC-RECON, name: "Reserve Reconciliation Service", layer: off-chain, zone: Z-PLATFORM, module: "02", description: "Compares token supply with eligible reserves; builds Merkle attestations"}
+  - {id: SVC-APPROVAL, name: "Transaction Approval Service", layer: off-chain, zone: Z-PLATFORM, module: "04", description: "Multi-party approval workflow for issuance, redemption and admin actions"}
+  - {id: SVC-SIGNER, name: "Transaction Signing Service (simulated HSM/MPC)", layer: off-chain, zone: Z-KEYS, module: "04", description: "Holds operational keys and signs approved transactions only"}
+  - {id: SVC-AUDIT, name: "Audit Logging Service", layer: off-chain, zone: Z-PLATFORM, module: "10", description: "Append-only, hash-chained audit log of security-relevant events"}
+  - {id: SVC-MONITOR, name: "Security Monitoring Service", layer: off-chain, zone: Z-PLATFORM, module: "10", description: "Correlates on-chain events and off-chain logs; raises alerts"}
+  - {id: SVC-RELAYER, name: "Cross-chain Relayer (simulated)", layer: off-chain, zone: Z-PLATFORM, module: "08", description: "Carries settlement messages between chain A and chain B"}
+  - {id: DS-POSTGRES, name: "Platform database (PostgreSQL)", layer: off-chain, zone: Z-PLATFORM, module: "09", description: "Off-chain records including encrypted KYC data and workflow state"}
+  # --- On-chain layer ---
+  - {id: CT-TOKEN, name: "RWA Token Contract", layer: on-chain, zone: Z-CHAIN-A, module: "03", description: "Permissioned ERC-20 token following ERC-3643 principles"}
+  - {id: CT-IDENTITY-REGISTRY, name: "Identity Registry Contract", layer: on-chain, zone: Z-CHAIN-A, module: "03", description: "Maps wallets to identities and claim hashes from trusted issuers (no PII)"}
+  - {id: CT-COMPLIANCE, name: "Compliance Contract", layer: on-chain, zone: Z-CHAIN-A, module: "03", description: "Enforces transfer rules such as eligibility, jurisdiction and holding limits"}
+  - {id: CT-ASSET-REGISTRY, name: "Asset Registry Contract", layer: on-chain, zone: Z-CHAIN-A, module: "02", description: "On-chain reference to simulated bond identifiers and document hashes"}
+  - {id: CT-ORACLE-ADAPTER, name: "Oracle Adapter Contract", layer: on-chain, zone: Z-CHAIN-A, module: "06", description: "Validates and stores NAV with freshness and bounds checks"}
+  - {id: CT-RESERVE, name: "Reserve Verification Contract", layer: on-chain, zone: Z-CHAIN-A, module: "02", description: "Stores reserve Merkle roots and enforces supply <= attested reserves"}
+  - {id: CT-VAULT, name: "Tokenized Vault Contract", layer: on-chain, zone: Z-CHAIN-A, module: "07", description: "ERC-4626 style vault with ERC-7540 style asynchronous redemption"}
+  - {id: CT-GOVERNANCE, name: "Governance Contract (timelock + roles)", layer: on-chain, zone: Z-CHAIN-A, module: "05", description: "Role administration, timelocked configuration changes, pause"}
+  - {id: CT-SETTLEMENT, name: "Cross-chain Settlement Simulator", layer: on-chain, zone: Z-CHAIN-B, module: "08", description: "Lock/mint and burn/mint endpoints plus DvP settlement on two local chains"}
+  # --- Application layer ---
+  - {id: UI-INVESTOR, name: "Investor Portal", layer: application, zone: Z-PUBLIC, module: "09", description: "Investor onboarding, holdings, transfers and redemption requests"}
+  - {id: UI-ISSUER, name: "Issuer Dashboard", layer: application, zone: Z-STAFF, module: "09", description: "Issuance requests, approvals and programme configuration"}
+  - {id: UI-CUSTODIAN, name: "Custodian Dashboard", layer: application, zone: Z-STAFF, module: "02", description: "Holdings statements and reserve attestations"}
+  - {id: UI-COMPLIANCE, name: "Compliance Dashboard", layer: application, zone: Z-STAFF, module: "03", description: "KYC review, claim issuance and revocation"}
+  - {id: UI-SECMON, name: "Security Monitoring Dashboard", layer: application, zone: Z-STAFF, module: "10", description: "Reserve coverage, alerts and privileged operation history"}
+  # --- External (simulated) and infrastructure ---
+  - {id: EXT-CUSTODY-FEED, name: "Custodian holdings feed (simulated)", layer: external, zone: Z-EXTERNAL, module: "02", description: "Statements of simulated bond holdings"}
+  - {id: EXT-KYC-PROVIDER, name: "KYC provider (simulated)", layer: external, zone: Z-EXTERNAL, module: "09", description: "Returns KYC outcomes via signed webhooks"}
+  - {id: EXT-PRICE-SOURCE, name: "Bond price source (simulated)", layer: external, zone: Z-EXTERNAL, module: "06", description: "Provides clean prices for NAV computation"}
+  - {id: EXT-WALLET, name: "Investor wallet (self-custodied)", layer: external, zone: Z-PUBLIC, module: "04", description: "Investor-controlled EOA used to hold and transfer tokens"}
+  - {id: INF-NODE, name: "Blockchain node / RPC (Anvil)", layer: infrastructure, zone: Z-CHAIN-A, module: "01", description: "Local development chain; in production an RPC provider or own node"}
+  - {id: INF-CICD, name: "CI/CD pipeline and dependencies", layer: infrastructure, zone: Z-SUPPLY, module: "10", description: "GitHub Actions, package registries, compiler and library supply chain"}
+  - {id: LEGAL-REGISTER, name: "Legal ownership register (off-chain)", layer: legal, zone: Z-LEGAL, module: "01", description: "The legally authoritative record of entitlement; the token is only a representation"}
+
+trust_boundaries:
+  - id: TB-01
+    name: Public clients to platform API
+    between: [Z-PUBLIC, Z-PLATFORM]
+    description: Investor browsers and scripts are untrusted; every request must be authenticated, authorised and validated server-side.
+  - id: TB-02
+    name: Staff consoles to platform API (privileged)
+    between: [Z-STAFF, Z-PLATFORM]
+    description: Privileged operators can trigger issuance, KYC decisions and configuration changes; stronger authentication and approvals apply.
+  - id: TB-03
+    name: API to internal services and data stores
+    between: [Z-PLATFORM, Z-PLATFORM]
+    description: Internal east-west traffic; services authenticate each other and the database enforces least privilege.
+  - id: TB-04
+    name: Off-chain platform to blockchain
+    between: [Z-PLATFORM, Z-CHAIN-A]
+    description: Transactions are submitted and events ingested through an RPC node; RPC responses can be wrong, delayed or reorganised.
+  - id: TB-05
+    name: Key custody boundary
+    between: [Z-PLATFORM, Z-KEYS]
+    description: Only approved, content-verified requests may cross into the signer; keys never leave it.
+  - id: TB-06
+    name: External data providers to platform
+    between: [Z-EXTERNAL, Z-PLATFORM]
+    description: Custodian statements, KYC outcomes and prices come from third parties and must be authenticated, validated and checked for freshness.
+  - id: TB-07
+    name: Untrusted callers to smart contracts
+    between: [Z-PUBLIC, Z-CHAIN-A]
+    description: Any account can call public contract functions with arbitrary inputs and ordering.
+  - id: TB-08
+    name: Privileged on-chain roles to protocol state
+    between: [Z-KEYS, Z-CHAIN-A]
+    description: Minter, pauser, oracle and governance roles can change supply and configuration; each role is a concentrated risk.
+  - id: TB-09
+    name: Chain A to chain B
+    between: [Z-CHAIN-A, Z-CHAIN-B]
+    description: Messages between chains are carried by a relayer that the destination chain cannot verify natively.
+  - id: TB-10
+    name: Legal ownership to on-chain record
+    between: [Z-LEGAL, Z-CHAIN-A]
+    description: The token balance is a representation; legal entitlement is determined off-chain. Divergence between the two is a key RWA risk.
+  - id: TB-11
+    name: Software supply chain to deployed artifacts
+    between: [Z-SUPPLY, Z-PLATFORM]
+    description: Compilers, libraries, container images and CI actions become part of the trusted computing base.
+
+data_flows:
+  - {id: DF-01, name: "Investor login and portfolio queries", source: UI-INVESTOR, target: SVC-API, boundaries: [TB-01], data: [A-SESSION, A-INVESTOR-PII]}
+  - {id: DF-02, name: "KYC submission", source: UI-INVESTOR, target: SVC-KYC, boundaries: [TB-01], data: [A-INVESTOR-PII]}
+  - {id: DF-03, name: "KYC outcome webhook", source: EXT-KYC-PROVIDER, target: SVC-KYC, boundaries: [TB-06], data: [A-KYC-CLAIMS]}
+  - {id: DF-04, name: "Identity and claim registration on-chain", source: SVC-IDENTITY, target: CT-IDENTITY-REGISTRY, boundaries: [TB-04, TB-05, TB-08], data: [A-KYC-CLAIMS]}
+  - {id: DF-05, name: "Custodian holdings statement", source: EXT-CUSTODY-FEED, target: SVC-CUSTODIAN, boundaries: [TB-06], data: [A-CUSTODY-RECORDS]}
+  - {id: DF-06, name: "Reserve attestation publication", source: SVC-RECON, target: CT-RESERVE, boundaries: [TB-04, TB-05], data: [A-RESERVE-ATTESTATION]}
+  - {id: DF-07, name: "Price data to valuation", source: EXT-PRICE-SOURCE, target: SVC-VALUATION, boundaries: [TB-06], data: [A-VALUATION]}
+  - {id: DF-08, name: "NAV publication to oracle adapter", source: SVC-VALUATION, target: CT-ORACLE-ADAPTER, boundaries: [TB-04, TB-05, TB-08], data: [A-VALUATION]}
+  - {id: DF-09, name: "Issuance request and approvals", source: UI-ISSUER, target: SVC-APPROVAL, boundaries: [TB-02], data: [A-APPROVAL-RECORDS]}
+  - {id: DF-10, name: "Approved mint or burn signing", source: SVC-APPROVAL, target: SVC-SIGNER, boundaries: [TB-05], data: [A-PRIVILEGED-KEYS, A-APPROVAL-RECORDS]}
+  - {id: DF-11, name: "Mint or burn transaction", source: SVC-SIGNER, target: CT-TOKEN, boundaries: [TB-04, TB-08], data: [A-TOKEN-LEDGER]}
+  - {id: DF-12, name: "Investor token transfer with compliance check", source: EXT-WALLET, target: CT-TOKEN, boundaries: [TB-07], data: [A-TOKEN-LEDGER]}
+  - {id: DF-13, name: "Redemption request and settlement", source: EXT-WALLET, target: CT-VAULT, boundaries: [TB-07], data: [A-REDEMPTIONS, A-TOKEN-LEDGER]}
+  - {id: DF-14, name: "Governance proposal and timelocked execution", source: UI-ISSUER, target: CT-GOVERNANCE, boundaries: [TB-02, TB-08], data: [A-CONTRACT-AUTHORITY]}
+  - {id: DF-15, name: "Cross-chain settlement message", source: SVC-RELAYER, target: CT-SETTLEMENT, boundaries: [TB-09], data: [A-XCHAIN-MESSAGES, A-TOKEN-LEDGER]}
+  - {id: DF-16, name: "On-chain event ingestion", source: INF-NODE, target: SVC-MONITOR, boundaries: [TB-04], data: [A-AUDIT-LOGS]}
+  - {id: DF-17, name: "Service audit events", source: SVC-API, target: SVC-AUDIT, boundaries: [TB-03], data: [A-AUDIT-LOGS]}
+  - {id: DF-18, name: "API database access", source: SVC-API, target: DS-POSTGRES, boundaries: [TB-03], data: [A-INVESTOR-PII, A-APPROVAL-RECORDS]}
+  - {id: DF-19, name: "Build and deployment", source: INF-CICD, target: CT-TOKEN, boundaries: [TB-11], data: [A-SOURCE-AND-PIPELINE, A-CONTRACT-AUTHORITY]}
+  - {id: DF-20, name: "Legal register reconciliation", source: LEGAL-REGISTER, target: SVC-RECON, boundaries: [TB-10], data: [A-LEGAL-ENTITLEMENT, A-TOKEN-LEDGER]}
+
+assumptions:
+  - {id: AS-01, text: "All assets, identities, prices and transactions are fictional and generated inside the lab."}
+  - {id: AS-02, text: "The local Anvil chains have instant finality and no adversarial validators; real-chain reorganisation and MEV risks are modelled, not reproduced."}
+  - {id: AS-03, text: "The token is a representation of a claim recorded by the issuer; legal ownership is determined by the off-chain register and programme documentation (TB-10). The lab makes no legal claim."}
+  - {id: AS-04, text: "Key custody (HSM, MPC) is simulated in software unless a genuine integration is explicitly documented."}
+  - {id: AS-05, text: "The custodian is honest but fallible: its records may be late, duplicated or erroneous. Deliberate custodian fraud is in scope only as far as reconciliation can detect it."}
+  - {id: AS-06, text: "OpenZeppelin Contracts, Foundry and the Solidity compiler behave as documented; their own vulnerabilities are treated as supply-chain risk (TM-040)."}
+  - {id: AS-07, text: "Investors self-custody their wallets; compromise of an investor wallet is outside platform control but its consequences (transfers to eligible addresses) are in scope."}
+  - {id: AS-08, text: "Security testing is performed only against the lab's own local environment with synthetic accounts."}
+  - {id: AS-09, text: "Risk ratings use expert judgement on a 5x5 scale; they are relative priorities for the lab, not calibrated loss estimates."}

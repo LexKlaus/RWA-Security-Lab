@@ -1,0 +1,10 @@
+run at 2026-12-15T16:31:03Z
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/user/RWA-Security-Lab
+configfile: pyproject.toml
+collected 33 items
+
+tests/test_repository_hygiene.py .................................       [100%]
+
+============================== 33 passed in 0.05s ==============================

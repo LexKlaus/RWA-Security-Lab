@@ -1,0 +1,109 @@
+# Progress - RWA Security Lab
+
+Last updated: 2026-12-15 (end of Phase 1). Rules: only executed tests are reported; raw outputs are linked.
+
+## 1. Phase status
+
+| Phase | Status |
+|---|---|
+| 1 Architecture and foundation | **Complete** (local). CI workflow written but not yet run on GitHub - no remote repository yet |
+| 2 Asset tokenization and identity | Not started |
+| 3 Signing and governance | Not started |
+| 4 Asset lifecycle | Not started |
+| 5 Application security | Not started |
+| 6 Monitoring and assessment | Not started |
+
+## 2. Completed tasks (Phase 1)
+
+| # | Task | Output |
+|---|---|---|
+| 1 | Inspected environment; verified current tool versions against official sources | [IMPLEMENTATION_PLAN.md §1](docs/IMPLEMENTATION_PLAN.md), [ADR-0003](docs/architecture/adr/ADR-0003-toolchain-pinning.md) |
+| 2 | Detailed implementation plan | [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) |
+| 3 | System architecture (9 Mermaid diagrams: context, layers, trust zones, issuance/transfer sequences, redemption state machine, roles, deployment, dependencies) | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| 4 | Business requirements BR-01..16, NFR-01..05 | [business-requirements.md](docs/requirements/business-requirements.md) |
+| 5 | Security requirements SR-01..38 (generated, traceable to controls/threats/acceptance criteria) | [SECURITY_REQUIREMENTS.md](SECURITY_REQUIREMENTS.md) |
+| 6 | Repository structure (root files, docs tree, 10 module directories, shared contracts/backend) | see [README §3](README.md#3-repository-layout) |
+| 7 | Root README, ARCHITECTURE, THREAT_MODEL, ROADMAP, SECURITY, CONTRIBUTING, LICENSE (MIT) | repository root |
+| 8 | Seven ADRs | [docs/architecture/adr](docs/architecture/adr/README.md) |
+| 9 | Initial risk register (47 risks, MD + CSV) and methodology | [risk-register.md](docs/risk-assessments/risk-register.md), [methodology.md](docs/risk-assessments/methodology.md) |
+| 10 | Security control matrix (42 controls, indicative framework mapping) | [security-control-matrix.md](docs/control-matrix/security-control-matrix.md) |
+| 11 | Minimal local dev environment: Compose (Anvil 31337, optional Anvil 31338, PostgreSQL 18.7, FastAPI skeleton), checksum-verified Anvil image, smoke-test script, Makefile incl. cleanup | `docker-compose.yml`, `infrastructure/`, `backend/`, `Makefile` |
+| 12 | Foundry project with pinned solc 0.8.39 / OZ 5.7.0 / forge-std 1.18.0; `LabNetworkGuard` + tests + deploy script | `contracts/` |
+| 13 | CI workflow (contracts, Python + drift + Mermaid, Slither/Semgrep/Gitleaks, Compose smoke test), all actions SHA-pinned | `.github/workflows/ci.yml` |
+| 14 | Module 01 implemented and validated: YAML model, JSON Schema, validator (V-01..V-10), generators, 29 tests, README (15 sections), LinkedIn article | [01-threat-modeling](01-threat-modeling/README.md), [article](docs/articles/01-threat-modeling.md) |
+| 15 | Project Semgrep rules + positive-control self-test; Gitleaks config; Mermaid syntax checker | `.semgrep/`, `.gitleaks.toml`, `tools/mermaid-check/` |
+| 16 | Placeholder READMEs for Modules 02-10 linking their threats, controls and requirements | `02-...` to `10-...` |
+
+## 3. Test results (executed 2026-12-15)
+
+| Suite | Command | Result | Evidence |
+|---|---|---|---|
+| Solidity (ENV-SC-01..05, fuzz 1024 runs in `ci` profile) | `FOUNDRY_PROFILE=ci forge test -vv` | **5 passed, 0 failed** | [forge-test.txt](docs/reports/phase-1-evidence/forge-test.txt) |
+| Module 01 (TM-T-01..20) | `pytest 01-threat-modeling/tests` | **29 passed, 0 failed** | [pytest-module01.txt](01-threat-modeling/evidence/pytest-module01.txt) |
+| Threat-model drift + rules | `python -m tmtool check` | **valid, no drift** (11 informational W-01 warnings) | [tmtool-check.txt](01-threat-modeling/evidence/tmtool-check.txt) |
+| Repository hygiene (REPO-01..11) | `pytest tests` | **33 passed, 0 failed** | [pytest-repo-hygiene.txt](docs/reports/phase-1-evidence/pytest-repo-hygiene.txt) |
+| Backend (ENV-BE-01..13) | `cd backend && uv run pytest` | **18 passed, 0 failed**, 1 upstream deprecation warning (Starlette TestClient/httpx) | [pytest-backend.txt](docs/reports/phase-1-evidence/pytest-backend.txt) |
+| Environment end-to-end (ENV-E2E-01..05) | `infrastructure/scripts/env-smoke-test.sh` | **5 passed**; chain B (profile `crosschain`) answered chain id 31338 | [env-smoke-test.txt](docs/reports/phase-1-evidence/env-smoke-test.txt) |
+| Slither 0.11.6 | `slither . --filter-paths lib/ --fail-medium` | **0 results** (1 contract, 102 detectors; tests/scripts excluded by Slither's Foundry defaults) | [slither.txt](docs/reports/phase-1-evidence/slither.txt) |
+| Semgrep 1.189.0 (5 project rules) | `semgrep scan --config .semgrep/ --error` | **0 findings** on 93 files (after fixing 1 true positive, see §5) | [semgrep.txt](docs/reports/phase-1-evidence/semgrep.txt) |
+| Semgrep rule self-test (SEC-SG-01) | `infrastructure/scripts/semgrep-rule-selftest.sh` | **Pass** - all 5 rules fire on bad fixtures | [semgrep-rule-selftest.txt](docs/reports/phase-1-evidence/semgrep-rule-selftest.txt) |
+| Gitleaks 8.30.1 | `gitleaks git . --config .gitleaks.toml --redact` | **no leaks found** (history of the Phase 1 commit) | [gitleaks.txt](docs/reports/phase-1-evidence/gitleaks.txt) |
+| Mermaid syntax (DOC-MM-01) | `make diagrams` | **11 parsed, 0 failed** | [mermaid-check.txt](docs/reports/phase-1-evidence/mermaid-check.txt) |
+| Cleanup procedure | `make clean` | **0** lab containers, volumes and images left; build artefacts removed | [cleanup.txt](docs/reports/phase-1-evidence/cleanup.txt) |
+| Ruff (root tools, backend) | `ruff check`, `ruff format --check` | clean | - |
+| `forge fmt --check` | contracts | clean | - |
+
+**Not executed in Phase 1:** the GitHub Actions workflow itself (no remote), Echidna, SMTChecker, OWASP ZAP,
+Burp Suite, Threat Dragon. The backend Docker image was built in the sandbox with a temporary, uncommitted
+Dockerfile variant that injected the sandbox proxy CA; the committed Dockerfile is unchanged and expected to build
+as-is on a normal machine and in CI, but that exact file was not built here (see §5).
+
+## 4. Outstanding tasks
+
+| Task | Phase |
+|---|---|
+| Push to a GitHub repository and run CI for the first time; fix anything that only fails there | 1 (follow-up, needs a repository) |
+| Export the threat model to OWASP Threat Dragon JSON | 2 |
+| Second-reviewer challenge of risk ratings | 2 |
+| Modules 02 and 03 (see ROADMAP) | 2 |
+| SBOM (CycloneDX) generation | 6 (earlier if a repository is available) |
+| Re-evaluate OpenZeppelin 5.7.0 vs npm `latest` tag (5.6.1) at each phase gate | every phase |
+
+## 5. Blockers and environment notes
+
+| Item | Impact | Handling |
+|---|---|---|
+| No GitHub repository attached | CI not executed; nothing pushed | Work kept locally and copied to project files; awaiting a repository |
+| `binaries.soliditylang.org` blocked in the sandbox | forge cannot auto-download solc | Installed the official 0.8.39 static binary from the GitHub release into `~/.svm`; on normal machines forge downloads it automatically |
+| `ghcr.io` blob host blocked in the sandbox | Upstream Foundry image cannot be pulled here | Built own Anvil image from the GitHub release tarball with BuildKit checksum verification (also a supply-chain improvement, ADR-0003) |
+| Container builds have no network in the sandbox except via the agent proxy | `pip install uv` inside the backend image fails here | Built once with a temporary, uncommitted copy that added the proxy CA, to verify `uv.lock` installs and the image runs |
+| `semgrep.dev` blocked | Registry rulesets unavailable; version check slows scans | Project rules in `.semgrep/`; `--disable-version-check`. Registry rulesets (e.g. `p/python`, `p/secrets`) to be added in CI where reachable |
+| Docker daemon not running at start | - | Started `dockerd` manually in the sandbox |
+
+Findings caught by the lab's own controls during Phase 1 (genuine, not staged):
+
+1. Threat-model schema caught 26 YAML errors (unquoted commas splitting fields).
+2. YAML turned ISO control `8.20` into `8.2`; schema now requires strings (test TM-T-14).
+3. Validator rules found 12 modelling gaps; fixed with 2 new threats and 4 new controls.
+4. Mermaid checker found a parse error in the issuance sequence diagram; fixed.
+5. Semgrep flagged the public-RPC fixture inside the committed self-test script; the fixture is now assembled at runtime.
+6. REPO-09 flagged the fake key literal in the same script; now generated at runtime.
+7. Gitleaks (directory mode) correctly flagged the git-ignored local `.env` containing the generated database password; git-history mode is the authoritative CI check.
+
+## 6. Architecture decisions
+
+| ADR | Decision |
+|---|---|
+| 0001 | Record decisions as ADRs |
+| 0002 | Monorepo: shared `contracts/` and `backend/`; modules hold docs, scenarios, tests, evidence |
+| 0003 | Pin everything: Foundry 1.10.1 (SHA-256), solc 0.8.39, OZ v5.7.0 and forge-std v1.18.0 (commits), uv.lock, image digests, action SHAs |
+| 0004 | Local-only environment with guards (chain-id guard, local-only config validation, loopback ports, no default secrets) |
+| 0005 | Redis deferred to Phase 5 |
+| 0006 | Threat model as validated code; Threat Dragon export planned |
+| 0007 | ERC-3643 as an educational approximation (proposed, confirm in Phase 2) |
+
+## 7. Phase log
+
+| Date | Phase | Summary |
+|---|---|---|
+| 2026-12-15 | 1 | Foundation, architecture, threat model (Module 01), local environment and CI definition completed |

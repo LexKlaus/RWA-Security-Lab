@@ -1,0 +1,15 @@
+run at 2026-12-15T16:23:07Z
+forge Version: 1.10.1
+Compiling 2 files with Solc 0.8.39
+Solc 0.8.39 finished in 503.18ms
+Compiler run successful!
+
+Ran 5 tests for test/LabNetworkGuard.t.sol:LabNetworkGuardTest
+[PASS] testFuzz_ENV_SC_04_RevertsOnNonLabChain(uint64) (runs: 1024, μ: 94014, ~: 94014)
+[PASS] test_ENV_SC_01_DeploysOnLabChainA() (gas: 128679)
+[PASS] test_ENV_SC_02_DeploysOnLabChainB() (gas: 127935)
+[PASS] test_ENV_SC_03_RevertsOnMainnetChainId() (gas: 93370)
+[PASS] test_ENV_SC_05_OpenZeppelinResolves() (gas: 342902)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 13.53ms (16.11ms CPU time)
+
+Ran 1 test suite in 13.89ms (13.53ms CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
