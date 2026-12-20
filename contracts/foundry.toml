@@ -32,7 +32,16 @@ fail_on_revert = false
 [profile.ci.fuzz]
 runs = 1024
 
+[profile.ci.invariant]
+runs = 256
+depth = 32
+
 [fmt]
 line_length = 110
 tab_width = 4
 bracket_spacing = false
+
+[lint]
+# block-timestamp: the lab's time checks (attestation freshness in hours, claim expiry in days, a 2-day recovery
+# delay) are far coarser than the few seconds a block producer can shift a timestamp. Reviewed in Phase 2.
+exclude_lints = ["block-timestamp"]
