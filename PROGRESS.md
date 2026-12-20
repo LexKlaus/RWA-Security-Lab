@@ -142,6 +142,10 @@ Dockerfile is unchanged); CI on GitHub runs on the pull request.
    API-key rule because of the word TOKEN. It was a public contract address, not a secret. Rather than add an
    allowlist, the variable was renamed `LAB_RWA_CONTRACT` and the unpushed commits were rebuilt, so the history
    scans clean without suppressions.
+8. CI's Semgrep job (first run on the pull request) flagged `docs/reports/phase-2-evidence/pytest-backend.txt`: the
+   verbose pytest log quotes the public-RPC URL that test ENV-BE-02 feeds to the guard to prove it is rejected. My
+   local scan had run before that log was regenerated. The rule now excludes `docs/reports/**` (raw logs), like it
+   already excluded test files.
 
 ## 4. Outstanding tasks
 
