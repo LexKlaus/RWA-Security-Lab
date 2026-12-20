@@ -1,0 +1,38 @@
+# Docker Compose stack (anvil, postgres, backend) with a special-character POSTGRES_PASSWORD - executed 2026-12-20T06:00Z in the sandbox
+# Backend image built from a temporary copy of backend/Dockerfile that adds the sandbox proxy CA (not committed).
+$ curl -s http://127.0.0.1:8000/health/ready
+{"status":"ok","checks":{"chain":"ok","database":"ok"}}
+$ make db-migrate   (docker compose exec backend python -m app.db.migrate --seed)
+applied: ['0001_phase2_reserves_identity.sql']
+rows: {'assets': 6, 'custody_book': 5, 'investors': 4}
+$ make db-migrate   (second run, must be a no-op)
+applied: nothing pending
+rows: {'assets': 6, 'custody_book': 5, 'investors': 4}
+$ infrastructure/scripts/env-smoke-test.sh
+PASS  ENV-E2E-01 anvil chain id is 31337
+PASS  ENV-E2E-02 all published ports bound to 127.0.0.1
+PASS  ENV-E2E-03 backend ready: {"status":"ok","checks":{"chain":"ok","database":"ok"}}
+PASS  ENV-E2E-04 OpenAPI document served
+PASS  ENV-E2E-05 LabSmokeTarget deployed at 0x5FbDB2315678afecb367f032d93F642f64180aa3 and callable
+All environment smoke tests passed.
+$ make e2e-phase2  (against the Compose Anvil container)
+== Deploying Phase 2 contracts (admin 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266)
+   LAB_ASSET_REGISTRY=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
+   LAB_RESERVE_VERIFICATION=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0
+   LAB_IDENTITY_REGISTRY=0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9
+   LAB_COMPLIANCE=0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9
+   LAB_RWA_CONTRACT=0x5FC8d32690cc91D4c39d9d3abcBD16989F875707
+== Running end-to-end checks
+PASS  E2E-P2-01  fictional assets registered; SIM-GB-2031 eligible on-chain
+PASS  E2E-P2-02  signed attestation accepted on-chain: 5608125000000 base units, fresh=True
+PASS  E2E-P2-03  replayed attestation refused
+PASS  E2E-P2-04  Merkle proof for POS-0003 (SIM-GB-2031) verifies against the signed root
+PASS  E2E-P2-05  professional investors verified, retail not: {'INV-0001': True, 'INV-0002': True, 'INV-0004': False}
+PASS  E2E-P2-06  mint of 50% of reserves accepted; mint taking supply 1 unit above reserves refused
+PASS  E2E-P2-07  transfer to eligible investor accepted; to retail investor refused (CTL-09)
+PASS  E2E-P2-08  mint refused once the attestation is older than 24 h
+PASS  E2E-P2-09  2 Transfer events applied; register total 2804062500000 = supply 2804062500000; 0 breaks
+PASS  E2E-P2-10  reconciliation clean; coverage 200.00% of supply
+
+10 passed, 0 failed (chain id 31337)
+# exit code: 0

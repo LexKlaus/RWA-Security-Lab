@@ -35,10 +35,18 @@ def _threat_scores(t: dict[str, Any]) -> tuple[int, str, int, str]:
 
 
 def _current_residual(t: dict[str, Any], ctl: dict[str, dict[str, Any]]) -> str:
-    """Honest current state: only implemented controls reduce risk; in Phase 1 that is almost none."""
+    """Honest current state: the rating drops to target only when EVERY listed control is implemented.
+
+    Until then the current residual stays at the inherent rating, and the verified controls are named so progress
+    is visible without being overstated.
+    """
     statuses = {ctl[c]["status"] for c in t["controls"]}
     if statuses == {"implemented"}:
         return "target (controls implemented)"
+    done = [c for c in t["controls"] if ctl[c]["status"] == "implemented"]
+    if done:
+        pending = [c for c in t["controls"] if ctl[c]["status"] != "implemented"]
+        return f"= inherent; verified {', '.join(done)}; pending {', '.join(pending)}"
     return "= inherent (controls not yet verified)"
 
 
@@ -83,15 +91,16 @@ def risk_register_md(m: dict[str, Any]) -> str:
     summary = ", ".join(f"{k}: {counts.get(k, 0)}" for k in ("Critical", "High", "Medium", "Low"))
     return (
         BANNER
-        + "# Risk Register - RWA Security Lab (Phase 1 baseline)\n\n"
+        + f"# Risk Register - RWA Security Lab ({m['metadata']['status'].split(' - ')[0]})\n\n"
         + f"Model version {m['metadata']['version']}, dated {m['metadata']['date']}. {len(threats)} risks. "
         + f"Inherent rating distribution: {summary}.\n\n"
         + "Scoring: likelihood (L) x impact (I), each 1-5; Critical >= 20, High 10-19, Medium 5-9, Low 1-4. "
         + "See [methodology](methodology.md). Impact dimensions: C confidentiality, I integrity, A availability, "
         + "O ownership-record integrity.\n\n"
         + "> **Read this first.** *Target residual* is the rating the lab expects **after** the listed controls are "
-        + "implemented and verified in later phases. In Phase 1 nearly every control is only *planned*, so the "
-        + "**current residual risk equals the inherent risk**. "
+        + "implemented and verified. A risk's *current residual* drops to target only when **every** listed control "
+        + "is implemented with executed-test evidence; until then the **current residual risk equals the inherent "
+        + "risk**, and the column names the controls already verified. "
         + "Risk IDs R-xxx correspond one-to-one to threats TM-xxx.\n\n"
         + _table(
             [

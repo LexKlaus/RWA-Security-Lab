@@ -74,10 +74,17 @@ def test_REPO_02_every_module_has_a_readme(module):
     assert (ROOT / module / "README.md").is_file()
 
 
-def test_REPO_03_module01_readme_has_all_mandatory_sections():
-    text = (ROOT / "01-threat-modeling/README.md").read_text(encoding="utf-8")
+# Modules whose README must have the full 15-section structure (grows as modules are implemented).
+IMPLEMENTED_MODULES = ["01-threat-modeling", "02-proof-of-reserve", "03-identity-security"]
+ARTICLES = ["01-threat-modeling", "02-proof-of-reserve", "03-identity-security"]
+
+
+@pytest.mark.parametrize("module", IMPLEMENTED_MODULES)
+def test_REPO_03_implemented_module_readmes_have_all_mandatory_sections(module):
+    text = (ROOT / module / "README.md").read_text(encoding="utf-8")
     headings = re.findall(r"^## (\d+)\. (.+)$", text, flags=re.M)
     assert [h[1].strip() for h in headings] == README_SECTIONS
+    assert "Status: Planned" not in text
 
 
 def _compose():
@@ -137,8 +144,9 @@ def test_REPO_10_solidity_pragmas_are_pinned():
         assert "pragma solidity 0.8.39;" in text, f"{f.name} must pin solc 0.8.39"
 
 
-def test_REPO_11_linkedin_article_length_module01():
-    text = (ROOT / "docs/articles/01-threat-modeling.md").read_text(encoding="utf-8")
+@pytest.mark.parametrize("article", ARTICLES)
+def test_REPO_11_linkedin_article_length(article):
+    text = (ROOT / f"docs/articles/{article}.md").read_text(encoding="utf-8")
     body = text.split("<!-- article-start -->")[1].split("<!-- article-end -->")[0]
     words = len(re.findall(r"\b[\w'’-]+\b", body))
     assert 300 <= words <= 500, f"article body has {words} words"

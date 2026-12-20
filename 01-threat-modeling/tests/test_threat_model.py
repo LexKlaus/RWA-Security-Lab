@@ -89,11 +89,24 @@ def test_TM_T_18_model_contains_only_fictional_identifiers(model):
     assert "Example Issuer Bank" in blob and "Example Custody Trust" in blob
 
 
-def test_TM_T_19_phase1_does_not_overstate_control_status(model):
-    implemented = {c["id"] for c in model["controls"] if c["status"] == "implemented"}
-    assert implemented == {"CTL-33"}, "only the environment guard has executed evidence in Phase 1"
+# Controls with executed-test evidence, phase by phase. Changing a status means changing this list on purpose.
+VERIFIED_CONTROLS = {
+    "implemented": {"CTL-33", "CTL-08", "CTL-09", "CTL-10", "CTL-11", "CTL-12", "CTL-13"},  # Phase 1 + Phase 2
+    "partial": {"CTL-27", "CTL-31", "CTL-32", "CTL-34", "CTL-37", "CTL-42"},
+}
+
+
+def test_TM_T_19_control_status_not_overstated(model):
+    for status, expected in VERIFIED_CONTROLS.items():
+        actual = {c["id"] for c in model["controls"] if c["status"] == status}
+        assert actual == expected, f"{status} controls changed without updating the evidence list"
     register = (REPO_ROOT / "docs/risk-assessments/risk-register.md").read_text(encoding="utf-8")
     assert "current residual risk equals the inherent risk" in register
+    # No threat may show a target residual while one of its controls is still partial or planned.
+    status = {c["id"]: c["status"] for c in model["controls"]}
+    for t in model["threats"]:
+        if any(status[c] != "implemented" for c in t["controls"]):
+            assert f"| {t['id'].replace('TM-', 'R-')} |" in register
 
 
 # ---------- Negative: the validator detects broken models (it is a control itself) ----------

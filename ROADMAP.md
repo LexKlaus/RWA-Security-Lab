@@ -14,9 +14,9 @@ updated (`make threat-model` clean), control statuses updated only with evidence
 | Initial threat model, asset inventory, risk register, control matrix (Module 01) | Done |
 | Docker Compose: Anvil (chain A, optional chain B), PostgreSQL, API skeleton | Done |
 | Foundry project with pinned solc/OpenZeppelin/forge-std; local-chain guard | Done |
-| CI workflow (tests, drift check, Slither, Semgrep, Gitleaks) | Written; **not yet executed on GitHub** (no remote yet) |
+| CI workflow (tests, drift check, Slither, Semgrep, Gitleaks) | Done; running on GitHub since PR 1 |
 
-## Phase 2 - Asset tokenization and identity (Modules 02, 03)
+## Phase 2 - Asset tokenization and identity (Modules 02, 03) - implemented 2026-12-20, in review
 
 - Simulated custodian records and asset registry (off-chain, PostgreSQL schema + seed of fictional bonds).
 - Python Merkle tree builder/verifier; signed, timestamped attestations; reconciliation with exception flags
@@ -25,6 +25,8 @@ updated (`make threat-model` clean), control statuses updated only with evidence
 - `IdentityRegistry`, trusted claim issuers, claim expiry/revocation, `Compliance` module, permissioned `RWAToken`.
 - Tests: SR-02, SR-03, SR-04, SR-12, SR-13, SR-14 (unit + fuzz). Decide and document ERC-3643 approximation level.
 - **Exit:** AC-01 and AC-03 demonstrated by passing tests; CTL-08/09/10/11/12/13 move to implemented with evidence.
+- **Result:** exit criteria met (see PROGRESS.md section 3b). CTL-34, CTL-37 and CTL-42 are partial; their remaining
+  parts (UI disclaimers, governance timelock for recovery, scheduled register sync) are carried into Phases 3, 5 and 6.
 
 ## Phase 3 - Signing and governance (Modules 04, 05)
 

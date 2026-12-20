@@ -1,0 +1,29 @@
+# Slither 0.11.6 - Phase 2 contracts (executed 2026-12-20T05:49Z, sandbox)
+# Command: cd contracts && forge build --build-info && slither . --filter-paths lib/ --fail-medium
+INFO:Detectors:
+Detector: timestamp
+IdentityRegistry.issueClaim(bytes32,uint8,bytes32,uint64) (src/identity/IdentityRegistry.sol#158-173) uses timestamp for comparisons
+	Dangerous comparisons:
+	- expiresAt <= block.timestamp || expiresAt > block.timestamp + MAX_CLAIM_VALIDITY (src/identity/IdentityRegistry.sol#164)
+IdentityRegistry.isClaimValid(bytes32,uint8) (src/identity/IdentityRegistry.sol#191-195) uses timestamp for comparisons
+	Dangerous comparisons:
+	- c.issuer != address(0) && ! c.revoked && block.timestamp < c.expiresAt && isTrustedIssuer(c.issuer,topic) (src/identity/IdentityRegistry.sol#193-194)
+AssetRegistry.registerAsset(bytes32,uint64,uint16) (src/reserves/AssetRegistry.sol#41-52) uses timestamp for comparisons
+	Dangerous comparisons:
+	- maturity <= block.timestamp (src/reserves/AssetRegistry.sol#47)
+AssetRegistry.isEligible(bytes32) (src/reserves/AssetRegistry.sol#72-75) uses timestamp for comparisons
+	Dangerous comparisons:
+	- a.registered && a.eligible && block.timestamp < a.maturity (src/reserves/AssetRegistry.sol#74)
+ReserveVerification.submitAttestation(ReserveVerification.Attestation,bytes) (src/reserves/ReserveVerification.sol#105-124) uses timestamp for comparisons
+	Dangerous comparisons:
+	- a.asOf > block.timestamp (src/reserves/ReserveVerification.sol#114)
+	- block.timestamp - a.asOf > freshnessWindow (src/reserves/ReserveVerification.sol#115)
+ReserveVerification.isFresh() (src/reserves/ReserveVerification.sol#154-157) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _latest.sequence != 0 && block.timestamp - asOf <= freshnessWindow (src/reserves/ReserveVerification.sol#156)
+RWAToken.executeRecovery(uint256) (src/token/RWAToken.sol#148-160) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < r.eta (src/token/RWAToken.sol#150)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Slither:. analyzed (32 contracts with 102 detectors), 7 result(s) found
+# exit code: 0

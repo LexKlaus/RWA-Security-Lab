@@ -1,6 +1,6 @@
 # Threat Model - RWA Security Lab
 
-> Phase 1 baseline, model version 0.1.0 (2026-12-15). Simulated platform; all parties and assets are fictional.
+> Phase 2 update, model version 0.2.0 (2026-12-20). Simulated platform; all parties and assets are fictional.
 > The threat model is **machine-readable** and validated by automated tests. This document is the narrative
 > summary; the authoritative data is in [`01-threat-modeling/model/`](01-threat-modeling/model/).
 
@@ -23,12 +23,16 @@
 | Assets | 17 (5 Critical, 12 High) |
 | Threats | 47 (Tampering 15, Spoofing 8, Elevation of Privilege 8, Denial of Service 6, Repudiation 5, Information Disclosure 5) |
 | Inherent ratings | Critical 2, High 39, Medium 6, Low 0 |
-| Controls | 42 (1 implemented, 3 partial, 38 planned) |
+| Controls | 42 (7 implemented, 6 partial, 29 planned) |
 | Security requirements | 38 (SR-01..SR-38) |
 
-**Current residual risk equals inherent risk** for every threat except those mitigated by the environment
-guard, because the mitigating controls are implemented in later phases. The *target residual* in the register is a
-design goal, not an achievement.
+**Current residual risk equals inherent risk for 46 of 47 threats.** Phase 2 verified six more controls
+(CTL-08..CTL-13: identity registry, transfer compliance, no on-chain PII, reserve-gated issuance, signed fresh
+attestations, independent reconciliation). Only TM-005 (duplicate or double-counted reserve records) now has every
+listed control implemented, so its current residual moves from 12 High to its 3 Low target. Every other threat
+these controls address also lists a control that is still planned or partial, most often CTL-29 (security
+monitoring, Module 10); the register names the verified controls per risk.
+The *target residual* is a design goal, not an achievement.
 
 ## 3. Highest inherent risks
 

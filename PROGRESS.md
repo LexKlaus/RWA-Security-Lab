@@ -1,13 +1,13 @@
 # Progress - RWA Security Lab
 
-Last updated: 2026-12-20 (Windows local-setup fixes after Phase 1). Rules: only executed tests are reported; raw outputs are linked.
+Last updated: 2026-12-20 (Phase 2: Modules 02 and 03). Rules: only executed tests are reported; raw outputs are linked.
 
 ## 1. Phase status
 
 | Phase | Status |
 |---|---|
-| 1 Architecture and foundation | **Complete** (local). CI workflow written but not yet run on GitHub - no remote repository yet |
-| 2 Asset tokenization and identity | Not started |
+| 1 Architecture and foundation | **Complete**. Merged as PR 1; CI green on GitHub |
+| 2 Asset tokenization and identity | **Implemented and tested in the sandbox; in review** (exit criteria AC-01, AC-03 met, see §3b) |
 | 3 Signing and governance | Not started |
 | 4 Asset lifecycle | Not started |
 | 5 Application security | Not started |
@@ -84,22 +84,80 @@ Not executed here: the fix on a real Windows machine (CRLF was simulated by conv
 Semgrep and Gitleaks (left to CI on the pull request). The backend image was again built from a temporary copy
 of its Dockerfile that added the sandbox proxy CA; the committed backend Dockerfile is unchanged.
 
+## 3b. Phase 2: Modules 02 (proof of reserve) and 03 (identity and compliance) (2026-12-20)
+
+### What was built
+
+| Area | Output |
+|---|---|
+| Contracts | `AssetRegistry`, `ReserveVerification` (EIP-712 signed attestations, sequence, monotonic `asOf`, freshness window, Merkle holding proofs), `IdentityRegistry` (salted identity refs, trusted issuers per topic, claim expiry and revocation evaluated on use), `Compliance` (both parties verified, blocked countries, holding limit), `RWAToken` (reserve-gated mint, single `_update` compliance hook, freeze, pause, two-role delayed wallet recovery). All inherit the lab chain guard |
+| Off-chain (backend) | Merkle tree compatible with OpenZeppelin `MerkleProof`; EIP-712 signing and off-chain acceptance rules; simulated custodian; independent reconciliation with 18 exception codes; event-driven register of record; simulated KYC provider with salted refs; PostgreSQL schema, migration runner and fictional seed |
+| Scenarios and tools | 12 reconciliation scenarios (S02-01..12) with a generated report; Python->Solidity fixture; Anvil end-to-end driver; mutation check; Semgrep rule against string storage (CTL-10) |
+| Docs | Module 02 and 03 READMEs (15 sections), two LinkedIn drafts, ADR-0007 accepted, ADR-0008 (attestation design), ADR-0009 (register of record), threat model 0.2.0 regenerated |
+| CI | Mutation check in the contracts job; PostgreSQL service so database tests run; Module 02/03 tests linted; Phase 2 end-to-end in the environment job |
+
+### Test results (executed 2026-12-20, cloud sandbox)
+
+| Suite | Command | Result | Evidence |
+|---|---|---|---|
+| Solidity: unit, fuzz (1024 runs), invariants (256 x 32), cross-language | `FOUNDRY_PROFILE=ci forge test` | **69 passed, 0 failed** (was 5) | [forge-test.txt](docs/reports/phase-2-evidence/forge-test.txt) |
+| Mutation check (MUT-01..10) | `make mutation` | **10 of 10 mutants killed** | [mutation-check.txt](docs/reports/phase-2-evidence/mutation-check.txt) |
+| Backend + Module 02/03 Python, with PostgreSQL 18.7 | `cd backend && uv run pytest` | **117 passed, 0 failed, 0 skipped** (was 61); same upstream deprecation warning | [pytest-backend.txt](docs/reports/phase-2-evidence/pytest-backend.txt) |
+| Module 01 + repository hygiene | `uv run pytest` | **75 passed, 0 failed** (was 71) | [pytest-repo.txt](docs/reports/phase-2-evidence/pytest-repo.txt) |
+| Threat-model drift + rules | `python -m tmtool check` | valid, no drift (11 W-01 informational warnings) | [tmtool-check.txt](docs/reports/phase-2-evidence/tmtool-check.txt) |
+| Reconciliation scenarios | `make por-report` | **12 of 12** matched | [reconciliation-scenarios.md](02-proof-of-reserve/evidence/reconciliation-scenarios.md) |
+| End-to-end on local Anvil binary | `infrastructure/scripts/phase2-e2e.sh` | **10 passed, 0 failed** | [e2e-phase2.txt](docs/reports/phase-2-evidence/e2e-phase2.txt) |
+| Full Compose stack: readiness, `make db-migrate` (twice), env smoke 5/5, Phase 2 end-to-end 10/10 | see file | **all passed** | [compose-e2e.txt](docs/reports/phase-2-evidence/compose-e2e.txt) |
+| Slither 0.11.6 | `slither . --filter-paths lib/ --fail-medium` | **0 High/Medium**; 7 Low `timestamp` (accepted: windows are hours/days) | [slither.txt](docs/reports/phase-2-evidence/slither.txt) |
+| Semgrep 1.189.0 (6 project rules) | `semgrep scan --config .semgrep/ --error` | **0 findings** | [semgrep.txt](docs/reports/phase-2-evidence/semgrep.txt) |
+| Semgrep rule self-test (SEC-SG-01) | `semgrep-rule-selftest.sh` | **Pass**, incl. new PII rule | [semgrep-rule-selftest.txt](docs/reports/phase-2-evidence/semgrep-rule-selftest.txt) |
+| Gitleaks 8.30.1 | `gitleaks git . --config .gitleaks.toml --redact` | **no leaks found** | [gitleaks.txt](docs/reports/phase-2-evidence/gitleaks.txt) |
+| Mermaid syntax | `make diagrams` | **13 parsed, 0 failed** | [mermaid-check.txt](docs/reports/phase-2-evidence/mermaid-check.txt) |
+| `forge fmt --check`, `ruff check`, `ruff format --check` | contracts, backend, module tests | clean | - |
+
+Control status changes (each backed by the evidence above): CTL-08, CTL-09, CTL-10, CTL-11, CTL-12, CTL-13 ->
+**implemented**; CTL-34, CTL-37, CTL-42 -> **partial**. Risk effect: TM-005 now has all its controls implemented
+(current residual 3 Low); every other threat keeps its inherent rating because at least one listed control
+(usually CTL-29 monitoring) is still planned.
+
+**Not executed in Phase 2:** anything on Lex's Windows machine; Echidna and SMTChecker (Phases 3-4); the backend
+image was again built from a temporary copy of its Dockerfile that adds the sandbox proxy CA (the committed
+Dockerfile is unchanged); CI on GitHub runs on the pull request.
+
+### Findings during Phase 2 (genuine, not staged)
+
+1. Six negative Solidity tests first failed for the wrong reason: `vm.expectRevert` attached to the signing helper's
+   view call instead of `submitAttestation`. Fixed by signing before setting the expectation.
+2. Scenario S02-06's expectation wrongly included `QUANTITY_MISMATCH` (the swapped bond had the same quantity). The
+   expectation was corrected; the reconciler was right.
+3. An invariant sanity assertion failed on runs where random calls revoked every investor first; replaced by an
+   explicit sanity test, invariants unchanged.
+4. Compliance reason codes depend on check order (receiver first), which changed one test's expectation and is
+   documented for support staff.
+5. Scenario S02-07: consistent price inflation passes every cryptographic check and is caught only by independent
+   valuation. This is the module's key lesson (TM-006).
+6. Anvil mines reverting transactions sent with `eth_sendTransaction`, so the end-to-end driver simulates each call
+   first to read the revert reason.
+
 ## 4. Outstanding tasks
 
 | Task | Phase |
 |---|---|
-| Push to a GitHub repository and run CI for the first time; fix anything that only fails there | 1 (follow-up, needs a repository) |
 | Export the threat model to OWASP Threat Dragon JSON | 2 |
 | Second-reviewer challenge of risk ratings | 2 |
-| Modules 02 and 03 (see ROADMAP) | 2 |
+| Run Phase 2 on Lex's Windows machine (`docker compose up`, `make db-migrate`, end-to-end from Git Bash or WSL) | 2 (follow-up) |
+| Per-identity holding limit in `Compliance` (currently per wallet) | 3 |
+| Governance timelock and M-of-N approval for recovery, signer rotation and freshness window (CTL-37 rest) | 3 |
+| Scheduled register sync with persisted event cursor (CTL-42 rest); UI disclaimers (CTL-34 rest) | 5-6 |
 | SBOM (CycloneDX) generation | 6 (earlier if a repository is available) |
-| Re-evaluate OpenZeppelin 5.7.0 vs npm `latest` tag (5.6.1) at each phase gate | every phase |
+| Re-evaluate OpenZeppelin 5.7.0 vs npm `latest` tag (5.6.1) at each phase gate (2026-12-20: GitHub latest release still v5.7.0, npm `latest` 5.6.1, `next` 5.8.0-rc.0 - kept 5.7.0) | every phase |
+| Foundry v1.11.0 is out (2026-12-20); stay on v1.10.1 until a deliberate upgrade ADR | 3 |
 
 ## 5. Blockers and environment notes
 
 | Item | Impact | Handling |
 |---|---|---|
-| No GitHub repository attached | CI not executed; nothing pushed | Work kept locally and copied to project files; awaiting a repository |
+| No GitHub repository attached (Phase 1 only) | Resolved: repository attached, PR 1 and PR 2 merged with CI green | - |
 | `binaries.soliditylang.org` blocked in the sandbox | forge cannot auto-download solc | Installed the official 0.8.39 static binary from the GitHub release into `~/.svm`; on normal machines forge downloads it automatically |
 | `ghcr.io` blob host blocked in the sandbox | Upstream Foundry image cannot be pulled here | Built own Anvil image from the GitHub release tarball with BuildKit checksum verification (also a supply-chain improvement, ADR-0003) |
 | Container builds have no network in the sandbox except via the agent proxy | `pip install uv` inside the backend image fails here | Built once with a temporary, uncommitted copy that added the proxy CA, to verify `uv.lock` installs and the image runs |
@@ -126,7 +184,9 @@ Findings caught by the lab's own controls during Phase 1 (genuine, not staged):
 | 0004 | Local-only environment with guards (chain-id guard, local-only config validation, loopback ports, no default secrets) |
 | 0005 | Redis deferred to Phase 5 |
 | 0006 | Threat model as validated code; Threat Dragon export planned |
-| 0007 | ERC-3643 as an educational approximation (proposed, confirm in Phase 2) |
+| 0007 | ERC-3643 as an educational approximation (accepted in Phase 2, differences listed) |
+| 0008 | Reserve attestation design: EIP-712, permissionless relay, sequence + freshness, double-hashed Merkle leaves, total checked off-chain |
+| 0009 | Off-chain register of record, event-driven sync |
 
 ## 7. Phase log
 
@@ -134,3 +194,4 @@ Findings caught by the lab's own controls during Phase 1 (genuine, not staged):
 |---|---|---|
 | 2026-12-15 | 1 | Foundation, architecture, threat model (Module 01), local environment and CI definition completed |
 | 2026-12-20 | 1 (fix) | Windows local setup: LF line endings, special-character database passwords, generic 503 on invalid settings, CTL-33 URL-guard bypass closed |
+| 2026-12-20 | 2 | Modules 02 and 03: reserve attestation and reserve-gated issuance, reconciliation, register of record, identity registry and compliance; 6 controls implemented, 3 partial |
