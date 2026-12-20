@@ -6,12 +6,17 @@ registry, KYC, issuance, redemption) are added in later phases; see ROADMAP.md.
 
 from __future__ import annotations
 
+import logging
 from typing import Annotated, Any
 
 import httpx
 from fastapi import Depends, FastAPI
+from fastapi.responses import JSONResponse
+from pydantic import ValidationError
 
 from app.config import Settings, get_settings
+
+logger = logging.getLogger("rwa_lab.health")
 
 app = FastAPI(
     title="RWA Security Lab API",
@@ -39,12 +44,37 @@ def _db_ok(database_url: str) -> bool:
         return conn.execute("SELECT 1").fetchone() == (1,)
 
 
-@app.get("/health/ready", tags=["health"])
-def ready(settings: Annotated[Settings, Depends(get_settings)]) -> dict[str, Any]:
+def settings_or_none() -> Settings | None:
+    """Load settings for readiness without letting a validation error become an HTTP 500.
+
+    Only the names of the invalid settings and the guard's own messages are logged; pydantic's input values
+    are left out because they can contain the database password.
+    """
+    try:
+        return get_settings()
+    except ValidationError as exc:
+        problems = [
+            f"{'.'.join(str(p) for p in err['loc']) or 'settings'}: {err['msg']}"
+            for err in exc.errors(include_input=False, include_url=False)
+        ]
+        logger.error("Invalid lab settings (CTL-33 guard): %s", "; ".join(problems))
+        return None
+
+
+@app.get(
+    "/health/ready",
+    tags=["health"],
+    responses={503: {"description": "Settings are invalid; see the server log for which setting"}},
+)
+def ready(settings: Annotated[Settings | None, Depends(settings_or_none)]) -> Any:
     """Readiness: the node answers with the expected lab chain id and the database is reachable.
 
     Error details are deliberately generic so that internal hostnames and driver messages are not leaked.
+    If the settings fail validation (for example a non-local database URL), the answer is a generic 503.
     """
+    if settings is None:
+        return JSONResponse(status_code=503, content={"status": "error", "checks": {"config": "invalid"}})
+
     checks: dict[str, str] = {}
     try:
         chain_id = _rpc_chain_id(settings.rpc_url)

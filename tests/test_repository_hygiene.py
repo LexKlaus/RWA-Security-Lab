@@ -142,3 +142,43 @@ def test_REPO_11_linkedin_article_length_module01():
     body = text.split("<!-- article-start -->")[1].split("<!-- article-end -->")[0]
     words = len(re.findall(r"\b[\w'’-]+\b", body))
     assert 300 <= words <= 500, f"article body has {words} words"
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "infrastructure/anvil/healthcheck.sh",
+        "infrastructure/anvil/Dockerfile",
+        "backend/Dockerfile",
+        "docker-compose.yml",
+        "backend/app/main.py",
+        "contracts/src/LabNetworkGuard.sol",
+        ".env.example",
+    ],
+)
+def test_REPO_12_gitattributes_force_lf(path):
+    out = subprocess.run(
+        ["git", "check-attr", "text", "eol", "--", path], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout
+    assert f"{path}: eol: lf" in out, out
+    assert f"{path}: text: unspecified" not in out and f"{path}: text: unset" not in out, out
+
+
+def test_REPO_13_no_crlf_in_tracked_text_files():
+    offenders = []
+    for f in tracked_files():
+        if not f.is_file():
+            continue
+        data = f.read_bytes()
+        if b"\0" in data[:8000]:
+            continue  # binary
+        if b"\r" in data:
+            offenders.append(str(f.relative_to(ROOT)))
+    assert offenders == [], f"CR characters found (Windows line endings?): {offenders}"
+
+
+def test_REPO_14_compose_never_interpolates_db_password_into_a_url():
+    backend_env = _compose()["services"]["backend"]["environment"]
+    assert "LAB_DATABASE_URL" not in backend_env, "build the URL in the backend so the password is encoded"
+    assert backend_env["LAB_DB_PASSWORD"].startswith("${POSTGRES_PASSWORD:?")
+    assert backend_env["LAB_DB_HOST"] == "postgres"

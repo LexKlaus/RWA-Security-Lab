@@ -75,7 +75,13 @@ services:
       LAB_ENVIRONMENT: local
       LAB_RPC_URL: http://anvil:8545
       LAB_EXPECTED_CHAIN_ID: "31337"
-      LAB_DATABASE_URL: postgresql://${POSTGRES_USER:-rwa_lab}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-rwa_lab}
+      # Database settings are passed as separate parts, not as one URL, so the password may contain any
+      # character (@ # / : % ...). The backend percent-encodes each part itself (backend/app/config.py).
+      LAB_DB_HOST: postgres
+      LAB_DB_PORT: "5432"
+      LAB_DB_NAME: ${POSTGRES_DB:-rwa_lab}
+      LAB_DB_USER: ${POSTGRES_USER:-rwa_lab}
+      LAB_DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     ports:
       - "127.0.0.1:${BACKEND_HOST_PORT:-8000}:8000"
     depends_on:

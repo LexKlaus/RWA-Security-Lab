@@ -1,0 +1,32 @@
+Windows local-setup fixes - Docker end-to-end evidence
+Run at 2026-12-20T05:13:04Z in the cloud sandbox (Linux, Docker 29.9.3), branch claude/project-thread-9nfz92.
+Sandbox note: the backend image was built from a temporary, uncommitted copy of backend/Dockerfile that adds
+the sandbox proxy CA (same procedure as Phase 1). App code in that image is this branch's backend/app.
+The test password is fictional: POSTGRES_PASSWORD='Fict1onal@pa#ss/w:rd?%&=$x y' (single-quoted in .env).
+
+1. CRLF healthcheck (simulates a Windows CRLF checkout of infrastructure/anvil/healthcheck.sh)
+   Build context: healthcheck.sh converted to CRLF ("with CRLF line terminators" per file(1)).
+   Old Dockerfile (main):    docker exec ... /usr/local/bin/lab-healthcheck
+                             -> exec /usr/local/bin/lab-healthcheck: no such file or directory   exit=255
+                             container status after 16s: (health: starting), never healthy
+   New Dockerfile (branch):  -> exit=0; container status after 16s: (healthy)
+
+2. docker compose --env-file <tmp .env> up -d --wait   (special-character password)
+   postgres Healthy, anvil Healthy, backend Healthy
+   GET /health/ready -> HTTP 200 {"status":"ok","checks":{"chain":"ok","database":"ok"}}
+
+3. infrastructure/scripts/env-smoke-test.sh with the same stack (Foundry v1.10.1 on PATH)
+   PASS  ENV-E2E-01 anvil chain id is 31337
+   PASS  ENV-E2E-02 all published ports bound to 127.0.0.1
+   PASS  ENV-E2E-03 backend ready: {"status":"ok","checks":{"chain":"ok","database":"ok"}}
+   PASS  ENV-E2E-04 OpenAPI document served
+   PASS  ENV-E2E-05 LabSmokeTarget deployed at 0x5FbDB2315678afecb367f032d93F642f64180aa3 and callable
+   All environment smoke tests passed.
+
+4. Old vs new backend with the password pasted unencoded into LAB_DATABASE_URL (the Phase 1 Compose form)
+   backend from main:    GET /health/ready -> 500 Internal Server Error
+                         log: pydantic_core._pydantic_core.ValidationError: 1 validation error for Settings
+   backend from branch:  GET /health/ready -> 503 {"status":"error","checks":{"config":"invalid"}}
+                         log: Invalid lab settings (CTL-33 guard): database_url: Value error,
+                              LAB_DATABASE_URL contains an unencoded '#' (use %23)
+   Occurrences of the password in either container's log: 0
