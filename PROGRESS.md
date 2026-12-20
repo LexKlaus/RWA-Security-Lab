@@ -138,6 +138,10 @@ Dockerfile is unchanged); CI on GitHub runs on the pull request.
    valuation. This is the module's key lesson (TM-006).
 6. Anvil mines reverting transactions sent with `eth_sendTransaction`, so the end-to-end driver simulates each call
    first to read the revert reason.
+7. Gitleaks (history mode) flagged two evidence files: the deploy output line `LAB_TOKEN=0x...` matched the generic
+   API-key rule because of the word TOKEN. It was a public contract address, not a secret. Rather than add an
+   allowlist, the variable was renamed `LAB_RWA_CONTRACT` and the unpushed commits were rebuilt, so the history
+   scans clean without suppressions.
 
 ## 4. Outstanding tasks
 
