@@ -44,11 +44,25 @@ jobs:
         env:
           FOUNDRY_PROFILE: ci
         run: forge test -vvv
+      - name: Mutation check (each key control switched off must fail the suite)
+        run: infrastructure/scripts/mutation-check.sh
 
   python:
     name: Threat model, tooling and backend tests
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    services:
+      # Throwaway database for the Phase 2 schema tests (POR-DB-*). Same pinned image as docker-compose.yml.
+      # Trust auth is acceptable only because the service is ephemeral, CI-only and reachable from this job alone.
+      postgres:
+        image: postgres:18.7-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
+        env:
+          POSTGRES_USER: rwa_lab
+          POSTGRES_DB: rwa_lab
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["127.0.0.1:5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U rwa_lab -d rwa_lab" --health-interval 5s --health-timeout 3s --health-retries 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -69,12 +83,14 @@ jobs:
           (cd tools/mermaid-check && npm ci --no-audit --no-fund)
           node tools/mermaid-check/check.mjs $(git grep -l '```mermaid' -- '*.md') \
             01-threat-modeling/generated/data-flow-diagram.mmd
-      - name: Backend tests
+      - name: Backend and Module 02/03 off-chain tests
         working-directory: backend
+        env:
+          LAB_TEST_DATABASE_URL: postgresql://rwa_lab@localhost:5432/rwa_lab
         run: |
           uv sync --frozen
-          uv run ruff check .
-          uv run ruff format --check .
+          uv run ruff check . ../02-proof-of-reserve/tests ../03-identity-security/tests
+          uv run ruff format --check . ../02-proof-of-reserve/tests ../03-identity-security/tests
           uv run pytest
 
   security:
@@ -134,8 +150,13 @@ jobs:
           sed -i "s|^POSTGRES_PASSWORD=CHANGE_ME|POSTGRES_PASSWORD=$(openssl rand -hex 16)|" .env
       - name: Start stack
         run: docker compose up -d --build --wait
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
       - name: Smoke test
         run: infrastructure/scripts/env-smoke-test.sh
+      - name: Phase 2 end-to-end (reserve attestation, identity, register reconciliation)
+        run: infrastructure/scripts/phase2-e2e.sh
       - name: Tear down
         if: always()
         run: docker compose down -v

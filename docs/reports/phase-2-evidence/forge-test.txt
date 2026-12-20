@@ -1,0 +1,119 @@
+# FOUNDRY_PROFILE=ci forge test (Foundry v1.10.1, solc 0.8.39) - executed 2026-12-20T05:52Z in the sandbox
+No files changed, compilation skipped
+
+Ran 5 tests for test/LabNetworkGuard.t.sol:LabNetworkGuardTest
+[PASS] testFuzz_ENV_SC_04_RevertsOnNonLabChain(uint64) (runs: 1024, μ: 94014, ~: 94014)
+[PASS] test_ENV_SC_01_DeploysOnLabChainA() (gas: 128679)
+[PASS] test_ENV_SC_02_DeploysOnLabChainB() (gas: 127935)
+[PASS] test_ENV_SC_03_RevertsOnMainnetChainId() (gas: 93370)
+[PASS] test_ENV_SC_05_OpenZeppelinResolves() (gas: 342902)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 18.50ms (18.44ms CPU time)
+
+Ran 15 tests for test/identity/IdentityRegistry.t.sol:IdentityRegistryTest
+[PASS] testFuzz_ID_SC_F1_VerificationFollowsExpiry(uint32) (runs: 1024, μ: 41804, ~: 43594)
+[PASS] testFuzz_ID_SC_F2_TopicMaskGovernsIssuance(uint256,uint8) (runs: 1024, μ: 113434, ~: 87620)
+[PASS] test_ID_SC_01_ValidInvestorVerified() (gas: 54009)
+[PASS] test_ID_SC_02_UnregisteredOrClaimlessNotVerified() (gas: 26768)
+[PASS] test_ID_SC_03_AllRequiredTopicsNeeded() (gas: 126940)
+[PASS] test_ID_SC_04_ClaimExpiry() (gas: 64879)
+[PASS] test_ID_SC_05_Revocation() (gas: 89105)
+[PASS] test_ID_SC_06_UntrustedIssuerCannotIssue() (gas: 36484)
+[PASS] test_ID_SC_07_IssuerLimitedToItsTopics() (gas: 185570)
+[PASS] test_ID_SC_08_DelistingIssuerInvalidatesClaims() (gas: 76729)
+[PASS] test_ID_SC_09_ExpiryBounds() (gas: 68045)
+[PASS] test_ID_SC_10_RegistryRolesEnforced() (gas: 73514)
+[PASS] test_ID_SC_11_NoSilentRelink() (gas: 40477)
+[PASS] test_ID_SC_12_ClaimForUnknownIdentityRefused() (gas: 38520)
+[PASS] test_ID_SC_13_OnlyOpaqueReferencesStored() (gas: 35304)
+Suite result: ok. 15 passed; 0 failed; 0 skipped; finished in 76.59ms (75.29ms CPU time)
+
+Ran 23 tests for test/token/RWAToken.t.sol:RWATokenTest
+[PASS] testFuzz_TOK_SC_F1_OnlyVerifiedReceivers(address,uint96) (runs: 1024, μ: 198108, ~: 197851)
+[PASS] testFuzz_TOK_SC_F2_MintsNeverExceedReserves(uint64[5]) (runs: 1024, μ: 443841, ~: 446734)
+[PASS] test_TOK_SC_01_MintCappedByAttestedReserves() (gas: 186316)
+[PASS] test_TOK_SC_02_NoMintOnStaleAttestation() (gas: 170765)
+[PASS] test_TOK_SC_03_ShortfallHaltsIssuance() (gas: 393626)
+[PASS] test_TOK_SC_04_OnlyMinterCanMint() (gas: 40941)
+[PASS] test_TOK_SC_05_MintToUnverifiedRefused() (gas: 67837)
+[PASS] test_TOK_SC_06_TransferToUnverifiedRefused() (gas: 180656)
+[PASS] test_TOK_SC_07_TransferFromToUnverifiedRefused() (gas: 363848)
+[PASS] test_TOK_SC_08_RegisteredWithoutClaimsRefused() (gas: 187457)
+[PASS] test_TOK_SC_09_ExpiredClaimBlocksSendAndReceive() (gas: 376252)
+[PASS] test_TOK_SC_10_RevokedClaimBlocksImmediately() (gas: 226101)
+[PASS] test_TOK_SC_11_RemovedIssuerInvalidatesClaims() (gas: 241130)
+[PASS] test_TOK_SC_12_IneligibleSenderRefused() (gas: 253014)
+[PASS] test_TOK_SC_13_CountryBlockAndHoldingLimit() (gas: 412350)
+[PASS] test_TOK_SC_14_FreezeAndPause() (gas: 336803)
+[PASS] test_TOK_SC_15_BurnFromIneligibleHolder() (gas: 211722)
+[PASS] test_TOK_SC_16_RecoveryAfterDelay() (gas: 516716)
+[PASS] test_TOK_SC_17_RecoveryToOtherIdentityRefused() (gas: 173698)
+[PASS] test_TOK_SC_18_RecoveryRolesSeparated() (gas: 378235)
+[PASS] test_TOK_SC_19_CancelledOrDoneRecoveryClosed() (gas: 390688)
+[PASS] test_TOK_SC_20_RecoveryRecheckedAtExecution() (gas: 399980)
+[PASS] test_TOK_SC_21_RepresentationNotice() (gas: 11614)
+Suite result: ok. 23 passed; 0 failed; 0 skipped; finished in 224.32ms (222.01ms CPU time)
+
+Ran 19 tests for test/reserves/ReserveVerification.t.sol:ReserveVerificationTest
+[PASS] testFuzz_POR_SC_F1_AnyFieldChangeBreaksSignature(uint8,uint256) (runs: 1024, μ: 81760, ~: 81895)
+[PASS] testFuzz_POR_SC_F2_FreshnessBoundary(uint64) (runs: 1024, μ: 112954, ~: 86117)
+[PASS] testFuzz_POR_SC_F3_SupplyCap(uint128,uint128) (runs: 1024, μ: 159580, ~: 159666)
+[PASS] test_POR_SC_01_AcceptsSignedFreshAttestation() (gas: 175338)
+[PASS] test_POR_SC_02_RejectsWrongSigner() (gas: 79217)
+[PASS] test_POR_SC_03_RejectsValueTamperedAfterSigning() (gas: 80682)
+[PASS] test_POR_SC_04_RejectsReplay() (gas: 187637)
+[PASS] test_POR_SC_05_RejectsRollbackToOlderLargerAttestation() (gas: 273739)
+[PASS] test_POR_SC_06_RejectsStaleAttestation() (gas: 85727)
+[PASS] test_POR_SC_07_RejectsFutureDated() (gas: 84307)
+[PASS] test_POR_SC_08_AcceptedAttestationExpires() (gas: 183969)
+[PASS] test_POR_SC_09_RequireBackedEnforcesCap() (gas: 174341)
+[PASS] test_POR_SC_10_NoAttestationMeansNoBacking() (gas: 18278)
+[PASS] test_POR_SC_11_RejectsEmptyAttestation() (gas: 84223)
+[PASS] test_POR_SC_12_RejectsMalleableSignature() (gas: 77148)
+[PASS] test_POR_SC_13_RejectsSignatureForOtherDeployment() (gas: 1709878)
+[PASS] test_POR_SC_14_AdminFunctionsAreRestrictedAndBounded() (gas: 102946)
+[PASS] test_POR_SC_15_OldKeyRejectedAfterRotation() (gas: 226917)
+[PASS] test_POR_SC_16_AssetEligibilityAndHaircut() (gas: 135812)
+Suite result: ok. 19 passed; 0 failed; 0 skipped; finished in 334.58ms (336.31ms CPU time)
+
+Ran 5 tests for test/reserves/CrossLanguageFixture.t.sol:CrossLanguageFixtureTest
+[PASS] testFuzz_POR_X_04_TamperedHoldingRejected(uint256,uint256,bool) (runs: 1024, μ: 737178, ~: 737040)
+[PASS] test_POR_X_01_DomainAndDigestMatchPython() (gas: 768683)
+[PASS] test_POR_X_02_PythonSignatureAccepted() (gas: 872913)
+[PASS] test_POR_X_03_PythonLeavesAndProofsVerify() (gas: 5789478)
+[PASS] test_POR_X_05_InnerNodeIsNotALeaf() (gas: 606079)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 414.20ms (415.58ms CPU time)
+
+Ran 2 tests for test/invariant/RWATokenInvariant.t.sol:RWATokenInvariantTest
+[PASS]
+RWATokenInvariantTest invariants:
+[PASS] invariant_INV_01_NoIneligibleReceipt
+[PASS] invariant_INV_02_NoUnbackedMint
+[PASS] invariant_INV_03_NeverVerifiedNeverHold
+ RWATokenInvariantTest invariants (runs: 256, calls: 8192, reverts: 0)
+
+╭--------------+--------------+-------+---------+----------╮
+| Contract     | Selector     | Calls | Reverts | Discards |
++==========================================================+
+| TokenHandler | burn         | 921   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | mint         | 870   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | reattest     | 930   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | reissue      | 931   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | revoke       | 919   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | toggleIssuer | 905   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | transfer     | 885   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | transferFrom | 909   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | warp         | 922   | 0       | 0        |
+╰--------------+--------------+-------+---------+----------╯
+
+[PASS] test_INV_SANITY_HandlerPerformsRealStateChanges() (gas: 467167)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 708.69ms (706.14ms CPU time)
+
+Ran 6 test suites in 734.78ms (1.78s CPU time): 69 tests passed, 0 failed, 0 skipped (69 total tests)

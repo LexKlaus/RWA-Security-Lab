@@ -2,4 +2,10 @@
 
 Security assessment reports are produced in Module 10 (Phase 6): executive summary, technical assessment, risk
 assessment matrix, control matrix, testing checklist, remediation roadmap, retest template, incident response
-playbook. Nothing here yet.
+playbook.
+
+Until then this folder holds the raw outputs of executed test runs per phase:
+
+- [phase-1-evidence/](phase-1-evidence/) - foundation, environment and Module 01 (2026-12-15)
+- [windows-setup-fix-evidence/](windows-setup-fix-evidence/) - Windows local-setup fixes (2026-12-20)
+- [phase-2-evidence/](phase-2-evidence/) - Modules 02 and 03 (2026-12-20)

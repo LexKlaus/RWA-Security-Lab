@@ -1,0 +1,5 @@
+# gitleaks 8.30.1 git . --config .gitleaks.toml --redact (full history incl. Phase 2 commits) - executed 2026-12-20T06:01Z
+6:01AM INF 8 commits scanned.
+6:01AM INF scanned ~879192 bytes (879.19 KB) in 220ms
+6:01AM INF no leaks found
+# exit code: 0

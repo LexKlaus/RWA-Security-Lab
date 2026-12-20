@@ -1,0 +1,27 @@
+{
+  "_notice": "FICTIONAL lab data. No real issuer, security, custodian or price. Codes use the SIM- prefix and are not ISINs.",
+  "currency": "LCU (fictional Lab Currency Unit; token base unit = 1e-6 LCU)",
+  "issuer": "Example Issuer Bank",
+  "custodian": {"name": "Example Custody Trust", "code": "ECT-SIM-01"},
+  "assets": [
+    {"code": "SIM-TB-2027A", "name": "Simulated Treasury Bill March 2027", "issuer_name": "Republic of Examplia (fictional)",
+     "maturity": "2027-03-31T00:00:00Z", "coupon_bps": 0, "eligible": true, "haircut_bps": 50, "reference_price_pct_e4": 991000},
+    {"code": "SIM-GB-2029", "name": "Simulated Government Bond 3.00% 2029", "issuer_name": "Republic of Examplia (fictional)",
+     "maturity": "2029-09-15T00:00:00Z", "coupon_bps": 300, "eligible": true, "haircut_bps": 200, "reference_price_pct_e4": 1002500},
+    {"code": "SIM-GB-2031", "name": "Simulated Government Bond 2.50% 2031", "issuer_name": "Republic of Examplia (fictional)",
+     "maturity": "2031-06-30T00:00:00Z", "coupon_bps": 250, "eligible": true, "haircut_bps": 300, "reference_price_pct_e4": 978000},
+    {"code": "SIM-GB-2036", "name": "Simulated Government Bond 3.75% 2036", "issuer_name": "Republic of Examplia (fictional)",
+     "maturity": "2036-01-31T00:00:00Z", "coupon_bps": 375, "eligible": true, "haircut_bps": 500, "reference_price_pct_e4": 1014000},
+    {"code": "SIM-GB-2026", "name": "Simulated Government Bond 1.50% 2026 (matured)", "issuer_name": "Republic of Examplia (fictional)",
+     "maturity": "2026-12-01T00:00:00Z", "coupon_bps": 150, "eligible": true, "haircut_bps": 100, "reference_price_pct_e4": 1000000},
+    {"code": "SIM-MUNI-2030", "name": "Simulated Municipal Note 4.00% 2030 (not programme-eligible)", "issuer_name": "City of Sampleton (fictional)",
+     "maturity": "2030-05-31T00:00:00Z", "coupon_bps": 400, "eligible": false, "haircut_bps": 1000, "reference_price_pct_e4": 950000}
+  ],
+  "custody_book": [
+    {"position_code": "POS-0001", "asset_code": "SIM-TB-2027A", "account_code": "ACC-ECT-SEG-01", "quantity": 2000000},
+    {"position_code": "POS-0002", "asset_code": "SIM-GB-2029", "account_code": "ACC-ECT-SEG-01", "quantity": 1500000},
+    {"position_code": "POS-0003", "asset_code": "SIM-GB-2031", "account_code": "ACC-ECT-SEG-01", "quantity": 1000000},
+    {"position_code": "POS-0004", "asset_code": "SIM-GB-2036", "account_code": "ACC-ECT-SEG-02", "quantity": 750000},
+    {"position_code": "POS-0005", "asset_code": "SIM-GB-2029", "account_code": "ACC-ECT-SEG-02", "quantity": 500000}
+  ]
+}

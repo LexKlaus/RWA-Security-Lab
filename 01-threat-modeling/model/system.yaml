@@ -3,14 +3,14 @@
 # Everything here describes a SIMULATED platform. All organisations, people and assets are fictional.
 metadata:
   model_id: RWA-LAB-TM
-  version: 0.1.0
-  date: 2026-12-15
+  version: 0.2.0
+  date: 2026-12-20
   scope: >-
     Simulated tokenized government bond platform operated by the fictional "Example Issuer Bank" with
     underlying bonds held by the fictional "Example Custody Trust". Covers off-chain services, on-chain
     contracts, user-facing applications, the local blockchain, and the software supply chain.
   methodology: STRIDE per element and per data flow, risk = likelihood x impact (5x5)
-  status: Phase 1 baseline - controls are PLANNED unless marked implemented
+  status: Phase 2 - controls are PLANNED unless marked implemented or partial with test evidence
 
 stakeholders:
   - {id: SH-ISSUER, name: "Issuer (Example Issuer Bank)", interest: "Issues and redeems tokens; legally responsible for the programme"}

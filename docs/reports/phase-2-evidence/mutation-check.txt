@@ -1,0 +1,14 @@
+# infrastructure/scripts/mutation-check.sh - executed 2026-12-20T05:52Z in the sandbox
+KILLED   MUT-01  CTL-11 reserve check removed from mint  (12 failing test lines)
+KILLED   MUT-02  CTL-09 compliance result ignored  (28 failing test lines)
+KILLED   MUT-03  CTL-09 sender-side checks removed  (2 failing test lines)
+KILLED   MUT-04  CTL-12 signature not checked  (10 failing test lines)
+KILLED   MUT-05  CTL-12 freshness not checked at intake  (4 failing test lines)
+KILLED   MUT-06  CTL-12 sequence (replay) not checked  (2 failing test lines)
+KILLED   MUT-07  CTL-11 accepted attestation never expires  (4 failing test lines)
+KILLED   MUT-08  CTL-08 issuer trust not re-checked  (4 failing test lines)
+KILLED   MUT-09  CTL-08 revocation and expiry ignored  (12 failing test lines)
+KILLED   MUT-10  CTL-37 identity not re-checked at recovery execution  (2 failing test lines)
+
+All mutants killed.
+# exit code: 0

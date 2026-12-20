@@ -28,13 +28,16 @@ reconciliation, cross-chain settlement and security monitoring.
 
 ## 2. Status
 
-**Phase 1 - Architecture and foundation: complete** (see [PROGRESS.md](PROGRESS.md) for exactly what was built and
-which tests were executed). Modules 02-10 are designed in the threat model and roadmap but **not yet implemented**.
+**Phase 2 - Asset tokenization and identity: implemented and tested in the sandbox, in review** (Phase 1 complete). See [PROGRESS.md](PROGRESS.md)
+for exactly what was built and which tests were executed. Modules 04-10 are designed in the threat model and roadmap
+but **not yet implemented**.
 
 | Module | Status |
 |---|---|
 | 01 Threat modeling | Implemented and validated (machine-readable model, 10 consistency rules, generated register and matrix) |
-| 02-10 | Planned - see [ROADMAP.md](ROADMAP.md) |
+| 02 Proof of reserve | Implemented: signed EIP-712 Merkle attestations, reserve-gated mint, independent reconciliation, register of record ([README](02-proof-of-reserve/README.md)) |
+| 03 Identity and compliance | Implemented: identity registry, trusted issuers, claim expiry/revocation, compliance on every path, governed recovery ([README](03-identity-security/README.md)) |
+| 04-10 | Planned - see [ROADMAP.md](ROADMAP.md) |
 
 ## 3. Repository layout
 
@@ -54,7 +57,7 @@ which tests were executed). Modules 02-10 are designed in the threat model and r
 │   ├── reports/              Assessment reports (Module 10)
 │   └── references/           Standards and sources
 ├── contracts/                Shared Foundry project (src, test, script; OZ + forge-std submodules)
-├── backend/                  Shared FastAPI service (Phase 1: health + local-only guard)
+├── backend/                  Shared FastAPI service and off-chain tooling (health, guard, Merkle/attestation, reconciliation, identity)
 ├── frontend/                 React/TypeScript portals (Phase 5)
 ├── infrastructure/           Anvil image, environment smoke test
 ├── monitoring/               Security monitoring (Phase 6)
@@ -87,6 +90,9 @@ make smoke                                 # end-to-end environment checks ENV-E
 
 Then open the API docs at <http://127.0.0.1:8000/docs>. The Anvil RPC is at `http://127.0.0.1:8545`.
 
+On Windows, `make` targets and the `infrastructure/scripts/*.sh` scripts need a bash shell (Git Bash or WSL);
+`docker compose`, `forge test` and `uv run pytest` work directly in PowerShell.
+
 Optional second chain for Module 08: `docker compose --profile crosschain up -d` (chain id 31338 on port 8546).
 
 ### Common commands
@@ -96,6 +102,10 @@ Optional second chain for Module 08: `docker compose --profile crosschain up -d`
 | `make threat-model` | Validate the threat model and regenerate register, matrix, requirements and diagrams |
 | `make test-contracts` / `make test-python` | Run only Solidity or only Python tests |
 | `make security` | Slither, Semgrep (local rules) and Gitleaks, if installed |
+| `make db-migrate` | Apply the Phase 2 database schema and load the fictional seed (stack up) |
+| `make e2e-phase2` | Phase 2 end-to-end run on the local Anvil node: E2E-P2-01..10 (stack up; Foundry and uv on the host) |
+| `make mutation` | Switch off each key Phase 2 control in turn and confirm the Solidity tests fail |
+| `make por-report` | Regenerate the Module 02 reconciliation scenario report |
 | `make down` | Stop containers (keeps database volume) |
 | `make clean` | **Cleanup:** stop containers, delete volumes and lab images, remove build artefacts |
 

@@ -10,4 +10,6 @@ Format: context, decision, consequences (lightweight MADR). Status is Accepted, 
 | [0004](ADR-0004-local-only-environment.md) | Local-only environment with defensive guards | Accepted |
 | [0005](ADR-0005-defer-redis.md) | Defer Redis until needed | Accepted |
 | [0006](ADR-0006-threat-model-as-code.md) | Threat model as validated code | Accepted |
-| [0007](ADR-0007-erc3643-approximation.md) | ERC-3643 as an educational approximation | Proposed |
+| [0007](ADR-0007-erc3643-approximation.md) | ERC-3643 as an educational approximation | Accepted |
+| [0008](ADR-0008-reserve-attestation-design.md) | Reserve attestation design | Accepted |
+| [0009](ADR-0009-register-of-record.md) | Off-chain register of record | Accepted |

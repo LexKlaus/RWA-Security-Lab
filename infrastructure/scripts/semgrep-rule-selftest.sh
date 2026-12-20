@@ -5,7 +5,7 @@
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-mkdir -p "$tmp/contracts/src"
+mkdir -p "$tmp/contracts/src/identity"
 # The fake key is assembled at runtime so that no key-shaped literal is committed (keeps Gitleaks/REPO-09 clean).
 public_rpc_host="mainnet.infura"   # split so the committed script does not match the rule itself
 fake_key="0x$(printf '1%.0s' $(seq 1 64))"
@@ -19,10 +19,14 @@ cat > "$tmp/contracts/src/Bad.sol" <<'SOL'
 pragma solidity ^0.8.20;
 contract Bad { address owner; function f() external { require(tx.origin == owner, "no"); } }
 SOL
+cat > "$tmp/contracts/src/identity/BadRegistry.sol" <<'SOL'
+pragma solidity 0.8.39;
+contract BadRegistry { struct Investor { string legalName; bytes32 ref; } mapping(address => string) emails; }
+SOL
 (cd "$tmp" && git init -q && git add -A)
 out=$(cd "$tmp" && SEMGREP_ENABLE_VERSION_CHECK=0 semgrep scan --config "$root/.semgrep/" --metrics off \
       --disable-version-check --json 2>/dev/null)
-expected="rwa-lab-hardcoded-private-key rwa-lab-public-rpc-url rwa-lab-python-requests-verify-false rwa-lab-solidity-floating-pragma rwa-lab-solidity-tx-origin-auth"
+expected="rwa-lab-hardcoded-private-key rwa-lab-public-rpc-url rwa-lab-python-requests-verify-false rwa-lab-solidity-floating-pragma rwa-lab-solidity-no-string-pii rwa-lab-solidity-tx-origin-auth"
 got=$(echo "$out" | python3 -c 'import json,sys; print(" ".join(sorted({r["check_id"].split(".")[-1] for r in json.load(sys.stdin)["results"]})))')
 echo "expected: $expected"
 echo "fired:    $got"
