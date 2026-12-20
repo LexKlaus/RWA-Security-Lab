@@ -1,0 +1,10 @@
+{
+  "_notice": "FICTIONAL investors. Personal data stays off-chain (CTL-10); only salted references reach the chain.",
+  "countries": {"901": "Examplia (fictional)", "902": "Sampleland (fictional)", "999": "Restrictia (fictional, blocked jurisdiction)"},
+  "investors": [
+    {"investor_id": "INV-0001", "legal_name": "Ada Fictional", "date_of_birth": "1980-01-01", "country_code": 901, "investor_type": "professional"},
+    {"investor_id": "INV-0002", "legal_name": "Ben Placeholder", "date_of_birth": "1975-06-15", "country_code": 902, "investor_type": "professional"},
+    {"investor_id": "INV-0003", "legal_name": "Cleo Sample", "date_of_birth": "1990-03-30", "country_code": 999, "investor_type": "professional"},
+    {"investor_id": "INV-0004", "legal_name": "Dev Example", "date_of_birth": "1985-11-11", "country_code": 901, "investor_type": "retail"}
+  ]
+}

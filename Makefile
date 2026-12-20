@@ -3,7 +3,8 @@ SHELL := /bin/bash
 .DEFAULT_GOAL := help
 COMPOSE := docker compose
 
-.PHONY: help bootstrap test test-contracts test-python threat-model diagrams up down smoke security clean
+.PHONY: help bootstrap test test-contracts test-python threat-model diagrams up down smoke e2e-phase2 mutation \
+	db-migrate por-report por-fixture security clean
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-16s %s\n",$$1,$$2}'
@@ -39,6 +40,21 @@ down: ## Stop containers (keep database volume)
 
 smoke: ## End-to-end environment smoke test (stack must be up)
 	infrastructure/scripts/env-smoke-test.sh
+
+e2e-phase2: ## Phase 2 end-to-end run on the local Anvil node (stack must be up; needs Foundry and uv on the host)
+	infrastructure/scripts/phase2-e2e.sh
+
+mutation: ## Switch off each key Phase 2 control in turn and confirm the Solidity tests fail
+	infrastructure/scripts/mutation-check.sh
+
+db-migrate: ## Apply database migrations and load the fictional seed data (stack must be up)
+	$(COMPOSE) exec backend python -m app.db.migrate --seed
+
+por-report: ## Regenerate the Module 02 reconciliation scenario report
+	cd backend && uv run python -m app.tools.por_demo > ../02-proof-of-reserve/evidence/reconciliation-scenarios.md
+
+por-fixture: ## Regenerate the Python->Solidity reserve attestation fixture
+	cd backend && uv run python -m app.tools.por_fixture
 
 security: ## Slither, Semgrep and Gitleaks (each skipped with a notice if not installed)
 	@if command -v slither >/dev/null; then cd contracts && slither . --filter-paths "lib/" --fail-medium; else echo "slither not installed - skipped"; fi

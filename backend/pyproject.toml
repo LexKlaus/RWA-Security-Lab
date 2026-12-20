@@ -10,19 +10,25 @@ dependencies = [
   "pydantic-settings==2.16.4",
   "httpx==0.29.0",
   "psycopg[binary]==3.3.10",
+  # Phase 2: keccak, ABI encoding and secp256k1 signatures for reserve attestations (Module 02)
+  "eth-account==0.14.0",
+  "eth-abi==6.0.0",
+  "eth-utils==6.0.0",
 ]
 
 [dependency-groups]
 dev = [
   "pytest==9.2.0",
   "ruff==0.17.7",
+  "hypothesis==6.177.1",
 ]
 
 [tool.uv]
 package = false
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+# Module 02/03 off-chain tests live with their modules and use the backend environment (ADR-0002).
+testpaths = ["tests", "../02-proof-of-reserve/tests", "../03-identity-security/tests"]
 addopts = "-q -ra"
 pythonpath = ["."]
 
@@ -34,5 +40,9 @@ target-version = "py313"
 select = ["E", "F", "I", "B", "S", "UP"]
 ignore = ["S101"]  # assert is fine in tests
 
+[tool.ruff.lint.isort]
+known-first-party = ["app"]  # also when linting the Module 02/03 test directories outside backend/
+
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S105", "S106"]  # fictional test passwords exercise the URL-encoding guard
+"tests/*" = ["S105", "S106"]
+"../0[23]-*/tests/*" = ["S105", "S106", "S608"]  # fictional test passwords exercise the URL-encoding guard

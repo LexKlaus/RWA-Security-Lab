@@ -38,3 +38,12 @@ rules:
     paths:
       include: ["contracts/src/**/*.sol", "contracts/script/**/*.sol"]
     pattern-regex: pragma solidity\s*[\^>~]
+  - id: rwa-lab-solidity-no-string-pii
+    message: >-
+      String-typed storage in a lab contract. Personal data must never be written on-chain; store only opaque
+      bytes32 references or salted commitments (CTL-10, SR-04, TM-011). Constants are not matched.
+    severity: ERROR
+    languages: [generic]
+    paths:
+      include: ["contracts/src/**/*.sol"]
+    pattern-regex: (?m)(^\s*string\s+(?:public\s+|internal\s+|private\s+)?[A-Za-z_]\w*\s*;|mapping\s*\([^;]*=>\s*string\b)
