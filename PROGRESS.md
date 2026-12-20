@@ -1,6 +1,6 @@
 # Progress - RWA Security Lab
 
-Last updated: 2026-12-15 (end of Phase 1). Rules: only executed tests are reported; raw outputs are linked.
+Last updated: 2026-12-20 (Windows local-setup fixes after Phase 1). Rules: only executed tests are reported; raw outputs are linked.
 
 ## 1. Phase status
 
@@ -58,6 +58,32 @@ Burp Suite, Threat Dragon. The backend Docker image was built in the sandbox wit
 Dockerfile variant that injected the sandbox proxy CA; the committed Dockerfile is unchanged and expected to build
 as-is on a normal machine and in CI, but that exact file was not built here (see §5).
 
+## 3a. Fixes after Phase 1: Windows local setup (2026-12-20)
+
+Problems Lex hit running `docker compose up` on Windows, and what changed:
+
+| Problem | Fix | Tests |
+|---|---|---|
+| `infrastructure/anvil/healthcheck.sh` arrived with CRLF line endings; the Anvil healthcheck failed with `exec /usr/local/bin/lab-healthcheck: no such file or directory` | `.gitattributes` now lists LF explicitly for `*.sh`, `Dockerfile`, `*.yml`, `*.py`, `*.sol` and other text types; the Anvil image strips CR from the script at build time, so it works however the file reached the build context | REPO-12, REPO-13; Docker check 1 |
+| A `POSTGRES_PASSWORD` with URL-special characters (`@ # / : ? %`) broke the URL that Compose built, the CTL-33 guard rejected it, and `GET /health/ready` returned HTTP 500 | Compose passes `LAB_DB_HOST/PORT/NAME/USER/PASSWORD` separately; the backend percent-encodes each part, then runs the built URL through the same guard. `/health/ready` returns a generic HTTP 503 `{"status":"error","checks":{"config":"invalid"}}` on invalid settings and logs only the setting name and guard message, never the value. `.env.example` explains `.env` quoting | ENV-BE-14..16, ENV-BE-20..27, REPO-14; Docker checks 2-4 |
+| Found while fixing (genuine): the CTL-33 database guard could be bypassed. libpq honours `?host=`, `?hostaddr=` and `?service=` in a URL over the host before the path, and splits user info at the first `@` while Python splits at the last. `postgresql://u:p@postgres/x?host=db.example.com` passed the old guard and libpq would have connected to `db.example.com` | The guard now requires a `postgresql://` scheme, refuses more than one unencoded `@` and any `#`, and allows only `sslmode`, `connect_timeout`, `application_name` as query parameters | ENV-BE-23, ENV-BE-24 (shows libpq really reads the query-string host) |
+
+Test results (executed 2026-12-20, sandbox):
+
+| Suite | Result | Evidence |
+|---|---|---|
+| Backend `cd backend && uv run pytest` | **61 passed, 0 failed** (was 18), same upstream deprecation warning | [pytest-backend.txt](docs/reports/windows-setup-fix-evidence/pytest-backend.txt) |
+| Repository hygiene `pytest tests` | **42 passed, 0 failed** (was 33) | [pytest-repo-hygiene.txt](docs/reports/windows-setup-fix-evidence/pytest-repo-hygiene.txt) |
+| New backend tests against the old `main` code | 31 of the new test cases fail on `main`, as expected | - |
+| Module 01 `pytest 01-threat-modeling/tests` | 29 passed (unchanged code, re-run) | - |
+| `FOUNDRY_PROFILE=ci forge test` | 5 passed (unchanged code, re-run) | - |
+| Docker: CRLF healthcheck old vs new image, Compose with special-character password, `env-smoke-test.sh` (5/5 PASS), old 500 vs new 503 | as described | [docker-e2e.txt](docs/reports/windows-setup-fix-evidence/docker-e2e.txt) |
+| Ruff check and format (backend, root tests) | clean | - |
+
+Not executed here: the fix on a real Windows machine (CRLF was simulated by converting the script), Slither,
+Semgrep and Gitleaks (left to CI on the pull request). The backend image was again built from a temporary copy
+of its Dockerfile that added the sandbox proxy CA; the committed backend Dockerfile is unchanged.
+
 ## 4. Outstanding tasks
 
 | Task | Phase |
@@ -107,3 +133,4 @@ Findings caught by the lab's own controls during Phase 1 (genuine, not staged):
 | Date | Phase | Summary |
 |---|---|---|
 | 2026-12-15 | 1 | Foundation, architecture, threat model (Module 01), local environment and CI definition completed |
+| 2026-12-20 | 1 (fix) | Windows local setup: LF line endings, special-character database passwords, generic 503 on invalid settings, CTL-33 URL-guard bypass closed |

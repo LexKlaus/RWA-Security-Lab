@@ -1,2 +1,32 @@
+# Force LF line endings in the working tree on every OS, including Windows with core.autocrlf=true.
+# Shell scripts and files copied into Linux containers break with CRLF (for example the Anvil healthcheck
+# fails with "exec /usr/local/bin/lab-healthcheck: no such file or directory").
+# To fix an existing Windows checkout that already has CRLF files, commit or stash your work first, then:
+#   git rm --cached -r . && git reset --hard
 * text=auto eol=lf
-*.sh text eol=lf
+
+*.sh         text eol=lf
+Dockerfile   text eol=lf
+*.Dockerfile text eol=lf
+.dockerignore text eol=lf
+*.yml        text eol=lf
+*.yaml       text eol=lf
+*.toml       text eol=lf
+*.py         text eol=lf
+*.sol        text eol=lf
+*.json       text eol=lf
+*.mjs        text eol=lf
+*.md         text eol=lf
+*.mmd        text eol=lf
+*.csv        text eol=lf
+*.lock       text eol=lf
+*.env        text eol=lf
+.env.example text eol=lf
+Makefile     text eol=lf
+
+# Binary files: never convert.
+*.png binary
+*.jpg binary
+*.gif binary
+*.pdf binary
+*.bundle binary

@@ -20,10 +20,16 @@ ADD --checksum=sha256:a040ac0f6ec0953ede57a7a130d46b43f185a5167feb69856e37ef0371
 
 # TARGETARCH is set by BuildKit (amd64 or arm64); other architectures fail the build on purpose.
 FROM fetch-${TARGETARCH} AS final
+COPY healthcheck.sh /tmp/healthcheck.sh
+# The tr step strips Windows CR characters: a CRLF checkout (or an editor that saved CRLF) would otherwise
+# make the shebang "/bin/bash\r" and the healthcheck fails with "exec ... no such file or directory".
+# .gitattributes forces LF as well; this keeps the image correct however the file reached the build context.
 RUN tar -xzf /tmp/foundry.tgz -C /usr/local/bin anvil \
  && rm /tmp/foundry.tgz \
+ && tr -d '\r' < /tmp/healthcheck.sh > /usr/local/bin/lab-healthcheck \
+ && rm /tmp/healthcheck.sh \
+ && chmod 0555 /usr/local/bin/lab-healthcheck \
  && useradd --create-home --uid 10001 anvil
-COPY --chmod=0555 healthcheck.sh /usr/local/bin/lab-healthcheck
 
 USER anvil
 EXPOSE 8545
