@@ -1,0 +1,21 @@
+# infrastructure/scripts/phase2-e2e.sh  (fresh local Anvil 1.10.1, chain 31337; 2026-12-21T17:41:38Z) - regression after SoD (separate burner)
+== Deploying Phase 2 contracts (admin 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266)
+   LAB_ASSET_REGISTRY=0x5FbDB2315678afecb367f032d93F642f64180aa3
+   LAB_RESERVE_VERIFICATION=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
+   LAB_IDENTITY_REGISTRY=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0
+   LAB_COMPLIANCE=0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9
+   LAB_RWA_CONTRACT=0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9
+== Running end-to-end checks
+PASS  E2E-P2-01  fictional assets registered; SIM-GB-2031 eligible on-chain
+PASS  E2E-P2-02  signed attestation accepted on-chain: 5608125000000 base units, fresh=True
+PASS  E2E-P2-03  replayed attestation refused
+PASS  E2E-P2-04  Merkle proof for POS-0003 (SIM-GB-2031) verifies against the signed root
+PASS  E2E-P2-05  professional investors verified, retail not: {'INV-0001': True, 'INV-0002': True, 'INV-0004': False}
+PASS  E2E-P2-06  mint of 50% of reserves accepted; mint taking supply 1 unit above reserves refused
+PASS  E2E-P2-07  transfer to eligible investor accepted; to retail investor refused (CTL-09)
+PASS  E2E-P2-08  mint refused once the attestation is older than 24 h
+PASS  E2E-P2-09  2 Transfer events applied; register total 2804062500000 = supply 2804062500000; 0 breaks
+PASS  E2E-P2-10  reconciliation clean; coverage 200.00% of supply
+
+10 passed, 0 failed (chain id 31337)
+exit=0

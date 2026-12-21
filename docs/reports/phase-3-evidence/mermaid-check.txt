@@ -1,0 +1,18 @@
+# make diagrams (Mermaid syntax check) - 2026-12-21T17:48:23Z
+OK   01-threat-modeling/generated/data-flow-diagram.md #1 (flowchart LR)
+OK   02-proof-of-reserve/README.md #1 (sequenceDiagram)
+OK   03-identity-security/README.md #1 (flowchart LR)
+OK   04-signature-security/README.md #1 (sequenceDiagram)
+OK   05-access-control/README.md #1 (flowchart LR)
+OK   ARCHITECTURE.md #1 (flowchart TB)
+OK   ARCHITECTURE.md #2 (flowchart LR)
+OK   ARCHITECTURE.md #3 (flowchart TB)
+OK   ARCHITECTURE.md #4 (sequenceDiagram)
+OK   ARCHITECTURE.md #5 (sequenceDiagram)
+OK   ARCHITECTURE.md #6 (stateDiagram-v2)
+OK   ARCHITECTURE.md #7 (flowchart TB)
+OK   ARCHITECTURE.md #8 (flowchart LR)
+OK   ARCHITECTURE.md #9 (flowchart LR)
+OK   01-threat-modeling/generated/data-flow-diagram.mmd #1 (flowchart LR)
+15 diagrams parsed, 0 failed
+exit=0

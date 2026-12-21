@@ -96,6 +96,28 @@ services:
     cap_drop: ["ALL"]
     restart: unless-stopped
 
+  # Whole automated test suite in a container (no Foundry, Python or uv needed on the host). Not started by
+  # `docker compose up`. Run:  docker compose --profile tests run --rm tests     (see docs/RUNNING_TESTS.md)
+  # The repository is bind-mounted; database tests use the postgres service. The password is passed as
+  # PGPASSWORD, never inside the URL (REPO-14).
+  tests:
+    profiles: ["tests"]
+    build:
+      context: .
+      dockerfile: infrastructure/test-runner/Dockerfile
+    image: rwa-lab/test-runner:0.1.0
+    platform: linux/amd64
+    environment:
+      LAB_TEST_DATABASE_URL: postgresql://${POSTGRES_USER:-rwa_lab}@postgres:5432/${POSTGRES_DB:-rwa_lab}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - .:/repo
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [lab]
+    security_opt: ["no-new-privileges:true"]
+
 networks:
   lab:
     driver: bridge

@@ -19,7 +19,7 @@ dev = [
 package = false
 
 [tool.pytest.ini_options]
-testpaths = ["01-threat-modeling/tests", "tests"]
+testpaths = ["01-threat-modeling/tests", "tests", "05-access-control/tests/model"]
 pythonpath = ["01-threat-modeling"]
 addopts = "-q -ra"
 

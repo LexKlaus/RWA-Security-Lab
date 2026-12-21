@@ -1,0 +1,27 @@
+# docker compose --profile tests run --rm tests backend   (compose wiring: postgres service, PGPASSWORD, lab network; image = sandbox build variant pre-tagged rwa-lab/test-runner:0.1.0 so compose did not rebuild; 2026-12-21T17:47:17Z)
+ Volume rwa-security-lab_pgdata Created 
+ Network rwa-security-lab_lab Created 
+ Container rwa-security-lab-postgres-1 Creating 
+ Container rwa-security-lab-postgres-1 Created 
+ Container rwa-security-lab-postgres-1 Starting 
+ Container rwa-security-lab-postgres-1 Started 
+ Container rwa-security-lab-postgres-1 Waiting 
+ Container rwa-security-lab-postgres-1 Healthy 
+ Container rwa-security-lab-tests-run-d7c897657642 Creating 
+ Container rwa-security-lab-tests-run-d7c897657642 Created 
+
+================ backend ================
+........................................................................ [ 46%]
+........................................................................ [ 93%]
+..........                                                               [100%]
+=============================== warnings summary ===============================
+../../opt/venv-backend/lib/python3.13/site-packages/fastapi/testclient.py:1
+  /opt/venv-backend/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+154 passed, 1 warning in 5.08s
+
+================ summary ================
+PASS  backend
+exit=0
