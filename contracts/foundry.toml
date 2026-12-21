@@ -44,4 +44,6 @@ bracket_spacing = false
 [lint]
 # block-timestamp: the lab's time checks (attestation freshness in hours, claim expiry in days, a 2-day recovery
 # delay) are far coarser than the few seconds a block producer can shift a timestamp. Reviewed in Phase 2.
-exclude_lints = ["block-timestamp"]
+# require-revert-in-loop: input validation loops (approval signatures, constructor member lists) must revert on the
+# first bad element; a partial success would be the bug. Reviewed in Phase 3.
+exclude_lints = ["block-timestamp", "require-revert-in-loop"]

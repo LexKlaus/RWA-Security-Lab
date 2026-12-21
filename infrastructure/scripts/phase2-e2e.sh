@@ -27,7 +27,7 @@ fi
 
 mapfile -t ACCTS < <(cast rpc eth_accounts --rpc-url "$LAB_RPC_URL" | tr -d '[]"' | tr ',' '\n')
 export LAB_ASSET_MANAGER="${ACCTS[1]}" LAB_REGISTRAR="${ACCTS[2]}" LAB_KYC_PROVIDER="${ACCTS[3]}"
-export LAB_MINTER="${ACCTS[4]}" LAB_COMPLIANCE_OFFICER="${ACCTS[5]}"
+export LAB_MINTER="${ACCTS[4]}" LAB_COMPLIANCE_OFFICER="${ACCTS[5]}" LAB_BURNER="${ACCTS[6]}"
 export LAB_CUSTODIAN_SIGNER
 LAB_CUSTODIAN_SIGNER=$(cd "$ROOT/backend" && uv run --frozen python -c \
   "from app.services.custodian import lab_custodian_address as a; print(a())")

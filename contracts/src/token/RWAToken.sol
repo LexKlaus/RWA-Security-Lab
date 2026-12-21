@@ -2,7 +2,7 @@
 pragma solidity 0.8.39;
 
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
-import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
+import {SeparationOfDuties} from "../governance/SeparationOfDuties.sol";
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 import {LabNetworkGuard} from "../LabNetworkGuard.sol";
 import {IdentityRegistry} from "../identity/IdentityRegistry.sol";
@@ -19,9 +19,17 @@ import {ReserveVerification} from "../reserves/ReserveVerification.sol";
 ///         * CTL-37 (partial) lost-wallet recovery: compliance proposes, a separate recovery agent executes after
 ///           a fixed delay, only to a verified wallet of the same identity, with events. Governance timelock and
 ///           M-of-N approval are added in Phase 3.
+///         Controls (Module 05):
+///         * CTL-02 conflicting roles cannot be held by one account (`_conflictingRolePairs`).
+///         * CTL-07 the pauser can pause; only DEFAULT_ADMIN (the governance timelock in a governed deployment)
+///           can unpause.
+///         * CTL-41 issuance and redemption emit `Issued` / `Redeemed` naming the acting account, in addition to
+///           the ERC-20 `Transfer`, so a monitor can attribute every supply change.
+///         In the governed deployment (script/DeployGoverned.s.sol) DEFAULT_ADMIN_ROLE and RECOVERY_AGENT_ROLE are
+///         held by the TimelockController, so recovery execution needs M-of-N approval plus the timelock delay.
 ///         One token unit = one unit of face value of the fictional currency, 6 decimals.
 ///         Educational code: not audited, holds no real value.
-contract RWAToken is ERC20, AccessControl, Pausable, LabNetworkGuard {
+contract RWAToken is ERC20, SeparationOfDuties, Pausable, LabNetworkGuard {
     bytes32 public constant MINTER_ROLE = keccak256("MINTER_ROLE");
     bytes32 public constant BURNER_ROLE = keccak256("BURNER_ROLE");
     bytes32 public constant PAUSER_ROLE = keccak256("PAUSER_ROLE");
@@ -50,6 +58,8 @@ contract RWAToken is ERC20, AccessControl, Pausable, LabNetworkGuard {
     /// @dev Set only inside executeRecovery so that `_update` skips sender-side checks for the lost wallet.
     bool private _inRecovery;
 
+    event Issued(address indexed to, uint256 amount, address indexed by);
+    event Redeemed(address indexed from, uint256 amount, address indexed by);
     event WalletFrozen(address indexed wallet, bool frozen, address indexed by);
     event RecoveryProposed(
         uint256 indexed id, address indexed lostWallet, address indexed newWallet, uint64 eta
@@ -95,12 +105,14 @@ contract RWAToken is ERC20, AccessControl, Pausable, LabNetworkGuard {
     function mint(address to, uint256 amount) external onlyRole(MINTER_ROLE) {
         reserves.requireBacked(totalSupply() + amount);
         _mint(to, amount);
+        emit Issued(to, amount, msg.sender);
     }
 
     /// @notice Redemption burn by the issuer's burner (after off-chain settlement). Works on ineligible holders,
     ///         so an investor whose claim expired can still be redeemed out.
     function burn(address from, uint256 amount) external onlyRole(BURNER_ROLE) {
         _burn(from, amount);
+        emit Redeemed(from, amount, msg.sender);
     }
 
     // ------------------------------------------------------------------ compliance actions
@@ -174,6 +186,22 @@ contract RWAToken is ERC20, AccessControl, Pausable, LabNetworkGuard {
         if (ref == bytes32(0) || lostWallet == newWallet || identityRegistry.identityOf(newWallet) != ref) {
             revert RWAToken__RecoveryIdentityMismatch(lostWallet, newWallet);
         }
+    }
+
+    // ------------------------------------------------------------------ separation of duties (CTL-02)
+
+    /// @dev Administrator vs every operational role; minter vs burner, compliance and recovery (one key must not
+    ///      create supply and also remove or move it); compliance (proposes recovery) vs recovery agent (executes).
+    function _conflictingRolePairs() internal pure override returns (bytes32[2][] memory p) {
+        p = new bytes32[2][](8);
+        p[0] = [DEFAULT_ADMIN_ROLE, MINTER_ROLE];
+        p[1] = [DEFAULT_ADMIN_ROLE, BURNER_ROLE];
+        p[2] = [DEFAULT_ADMIN_ROLE, PAUSER_ROLE];
+        p[3] = [DEFAULT_ADMIN_ROLE, COMPLIANCE_ROLE];
+        p[4] = [MINTER_ROLE, BURNER_ROLE];
+        p[5] = [MINTER_ROLE, COMPLIANCE_ROLE];
+        p[6] = [MINTER_ROLE, RECOVERY_AGENT_ROLE];
+        p[7] = [COMPLIANCE_ROLE, RECOVERY_AGENT_ROLE];
     }
 
     // ------------------------------------------------------------------ the single balance-change hook (CTL-09)

@@ -11,7 +11,8 @@ import {RWAToken} from "../src/token/RWAToken.sol";
 /// @notice Deploys the Phase 2 contracts to the LOCAL Anvil node and hands each operational role to a different
 ///         account. Used by infrastructure/scripts/phase2-e2e.sh.
 /// @dev    Environment: LAB_CUSTODIAN_SIGNER, LAB_ASSET_MANAGER, LAB_REGISTRAR, LAB_KYC_PROVIDER, LAB_MINTER,
-///         LAB_COMPLIANCE_OFFICER (addresses). The broadcaster becomes DEFAULT_ADMIN on every contract.
+///         LAB_COMPLIANCE_OFFICER, LAB_BURNER (addresses). Minter and burner must differ (separation of duties,
+///         enforced on-chain since Phase 3). The broadcaster becomes DEFAULT_ADMIN on every contract.
 ///         Every contract inherits LabNetworkGuard, so this reverts on any chain other than 31337/31338.
 contract DeployPhase2 is Script {
     function run() external {
@@ -21,6 +22,7 @@ contract DeployPhase2 is Script {
         address kycProvider = vm.envAddress("LAB_KYC_PROVIDER");
         address minter = vm.envAddress("LAB_MINTER");
         address complianceOfficer = vm.envAddress("LAB_COMPLIANCE_OFFICER");
+        address burner = vm.envAddress("LAB_BURNER");
 
         vm.startBroadcast();
         address admin = msg.sender;
@@ -33,7 +35,7 @@ contract DeployPhase2 is Script {
         RWAToken token = new RWAToken("Simulated Examplia Bond Token", "sEXB", admin, ids, compliance, rv);
         ids.setTrustedIssuer(kycProvider, (1 << 1) | (1 << 2));
         token.grantRole(token.MINTER_ROLE(), minter);
-        token.grantRole(token.BURNER_ROLE(), minter);
+        token.grantRole(token.BURNER_ROLE(), burner);
         token.grantRole(token.COMPLIANCE_ROLE(), complianceOfficer);
         compliance.grantRole(compliance.COMPLIANCE_ADMIN_ROLE(), complianceOfficer);
         vm.stopBroadcast();
