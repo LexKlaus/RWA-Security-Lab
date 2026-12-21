@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import pytest
-from conftest import ALICE, ISSUER, MALLORY, NOW, TOKEN
-
 from app.crypto.approval import Operation, recover
 from app.services.approvals import ApprovalError, ApprovalWorkflow, State
 from app.services.signer import Intent, SignerRefused, SimulatedHsmSigner, encode_call
+from conftest import ALICE, ISSUER, MALLORY, NOW, TOKEN
 
 
 def mint_op(nonce: int = 1, amount: int = 100 * 10**6, deadline: int = NOW + 3600) -> Operation:

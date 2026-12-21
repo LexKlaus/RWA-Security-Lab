@@ -27,7 +27,12 @@ def test_SL_PY_01_identical_and_appended_layouts_compatible():
 
 
 def test_SL_PY_02_insertion_detected():
-    new = [v("a", 0, 0, "uint256", 32), v("x", 1, 0, "uint256", 32), v("b", 2, 0, "uint16", 2), v("c", 2, 2, "uint64", 8)]
+    new = [
+        v("a", 0, 0, "uint256", 32),
+        v("x", 1, 0, "uint256", 32),
+        v("b", 2, 0, "uint16", 2),
+        v("c", 2, 2, "uint64", 8),
+    ]
     problems = check_layout.compare(OLD, new)
     assert any(p.startswith("RENAMED slot 1+0: b -> x") for p in problems)
     assert any(p.startswith("MOVED c") for p in problems)

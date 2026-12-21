@@ -3,7 +3,7 @@ pragma solidity 0.8.39;
 
 import {EIP712} from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
 import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
-import {ReentrancyGuardTransient} from "@openzeppelin/contracts/utils/ReentrancyGuardTransient.sol";
+import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {LabNetworkGuard} from "../LabNetworkGuard.sol";
 
 /// @title ApprovalQuorum
@@ -24,7 +24,7 @@ import {LabNetworkGuard} from "../LabNetworkGuard.sol";
 ///         Requesters and approvers are disjoint sets (separation of duties): nobody approves their own request.
 ///         Membership, threshold and the target allow-list can only be changed by the quorum itself.
 ///         Educational code: not audited, holds no real value. Approver keys are simulated (Module 04 README).
-contract ApprovalQuorum is EIP712, ReentrancyGuardTransient, LabNetworkGuard {
+contract ApprovalQuorum is EIP712, ReentrancyGuard, LabNetworkGuard {
     /// @dev Field order and types must match backend/app/crypto/approval.py.
     bytes32 public constant OPERATION_TYPEHASH = keccak256(
         "Operation(address target,bytes32 dataHash,address requester,uint256 nonce,uint64 deadline)"
@@ -67,7 +67,7 @@ contract ApprovalQuorum is EIP712, ReentrancyGuardTransient, LabNetworkGuard {
     error ApprovalQuorum__Expired(uint64 deadline, uint256 nowTs);
     error ApprovalQuorum__DeadlineTooFar(uint64 deadline, uint256 maxDeadline);
     error ApprovalQuorum__NonceUsed(address requester, uint256 nonce);
-    error ApprovalQuorum__InvalidSignature(uint256 index);
+    error ApprovalQuorum__InvalidSignature(uint256 index, ECDSA.RecoverError reason, bytes32 detail);
     error ApprovalQuorum__NotApprover(address signer);
     error ApprovalQuorum__SignersNotStrictlyIncreasing(address previous, address signer);
     error ApprovalQuorum__BelowThreshold(uint256 valid, uint256 threshold);
@@ -214,8 +214,9 @@ contract ApprovalQuorum is EIP712, ReentrancyGuardTransient, LabNetworkGuard {
         signers = new address[](n);
         address previous = address(0);
         for (uint256 i = 0; i < n; ++i) {
-            (address signer, ECDSA.RecoverError err,) = ECDSA.tryRecoverCalldata(digest, signatures[i]);
-            if (err != ECDSA.RecoverError.NoError) revert ApprovalQuorum__InvalidSignature(i);
+            (address signer, ECDSA.RecoverError err, bytes32 detail) =
+                ECDSA.tryRecoverCalldata(digest, signatures[i]);
+            if (err != ECDSA.RecoverError.NoError) revert ApprovalQuorum__InvalidSignature(i, err, detail);
             if (!isApprover[signer]) revert ApprovalQuorum__NotApprover(signer);
             if (signer <= previous) revert ApprovalQuorum__SignersNotStrictlyIncreasing(previous, signer);
             previous = signer;

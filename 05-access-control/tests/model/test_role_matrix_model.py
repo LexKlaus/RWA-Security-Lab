@@ -17,8 +17,15 @@ MATRIX = yaml.safe_load((ROOT / "05-access-control" / "role-matrix.yaml").read_t
 SRC = ROOT / "contracts" / "src"
 RBAC_TEST = (ROOT / "contracts" / "test" / "governance" / "RoleMatrix.t.sol").read_text(encoding="utf-8")
 NINE = {
-    "governance_admin", "issuer", "minter", "burner", "custodian",
-    "compliance_officer", "oracle_operator", "pauser", "auditor",
+    "governance_admin",
+    "issuer",
+    "minter",
+    "burner",
+    "custodian",
+    "compliance_officer",
+    "oracle_operator",
+    "pauser",
+    "auditor",
 }
 # Functions inherited from OpenZeppelin, guarded there (role admin, proposer, canceller, self, upgrade authority).
 INHERITED = {"grantRole", "revokeRole", "upgradeToAndCall", "schedule", "cancel", "updateDelay", "execute"}

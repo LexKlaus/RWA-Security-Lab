@@ -1,0 +1,17 @@
+# infrastructure/scripts/storage-layout-check.sh (2026-12-21T17:41:49Z)
+== UPG-LAYOUT-01 snapshot vs current ProgrammeConfig
+compatible
+compatible
+PASS UPG-LAYOUT-01
+== UPG-LAYOUT-02 snapshot -> ProgrammeConfigV2 (append-only)
+compatible
+PASS UPG-LAYOUT-02
+== UPG-LAYOUT-03 snapshot -> ProgrammeConfigV2BadLayout (must be rejected)
+MOVED maturity: slot 1+2 -> 3+0
+RENAMED slot 2+0: termsHash -> insertedFee
+TYPE_CHANGED termsHash: bytes32 (32) -> uint256 (32)
+RENAMED slot 3+0: noticeCount -> maturity
+TYPE_CHANGED noticeCount: uint256 (32) -> uint64 (8)
+INCOMPATIBLE: 5 problem(s)
+PASS UPG-LAYOUT-03 (rejected as expected)
+exit=0

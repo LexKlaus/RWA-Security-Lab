@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-
 from app.crypto.approval import QuorumDomain
 from app.services.signer import SignerFleet, SignerPolicy, lab_approver_address
 

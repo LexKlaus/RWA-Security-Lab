@@ -2,9 +2,9 @@
 
 Controls: CTL-05 (what you see is what you sign), CTL-36 (key isolation and signer policy), supporting CTL-03.
 
-Each approver of the M-of-N quorum signs through one of these. The approver is shown an ``Intent`` (for example
-"RWAToken.mint to=0xA11CE... amount=100000000"); the signer receives the intent AND the raw operation, decodes the
-calldata itself, and signs only if
+Each approver of the M-of-N quorum signs through one of these. The approver is shown an ``Intent`` (for
+example "RWAToken.mint to=0xA11CE... amount=100000000"); the signer receives the intent AND the raw operation,
+decodes the calldata itself, and signs only if
 
 1. the chain, quorum contract, target contract and function are on its allow-list (policy),
 2. the decoded calldata is exactly the intent the approver saw, including any call nested in a timelock
@@ -15,10 +15,11 @@ calldata itself, and signs only if
 It computes the EIP-712 digest itself and never signs a caller-supplied hash or arbitrary message: there is no
 ``sign_hash``/``sign_message`` API to misuse as a signing oracle (TM-017).
 
-SIMULATION, NOT AN HSM. In a real HSM the key is generated inside the device and cannot leave it; the policy runs
-inside the device too. In this Python simulation the key lives in a closure: it is never stored as an attribute,
-never returned, never logged, never in ``repr`` and cannot be pickled or copied - but anyone with code execution in
-the same process could still dig it out. The lab keys are derived from PUBLIC labels and have no value (AS-04).
+SIMULATION, NOT AN HSM. In a real HSM the key is generated inside the device and cannot leave it; the policy
+runs inside the device too. In this Python simulation the key lives in a closure: it is never stored as an
+attribute, never returned, never logged, never in ``repr`` and cannot be pickled or copied - but anyone with
+code execution in the same process could still dig it out. The lab keys are derived from PUBLIC labels and
+have no value (AS-04).
 """
 
 from __future__ import annotations
@@ -94,7 +95,13 @@ CATALOGUE: tuple[FunctionSpec, ...] = (
     _spec("ApprovalQuorum", "addApprover", ("address", "account")),
     _spec("ApprovalQuorum", "removeApprover", ("address", "account")),
     _spec("ApprovalQuorum", "setThreshold", ("uint256", "newThreshold")),
-    _spec("ProgrammeConfig", "setTerms", ("uint16", "couponBps"), ("uint64", "maturity"), ("bytes32", "termsHash")),
+    _spec(
+        "ProgrammeConfig",
+        "setTerms",
+        ("uint16", "couponBps"),
+        ("uint64", "maturity"),
+        ("bytes32", "termsHash"),
+    ),
     _spec("ProgrammeConfig", "upgradeToAndCall", ("address", "newImplementation"), ("bytes", "data")),
 )
 _BY_SELECTOR: dict[tuple[str, bytes], FunctionSpec] = {(s.contract, s.selector): s for s in CATALOGUE}
@@ -116,7 +123,7 @@ def _norm(abi_type: str, value: object) -> object:
 
 @dataclass(frozen=True)
 class Intent:
-    """What the approver sees and agrees to. ``inner`` is the call a timelock ``schedule`` would make later."""
+    """What the approver sees and agrees to. ``inner`` is the call a timelock ``schedule`` would make."""
 
     contract: str
     function: str
@@ -197,7 +204,9 @@ class AuditEntry:
     summary: str
 
 
-def _decode(policy: SignerPolicy, target: str, data: bytes, permitted: frozenset[str], depth: int = 0) -> Intent:
+def _decode(
+    policy: SignerPolicy, target: str, data: bytes, permitted: frozenset[str], depth: int = 0
+) -> Intent:
     contract = policy.contract_at(target)
     if contract is None:
         raise SignerRefused("TARGET_NOT_ALLOWED", f"{target} is not a known lab contract")
@@ -227,7 +236,9 @@ def _decode(policy: SignerPolicy, target: str, data: bytes, permitted: frozenset
 
 def _diff(seen: Intent, decoded: Intent) -> str:
     if (seen.contract, seen.function) != (decoded.contract, decoded.function):
-        return f"function: shown {seen.contract}.{seen.function}, calldata {decoded.contract}.{decoded.function}"
+        return (
+            f"function: shown {seen.contract}.{seen.function}, calldata {decoded.contract}.{decoded.function}"
+        )
     for (k, shown), (_, actual) in zip(seen.args, decoded.args, strict=False):
         if shown != actual and not (decoded.inner and k == "data"):
             return f"{k}: shown {shown!r}, calldata {actual!r}"
@@ -242,7 +253,7 @@ def _diff(seen: Intent, decoded: Intent) -> str:
 
 
 def _make_signing_function(private_key: bytes) -> Callable[[bytes], bytes]:
-    """The key exists only inside this closure; the returned function signs a digest computed by the signer."""
+    """The key exists only inside this closure; the returned function signs a digest from the signer."""
     account = Account.from_key(private_key)
 
     def sign_digest(digest: bytes) -> bytes:
@@ -268,7 +279,7 @@ class SimulatedHsmSigner:
         self._issued: dict[int, int] = {}  # UTC day -> amount approved for minting
         self._signed: dict[tuple[str, int], str] = {}  # (requester, nonce) -> digest hex
 
-    # -- key isolation: no way to get the key out through the object's API --------------------------------------
+    # -- key isolation: no way to get the key out through the object's API ---
     def __repr__(self) -> str:
         return f"SimulatedHsmSigner(label={self.label!r}, address={self.address}, key=<isolated>)"
 
@@ -287,7 +298,7 @@ class SimulatedHsmSigner:
     def audit_log(self) -> tuple[AuditEntry, ...]:
         return tuple(self._audit)
 
-    # -- the only signing entry point --------------------------------------------------------------------------
+    # -- the only signing entry point ---
     def approve(self, req: SigningRequest) -> bytes:
         now = int(self._clock())
         op = req.operation
@@ -307,9 +318,13 @@ class SimulatedHsmSigner:
             if minted > self.policy.max_mint_per_operation:
                 raise SignerRefused("LIMIT_EXCEEDED", f"{minted} > {self.policy.max_mint_per_operation}")
             if previous is None and self._issued.get(day, 0) + minted > self.policy.max_mint_per_day:
-                raise SignerRefused("DAILY_LIMIT_EXCEEDED", f"daily issuance limit {self.policy.max_mint_per_day}")
+                raise SignerRefused(
+                    "DAILY_LIMIT_EXCEEDED", f"daily issuance limit {self.policy.max_mint_per_day}"
+                )
         except SignerRefused as refused:
-            self._audit.append(AuditEntry(now, req.request_id, "REFUSED", refused.code, digest, refused.detail))
+            self._audit.append(
+                AuditEntry(now, req.request_id, "REFUSED", refused.code, digest, refused.detail)
+            )
             raise
         signature = self._sign(op.digest(req.domain))
         if previous is None:
@@ -339,4 +354,6 @@ class SignerFleet:
 
     @classmethod
     def lab(cls, policy: SignerPolicy, clock: Callable[[], float] = time.time) -> SignerFleet:
-        return cls([SimulatedHsmSigner(f"approver-{n}", lab_approver_key(n), policy, clock) for n in (1, 2, 3)])
+        return cls(
+            [SimulatedHsmSigner(f"approver-{n}", lab_approver_key(n), policy, clock) for n in (1, 2, 3)]
+        )

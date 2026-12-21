@@ -1,15 +1,15 @@
-"""Role audit: compare a live deployment with ``05-access-control/role-matrix.yaml`` (Module 05, CTL-01/CTL-02).
+"""Role audit: compare a live deployment with ``05-access-control/role-matrix.yaml`` (Module 05, CTL-01/02).
 
-On-chain separation of duties only sees roles inside one contract. This audit looks across contracts and across
-key assignments (approver sets, custodian signer) and reports:
+On-chain separation of duties only sees roles inside one contract. This audit looks across contracts and
+across key assignments (approver sets, custodian signer) and reports:
 
 * MISSING_HOLDER    - a slot the matrix names does not hold its role;
 * UNEXPECTED_HOLDER - a known account holds a role the matrix does not give it (critical for admin roles);
 * DEPLOYER_RETAINS_ROLE - the deploying key kept any role;
 * SOD_CONFLICT      - one address plays two lab roles the matrix lists as conflicting.
 
-The caller supplies ``has_role(contract, role_name, address)``, so the same code audits Anvil (via eth_call) and
-synthetic test data.
+The caller supplies ``has_role(contract, role_name, address)``, so the same code audits Anvil (via eth_call)
+and synthetic test data.
 """
 
 from __future__ import annotations
@@ -98,5 +98,7 @@ def audit(
     for addr, held in sorted(by_addr.items()):
         for a, b in matrix["conflicts"]:
             if a in held and b in held:
-                findings.append(Finding("SOD_CONFLICT", "HIGH", "*", f"{a}+{b}", addr, "conflicting lab roles"))
+                findings.append(
+                    Finding("SOD_CONFLICT", "HIGH", "*", f"{a}+{b}", addr, "conflicting lab roles")
+                )
     return findings

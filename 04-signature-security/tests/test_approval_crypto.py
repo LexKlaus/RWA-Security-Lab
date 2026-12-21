@@ -4,12 +4,11 @@ from __future__ import annotations
 
 import json
 
-from conftest import ALICE, ISSUER, NOW, QUORUM, TOKEN
-from eth_utils import keccak
-
 from app.crypto.approval import OPERATION_TYPEHASH, Operation, QuorumDomain, order_signatures, recover
 from app.services.signer import encode_call, lab_approver_address, lab_approver_key
 from app.tools import approval_fixture
+from conftest import ALICE, ISSUER, NOW, QUORUM, TOKEN
+from eth_utils import keccak
 
 
 def test_SIG_PY_20_typehash_matches_solidity_type_string():

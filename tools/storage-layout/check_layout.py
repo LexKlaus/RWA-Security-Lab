@@ -50,7 +50,9 @@ def compare(old: list[dict], new: list[dict]) -> list[str]:
         if n is None:
             moved = new_by_label.get(o["label"])
             if moved:
-                problems.append(f"MOVED {o['label']}: slot {o['slot']}+{o['offset']} -> {moved['slot']}+{moved['offset']}")
+                problems.append(
+                    f"MOVED {o['label']}: slot {o['slot']}+{o['offset']} -> {moved['slot']}+{moved['offset']}"
+                )
             else:
                 problems.append(f"REMOVED {o['label']} (slot {o['slot']}+{o['offset']})")
             continue

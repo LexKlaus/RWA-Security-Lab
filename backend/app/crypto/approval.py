@@ -1,7 +1,7 @@
 """EIP-712 operations approved by the M-of-N quorum (Module 04, CTL-03 and CTL-04).
 
-The type, field order and domain must match ``contracts/src/governance/ApprovalQuorum.sol``. The cross-language
-test SIG-X-01..03 checks that a digest and signatures produced here are accepted on-chain.
+The type, field order and domain must match ``contracts/src/governance/ApprovalQuorum.sol``. The
+cross-language test SIG-X-01..03 checks that a digest and signatures produced here are accepted on-chain.
 
 What an approver's signature covers: the target contract, keccak256 of the exact calldata, the requester, a
 per-requester nonce and a deadline; the domain adds the chain id and the quorum contract's address.

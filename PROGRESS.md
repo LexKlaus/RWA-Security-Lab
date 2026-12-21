@@ -1,14 +1,14 @@
 # Progress - RWA Security Lab
 
-Last updated: 2026-12-20 (Phase 2: Modules 02 and 03). Rules: only executed tests are reported; raw outputs are linked.
+Last updated: 2026-12-21 (Phase 3: Modules 04 and 05). Rules: only executed tests are reported; raw outputs are linked.
 
 ## 1. Phase status
 
 | Phase | Status |
 |---|---|
 | 1 Architecture and foundation | **Complete**. Merged as PR 1; CI green on GitHub |
-| 2 Asset tokenization and identity | **Implemented and tested in the sandbox; in review** (exit criteria AC-01, AC-03 met, see §3b) |
-| 3 Signing and governance | Not started |
+| 2 Asset tokenization and identity | **Complete**. Merged as PR 3; CI green (exit criteria AC-01, AC-03, see §3b) |
+| 3 Signing and governance | **Implemented and tested in the sandbox; in review** (exit criteria AC-02, AC-04 and the on-chain part of AC-09 met, see §3c) |
 | 4 Asset lifecycle | Not started |
 | 5 Application security | Not started |
 | 6 Monitoring and assessment | Not started |
@@ -147,6 +147,82 @@ Dockerfile is unchanged); CI on GitHub runs on the pull request.
    local scan had run before that log was regenerated. The rule now excludes `docs/reports/**` (raw logs), like it
    already excluded test files.
 
+## 3c. Phase 3: Modules 04 (signature security) and 05 (access control and governance) (2026-12-21)
+
+### What was built
+
+| Area | Output |
+|---|---|
+| Contracts | `ApprovalQuorum` (EIP-712 `Operation` over target, calldata hash, requester, nonce, deadline; 2-of-3; sorted distinct signers; low-s; requester/approver disjoint; target allow-list; membership only via itself), `SeparationOfDuties` (conflicting-role refusal on grant, 8 pairs in `RWAToken`), `ProgrammeConfig` (the only UUPS contract), `Issued`/`Redeemed` events naming the actor; governed deployment where an OpenZeppelin `TimelockController` (2 days) holds every admin role, the quorum is its only proposer/canceller and holds `MINTER_ROLE`, and the deployer keeps nothing |
+| Off-chain (backend) | Python EIP-712 encoding matching the contract (cross-language fixture); simulated HSM signer with allow-list, limits, deadline bounds, no-equivocation, calldata decoding incl. nested timelock calls, no generic signing API, key only in a closure; maker-checker approval workflow; role audit against `role-matrix.yaml` |
+| Model and tools | `05-access-control/role-matrix.yaml` (9 lab roles, 43 privileged functions); storage-layout checker and committed snapshot; SMTChecker script; mutation check extended to MUT-21; Phase 3 Anvil end-to-end driver |
+| Test runner | `infrastructure/test-runner` image and compose profile `tests`: the whole suite with only Docker on the host (Windows), see [docs/RUNNING_TESTS.md](docs/RUNNING_TESTS.md) |
+| Docs | Module 04 and 05 READMEs (15 sections), two LinkedIn drafts, ADR-0010..0012, emergency-pause runbook, threat model 0.3.0 |
+| CI | Storage-layout check in the contracts job; Module 04/05 tests linted; Phase 3 end-to-end in the environment job |
+
+### Test results (executed 2026-12-21, cloud sandbox)
+
+| Suite | Command | Result | Evidence |
+|---|---|---|---|
+| Solidity: unit, fuzz (1024 runs), invariants (256 x 32), role matrix, cross-language | `FOUNDRY_PROFILE=ci forge test` | **134 passed, 0 failed** (was 69) | [forge-test.txt](docs/reports/phase-3-evidence/forge-test.txt) |
+| Role matrix on-chain (RBAC-SC-01) | part of the above | 43 privileged functions x 17 actors = **731 calls**, all as expected | same |
+| Mutation check (MUT-01..21) | `make mutation` | **21 of 21 mutants killed** (11 new) | [mutation-check.txt](docs/reports/phase-3-evidence/mutation-check.txt) |
+| Backend + Module 02-05 Python, with PostgreSQL 18.7 | `cd backend && uv run pytest` | **154 passed, 0 failed, 0 skipped** (was 117) | [pytest-backend.txt](docs/reports/phase-3-evidence/pytest-backend.txt) |
+| Module 01, Module 05 model tests, repository hygiene | `uv run pytest` | **135 passed, 0 failed** (was 75) | [pytest-repo.txt](docs/reports/phase-3-evidence/pytest-repo.txt) |
+| Threat-model drift + rules | `python -m tmtool check` | valid, no drift (W-01 informational warnings only) | [tmtool-check.txt](docs/reports/phase-3-evidence/tmtool-check.txt) |
+| Storage-layout check (UPG-LAYOUT-01..03) | `make storage-layout` | **3 of 3 pass** (bad V2 rejected with 5 problems) | [storage-layout.txt](docs/reports/phase-3-evidence/storage-layout.txt) |
+| Phase 3 end-to-end on local Anvil | `infrastructure/scripts/phase3-e2e.sh` | **10 passed, 0 failed** | [e2e-phase3.txt](docs/reports/phase-3-evidence/e2e-phase3.txt) |
+| Phase 2 end-to-end regression (same Anvil, before Phase 3, as in CI) | `infrastructure/scripts/phase2-e2e.sh` | **10 passed, 0 failed** | [e2e-phase2-regression.txt](docs/reports/phase-3-evidence/e2e-phase2-regression.txt) |
+| Docker test runner, all suites | `docker run ... test-runner all` (see file) | contracts 134, tools 85, backend 154: **all PASS** | [test-runner-docker.txt](docs/reports/phase-3-evidence/test-runner-docker.txt) |
+| Docker test runner through compose (postgres service, `PGPASSWORD`) | `docker compose --profile tests run --rm tests backend` | **154 passed** | [test-runner-compose.txt](docs/reports/phase-3-evidence/test-runner-compose.txt) |
+| SMTChecker (CHC) on ApprovalQuorum and RWAToken | `make smt` | SMT_RESULT | [smtchecker.txt](docs/reports/phase-3-evidence/smtchecker.txt) |
+| Slither 0.11.6 | `slither . --filter-paths lib/ --fail-medium` | **0 High/Medium**; 12 Low/informational (timestamp, assembly, costly-loop, low-level-calls), triaged below | [slither.txt](docs/reports/phase-3-evidence/slither.txt) |
+| Semgrep 1.189.0 (6 project rules) | `semgrep scan --config .semgrep/ --error` | SEMGREP_RESULT | [semgrep.txt](docs/reports/phase-3-evidence/semgrep.txt) |
+| Semgrep rule self-test (SEC-SG-01) | `semgrep-rule-selftest.sh` | SELFTEST_RESULT | [semgrep-rule-selftest.txt](docs/reports/phase-3-evidence/semgrep-rule-selftest.txt) |
+| Gitleaks 8.30.1 | `gitleaks git . --config .gitleaks.toml --redact` | GITLEAKS_RESULT | [gitleaks.txt](docs/reports/phase-3-evidence/gitleaks.txt) |
+| Mermaid syntax | `make diagrams` | **15 parsed, 0 failed** | [mermaid-check.txt](docs/reports/phase-3-evidence/mermaid-check.txt) |
+| `forge fmt --check`, `ruff check`, `ruff format --check` | contracts, backend, module tests | clean | - |
+
+Slither triage: `timestamp` (deadlines and delays are hours to days; accepted), `assembly` and `low-level-calls`
+(the quorum forwards a call and bubbles its revert data; intended), `costly-loop` (approver/requester list edits,
+bounded by `MAX_APPROVERS` = 16).
+
+Control status changes (each backed by the evidence above): CTL-01, CTL-02, CTL-03, CTL-04, CTL-05, CTL-06, CTL-07,
+CTL-35 -> **implemented**; CTL-37 partial -> **implemented** (recovery, signer rotation and freshness window now need
+quorum + timelock); CTL-36 and CTL-41 -> **partial** (key isolation is simulated; event consumption waits for the
+Module 10 monitor). Risk effect: no further threat reaches its target residual yet, because each still lists a
+planned control (mostly CTL-28/CTL-29 audit log and monitoring).
+
+Exit criteria: **AC-02** (only authorised roles can perform privileged operations: RBAC-SC-01/02, GOV-SC-01..09,
+INV-06, E2E-P3-09), **AC-04** (invalid signatures and duplicate approvals are rejected: SIG-SC-02..15, F1..F3,
+SIG-SC-N1..N5, APR-PY-02/03, E2E-P3-05/06), **AC-09, on-chain part** (security-sensitive contract operations emit
+attributable events: RBAC-SC-01, SIG-SC-01, E2E-P3-10; the off-chain audit log and monitor follow in Module 10).
+
+**Not executed in Phase 3:** anything on Lex's Windows machine; the test-runner image was built from a temporary copy
+of its Dockerfile that adds the sandbox proxy CA (the committed Dockerfile is unchanged and has not been built
+as-is); the full Compose stack with the API container (Phase 2 evidence still applies; the API did not change);
+Echidna (Phase 4); CI on GitHub runs on the pull request.
+
+### Findings during Phase 3 (genuine, not staged)
+
+1. **Separation of duties broke our own Phase 2 deployment script**: it gave one account both `MINTER_ROLE` and
+   `BURNER_ROLE`. The script now takes a separate burner; the Phase 2 end-to-end run passes again.
+2. **Slither could not analyse `ReentrancyGuardTransient`** (no IR for transient storage) and flagged the ignored
+   ECDSA error detail as `unused-return` (Medium), failing the gate. The quorum now uses `ReentrancyGuard` and
+   reports `InvalidSignature(index, reason, detail)`.
+3. **The end-to-end driver had a race** (since Phase 2): it read the receipt straight after `eth_sendTransaction`;
+   Anvil sometimes answers before the block is sealed, so the receipt was `null` and the run crashed. It showed up
+   when running Phase 2 and Phase 3 back to back on one node, as CI does. The driver now waits (bounded) for the
+   receipt.
+4. **Three Module 05 tests failed for the wrong reason**: a role constant read inside `vm.expectRevert(...)` after
+   `vm.prank` consumed the prank. In two upgrade tests `vm.expectEmit` matched the timelock's own `CallSalt` event
+   instead of the target's. Both fixed so the tests check what they claim.
+5. **A bad upgrade is silent**: a V2 that inserts one variable upgrades without error and then reports a wrong coupon
+   and maturity (UPG-SC-07). Only the storage-layout check (UPG-LAYOUT-03) catches it.
+6. **Mermaid rejected a `;` inside a sequence-diagram message** in the Module 04 README (it is a statement separator).
+7. **SMTChecker through forge did not work**: `model_checker.contracts` with project-relative paths gave "Requested
+   source does not exist". The check now calls solc directly (`infrastructure/scripts/smt-check.sh`).
+
 ## 4. Outstanding tasks
 
 | Task | Phase |
@@ -154,12 +230,14 @@ Dockerfile is unchanged); CI on GitHub runs on the pull request.
 | Export the threat model to OWASP Threat Dragon JSON | 2 |
 | Second-reviewer challenge of risk ratings | 2 |
 | Run Phase 2 on Lex's Windows machine (`docker compose up`, `make db-migrate`, end-to-end from Git Bash or WSL) | 2 (follow-up) |
-| Per-identity holding limit in `Compliance` (currently per wallet) | 3 |
-| Governance timelock and M-of-N approval for recovery, signer rotation and freshness window (CTL-37 rest) | 3 |
+| Per-identity holding limit in `Compliance` (currently per wallet); not done in Phase 3 | 4 |
+| Run Phase 3 on Lex's Windows machine (`docker compose --profile tests run --rm --build tests`, then `make e2e-phase3` from Git Bash) | 3 (follow-up) |
+| Monitor that consumes the security events and watches the timelock queue (CTL-29, CTL-41 rest) | 6 |
+| Scheduled role audit after every role change (cross-contract SoD is detective) | 6 |
 | Scheduled register sync with persisted event cursor (CTL-42 rest); UI disclaimers (CTL-34 rest) | 5-6 |
 | SBOM (CycloneDX) generation | 6 (earlier if a repository is available) |
-| Re-evaluate OpenZeppelin 5.7.0 vs npm `latest` tag (5.6.1) at each phase gate (2026-12-20: GitHub latest release still v5.7.0, npm `latest` 5.6.1, `next` 5.8.0-rc.0 - kept 5.7.0) | every phase |
-| Foundry v1.11.0 is out (2026-12-20); stay on v1.10.1 until a deliberate upgrade ADR | 3 |
+| Re-evaluate OpenZeppelin 5.7.0 vs npm `latest` tag (5.6.1) at each phase gate (2026-12-20: GitHub latest release still v5.7.0, npm `latest` 5.6.1, `next` 5.8.0-rc.0 - kept 5.7.0; 2026-12-21: npm dist-tags unchanged (`latest` 5.6.1, `dev` 5.7.0, `next` 5.8.0-rc.0) - kept 5.7.0) | every phase |
+| Foundry v1.11.0 is out (2026-12-20); stayed on v1.10.1 through Phase 3; decide with an ADR before Phase 4 | 4 |
 
 ## 5. Blockers and environment notes
 
@@ -195,6 +273,9 @@ Findings caught by the lab's own controls during Phase 1 (genuine, not staged):
 | 0007 | ERC-3643 as an educational approximation (accepted in Phase 2, differences listed) |
 | 0008 | Reserve attestation design: EIP-712, permissionless relay, sequence + freshness, double-hashed Merkle leaves, total checked off-chain |
 | 0009 | Off-chain register of record, event-driven sync |
+| 0010 | M-of-N approval quorum: EIP-712 `Operation`, per-requester nonces, sorted signers, requester/approver disjoint |
+| 0011 | Timelock governance and role model: `TimelockController` holds every admin role, quorum is sole proposer/canceller, open executor, independent pauser |
+| 0012 | Minimal upgradeability: only `ProgrammeConfig` is UUPS; core contracts immutable; storage-layout snapshot check |
 
 ## 7. Phase log
 
@@ -203,3 +284,4 @@ Findings caught by the lab's own controls during Phase 1 (genuine, not staged):
 | 2026-12-15 | 1 | Foundation, architecture, threat model (Module 01), local environment and CI definition completed |
 | 2026-12-20 | 1 (fix) | Windows local setup: LF line endings, special-character database passwords, generic 503 on invalid settings, CTL-33 URL-guard bypass closed |
 | 2026-12-20 | 2 | Modules 02 and 03: reserve attestation and reserve-gated issuance, reconciliation, register of record, identity registry and compliance; 6 controls implemented, 3 partial |
+| 2026-12-21 | 3 | Modules 04 and 05: EIP-712 2-of-3 approval quorum, simulated HSM signer with content verification, timelock governance, separation of duties, pause, minimal upgradeability; 9 controls implemented (incl. CTL-37 completed), 2 partial |

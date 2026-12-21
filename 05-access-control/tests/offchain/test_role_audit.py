@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-
 from app.services.role_audit import audit, lab_roles_by_address, load_matrix, role_id
 
 

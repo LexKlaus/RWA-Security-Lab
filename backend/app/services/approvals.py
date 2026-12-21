@@ -1,11 +1,12 @@
 """Off-chain M-of-N approval workflow (Module 04, CTL-03).
 
-A requester (the Issuer) submits an operation together with the human-readable intent. Approvers sign it through
-their simulated HSM signers (``app.services.signer``), each of which decodes and checks the calldata itself. When
-the threshold is reached, the workflow hands back signatures in the order ``ApprovalQuorum.execute`` expects.
+A requester (the Issuer) submits an operation together with the human-readable intent. Approvers sign it
+through their simulated HSM signers (``app.services.signer``), each of which decodes and checks the calldata
+itself. When the threshold is reached, the workflow hands back signatures in the order
+``ApprovalQuorum.execute`` expects.
 
-Rules enforced here mirror the on-chain contract so that a bad bundle is caught before anyone pays for a failed
-transaction - the contract remains the authority:
+Rules enforced here mirror the on-chain contract so that a bad bundle is caught before anyone pays for a
+failed transaction - the contract remains the authority:
 
 * only registered requesters may submit, and only for themselves (``operation.requester``);
 * requesters and approvers are disjoint, so no one approves their own request;
@@ -132,4 +133,6 @@ class ApprovalWorkflow:
         if req.state is State.EXECUTED:
             raise ApprovalError("REQUEST_CLOSED", req.state.value)
         req.state = State.CANCELLED
-        req.history.append(f"cancelled by {by} (also call ApprovalQuorum.cancelNonce if approvals left the system)")
+        req.history.append(
+            f"cancelled by {by} (also call ApprovalQuorum.cancelNonce if approvals left the system)"
+        )

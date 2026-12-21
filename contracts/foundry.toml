@@ -47,3 +47,6 @@ bracket_spacing = false
 # require-revert-in-loop: input validation loops (approval signatures, constructor member lists) must revert on the
 # first bad element; a partial success would be the bug. Reviewed in Phase 3.
 exclude_lints = ["block-timestamp", "require-revert-in-loop"]
+
+# Bounded formal verification (solc SMTChecker): infrastructure/scripts/smt-check.sh (make smt). It calls solc
+# directly because forge passes model_checker.contracts with source names that did not match (tried in Phase 3).

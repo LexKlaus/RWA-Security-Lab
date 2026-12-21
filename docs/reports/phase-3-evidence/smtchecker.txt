@@ -1,0 +1,6 @@
+# infrastructure/scripts/smt-check.sh 20000  (2026-12-21T17:45:19Z, cloud sandbox, 4 vCPU)
+solc: Version: 0.8.39+commit.ce47f2c8.Linux.g++
+z3:   Z3 version 5.5.0 - 64 bit
+per-query timeout: 20000 ms
+
+== SMT-01 ApprovalQuorum (src/governance/ApprovalQuorum.sol)

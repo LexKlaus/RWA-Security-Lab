@@ -28,16 +28,18 @@ reconciliation, cross-chain settlement and security monitoring.
 
 ## 2. Status
 
-**Phase 2 - Asset tokenization and identity: implemented and tested in the sandbox, in review** (Phase 1 complete). See [PROGRESS.md](PROGRESS.md)
-for exactly what was built and which tests were executed. Modules 04-10 are designed in the threat model and roadmap
-but **not yet implemented**.
+**Phase 3 - Signing and governance: implemented and tested in the sandbox, in review** (Phases 1 and 2 complete). See
+[PROGRESS.md](PROGRESS.md) for exactly what was built and which tests were executed. Modules 06-10 are designed in the
+threat model and roadmap but **not yet implemented**.
 
 | Module | Status |
 |---|---|
 | 01 Threat modeling | Implemented and validated (machine-readable model, 10 consistency rules, generated register and matrix) |
 | 02 Proof of reserve | Implemented: signed EIP-712 Merkle attestations, reserve-gated mint, independent reconciliation, register of record ([README](02-proof-of-reserve/README.md)) |
 | 03 Identity and compliance | Implemented: identity registry, trusted issuers, claim expiry/revocation, compliance on every path, governed recovery ([README](03-identity-security/README.md)) |
-| 04-10 | Planned - see [ROADMAP.md](ROADMAP.md) |
+| 04 Signature security | Implemented: EIP-712 2-of-3 approval quorum, simulated HSM signer with policy and content verification, naive-verifier exploits ([README](04-signature-security/README.md)) |
+| 05 Access control and governance | Implemented: role matrix tested function by function, separation of duties, 2-day timelock, emergency pause, minimal upgradeability with storage-layout check ([README](05-access-control/README.md)) |
+| 06-10 | Planned - see [ROADMAP.md](ROADMAP.md) |
 
 ## 3. Repository layout
 
@@ -104,7 +106,10 @@ Optional second chain for Module 08: `docker compose --profile crosschain up -d`
 | `make security` | Slither, Semgrep (local rules) and Gitleaks, if installed |
 | `make db-migrate` | Apply the Phase 2 database schema and load the fictional seed (stack up) |
 | `make e2e-phase2` | Phase 2 end-to-end run on the local Anvil node: E2E-P2-01..10 (stack up; Foundry and uv on the host) |
-| `make mutation` | Switch off each key Phase 2 control in turn and confirm the Solidity tests fail |
+| `make test-docker` | Whole automated test suite in a container: needs only Docker and `.env` (Windows-friendly, see [docs/RUNNING_TESTS.md](docs/RUNNING_TESTS.md)) |
+| `make e2e-phase3` | Phase 3 end-to-end run: role audit, M-of-N mint, replay, pause and timelocked unpause, event trail (stack up) |
+| `make storage-layout` | Compare the upgradeable contract's storage layout with the committed snapshot |
+| `make mutation` | Switch off each key control (Phases 2 and 3) in turn and confirm the Solidity tests fail |
 | `make por-report` | Regenerate the Module 02 reconciliation scenario report |
 | `make down` | Stop containers (keeps database volume) |
 | `make clean` | **Cleanup:** stop containers, delete volumes and lab images, remove build artefacts |

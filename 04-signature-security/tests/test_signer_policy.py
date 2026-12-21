@@ -10,8 +10,6 @@ import logging
 import pickle
 
 import pytest
-from conftest import ALICE, ISSUER, MALLORY, NOW, QUORUM, RESERVES, TIMELOCK, TOKEN
-
 from app.crypto.approval import Operation, QuorumDomain, recover
 from app.services.signer import (
     Intent,
@@ -21,6 +19,7 @@ from app.services.signer import (
     encode_call,
     lab_approver_key,
 )
+from conftest import ALICE, ISSUER, MALLORY, NOW, QUORUM, RESERVES, TIMELOCK, TOKEN
 
 AMOUNT = 100 * 10**6
 
@@ -28,22 +27,38 @@ AMOUNT = 100 * 10**6
 def mint_request(amount: int = AMOUNT, to: str = ALICE, nonce: int = 1, deadline: int = NOW + 3600, **kw):
     op = Operation(TOKEN, encode_call("RWAToken", "mint", to=to, amount=amount), ISSUER, nonce, deadline)
     intent = kw.pop("intent", Intent.of("RWAToken", "mint", to=to, amount=amount))
-    return SigningRequest(kw.pop("request_id", f"REQ-{nonce}"), kw.pop("domain", QuorumDomain(31337, QUORUM)), op, intent)
+    return SigningRequest(
+        kw.pop("request_id", f"REQ-{nonce}"), kw.pop("domain", QuorumDomain(31337, QUORUM)), op, intent
+    )
 
 
 def schedule_request(inner_contract: str, inner_fn: str, inner_target: str, delay: int = 2 * 86400, **inner_args):
     inner_data = encode_call(inner_contract, inner_fn, **inner_args)
     salt = "0x" + "11" * 32
     data = encode_call(
-        "TimelockController", "schedule", target=inner_target, value=0, data=inner_data,
-        predecessor="0x" + "00" * 32, salt=salt, delay=delay,
+        "TimelockController",
+        "schedule",
+        target=inner_target,
+        value=0,
+        data=inner_data,
+        predecessor="0x" + "00" * 32,
+        salt=salt,
+        delay=delay,
     )
     intent = Intent.of(
-        "TimelockController", "schedule",
+        "TimelockController",
+        "schedule",
         inner=Intent.of(inner_contract, inner_fn, **inner_args),
-        target=inner_target, value=0, data=inner_data, predecessor="0x" + "00" * 32, salt=salt, delay=delay,
+        target=inner_target,
+        value=0,
+        data=inner_data,
+        predecessor="0x" + "00" * 32,
+        salt=salt,
+        delay=delay,
     )
-    return SigningRequest("REQ-S", QuorumDomain(31337, QUORUM), Operation(TIMELOCK, data, ISSUER, 9, NOW + 3600), intent)
+    return SigningRequest(
+        "REQ-S", QuorumDomain(31337, QUORUM), Operation(TIMELOCK, data, ISSUER, 9, NOW + 3600), intent
+    )
 
 
 def test_SGN_PY_01_signs_matching_request_and_signature_recovers(fleet):
@@ -77,7 +92,9 @@ def test_SGN_PY_04_nested_timelock_call_is_decoded_and_verified(fleet):
     ok = schedule_request("RWAToken", "unpause", TOKEN)
     fleet.signers[0].approve(ok)
     evil = schedule_request("ReserveVerification", "setCustodianSigner", RESERVES, newSigner=MALLORY)
-    shown_unpause = Intent(evil.intent.contract, evil.intent.function, evil.intent.args, Intent.of("RWAToken", "unpause"))
+    shown_unpause = Intent(
+        evil.intent.contract, evil.intent.function, evil.intent.args, Intent.of("RWAToken", "unpause")
+    )
     with pytest.raises(SignerRefused) as e:
         fleet.signers[1].approve(SigningRequest("REQ-E", evil.domain, evil.operation, shown_unpause))
     assert e.value.code == "CONTENT_MISMATCH"
@@ -171,7 +188,9 @@ def test_SGN_PY_14_key_never_exposed(fleet, caplog):
         signer.private_key  # noqa: B018
     with caplog.at_level(logging.DEBUG):
         with pytest.raises(SignerRefused) as e:
-            signer.approve(mint_request(amount=AMOUNT + 1, intent=Intent.of("RWAToken", "mint", to=ALICE, amount=AMOUNT)))
+            signer.approve(
+                mint_request(amount=AMOUNT + 1, intent=Intent.of("RWAToken", "mint", to=ALICE, amount=AMOUNT))
+            )
     text = caplog.text + str(e.value) + repr(signer.audit_log)
     assert key.hex() not in text
 
@@ -179,7 +198,9 @@ def test_SGN_PY_14_key_never_exposed(fleet, caplog):
 def test_SGN_PY_15_undecodable_calldata_refused(fleet):
     bad = Operation(TOKEN, encode_call("RWAToken", "mint", to=ALICE, amount=1)[:20], ISSUER, 1, NOW + 60)
     with pytest.raises(SignerRefused, match="UNDECODABLE"):
-        fleet.signers[0].approve(SigningRequest("R", QuorumDomain(31337, QUORUM), bad, Intent.of("RWAToken", "mint", to=ALICE, amount=1)))
+        fleet.signers[0].approve(
+            SigningRequest("R", QuorumDomain(31337, QUORUM), bad, Intent.of("RWAToken", "mint", to=ALICE, amount=1))
+        )
 
 
 def test_SGN_PY_16_signer_constructed_from_key_reports_only_address(policy, clock):

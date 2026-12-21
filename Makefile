@@ -3,8 +3,8 @@ SHELL := /bin/bash
 .DEFAULT_GOAL := help
 COMPOSE := docker compose
 
-.PHONY: help bootstrap test test-contracts test-python threat-model diagrams up down smoke e2e-phase2 mutation \
-	db-migrate por-report por-fixture security clean
+.PHONY: help bootstrap test test-contracts test-python test-docker threat-model diagrams up down smoke e2e-phase2 \
+	e2e-phase3 mutation storage-layout approval-fixture smt db-migrate por-report por-fixture security clean
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-16s %s\n",$$1,$$2}'
@@ -44,7 +44,7 @@ smoke: ## End-to-end environment smoke test (stack must be up)
 e2e-phase2: ## Phase 2 end-to-end run on the local Anvil node (stack must be up; needs Foundry and uv on the host)
 	infrastructure/scripts/phase2-e2e.sh
 
-mutation: ## Switch off each key Phase 2 control in turn and confirm the Solidity tests fail
+mutation: ## Switch off each key Phase 2 and 3 control in turn and confirm the Solidity tests fail
 	infrastructure/scripts/mutation-check.sh
 
 db-migrate: ## Apply database migrations and load the fictional seed data (stack must be up)
@@ -61,7 +61,22 @@ security: ## Slither, Semgrep and Gitleaks (each skipped with a notice if not in
 	@if command -v semgrep >/dev/null; then semgrep scan --config .semgrep/ --error --metrics off --disable-version-check && infrastructure/scripts/semgrep-rule-selftest.sh; else echo "semgrep not installed - skipped"; fi
 	@if command -v gitleaks >/dev/null; then gitleaks git . --config .gitleaks.toml --redact; else echo "gitleaks not installed - skipped"; fi
 
+test-docker: ## Whole automated test suite inside a container (Windows-friendly; needs only Docker and .env)
+	$(COMPOSE) --profile tests run --rm --build tests
+
+e2e-phase3: ## Phase 3 end-to-end run on the local Anvil node (stack must be up; needs Foundry and uv on the host)
+	infrastructure/scripts/phase3-e2e.sh
+
+storage-layout: ## Upgrade safety: compare ProgrammeConfig storage layout with the committed snapshot (CTL-35)
+	infrastructure/scripts/storage-layout-check.sh
+
+approval-fixture: ## Regenerate the Python->Solidity M-of-N approval fixture
+	cd backend && uv run python -m app.tools.approval_fixture
+
+smt: ## Bounded formal check (solc SMTChecker CHC on ApprovalQuorum and RWAToken; needs z3 on PATH; slow)
+	infrastructure/scripts/smt-check.sh
+
 clean: ## Cleanup: remove containers, volumes, lab images and build artefacts (keeps .env)
 	-$(COMPOSE) --profile crosschain down -v --remove-orphans
-	-docker image rm rwa-lab/anvil:foundry-v1.10.1 rwa-lab/backend:0.1.0
-	rm -rf contracts/out contracts/cache contracts/broadcast .venv backend/.venv .pytest_cache backend/.pytest_cache tools/mermaid-check/node_modules
+	-docker image rm rwa-lab/anvil:foundry-v1.10.1 rwa-lab/backend:0.1.0 rwa-lab/test-runner:0.1.0
+	rm -rf contracts/out contracts/cache contracts/broadcast .venv backend/.venv .pytest_cache backend/.pytest_cache backend/.hypothesis tools/mermaid-check/node_modules

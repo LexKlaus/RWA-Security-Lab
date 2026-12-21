@@ -13,3 +13,6 @@ Format: context, decision, consequences (lightweight MADR). Status is Accepted, 
 | [0007](ADR-0007-erc3643-approximation.md) | ERC-3643 as an educational approximation | Accepted |
 | [0008](ADR-0008-reserve-attestation-design.md) | Reserve attestation design | Accepted |
 | [0009](ADR-0009-register-of-record.md) | Off-chain register of record | Accepted |
+| [0010](ADR-0010-m-of-n-approval-quorum.md) | On-chain M-of-N approval quorum with EIP-712 operations | Accepted |
+| [0011](ADR-0011-timelock-governance-and-role-model.md) | Timelocked governance and the lab role model | Accepted |
+| [0012](ADR-0012-minimal-upgradeability.md) | Minimal upgradeability | Accepted |

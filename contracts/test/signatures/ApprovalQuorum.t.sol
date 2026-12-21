@@ -3,6 +3,7 @@ pragma solidity 0.8.39;
 
 import {GovernedFixture} from "../governance/GovernedFixture.sol";
 import {ApprovalQuorum} from "../../src/governance/ApprovalQuorum.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
 import {RWAToken} from "../../src/token/RWAToken.sol";
 import {ReserveVerification} from "../../src/reserves/ReserveVerification.sol";
 
@@ -241,7 +242,14 @@ contract ApprovalQuorumTest is GovernedFixture {
         sigs[1] = abi.encodePacked(r, bytes32(n - uint256(s)), v == 27 ? uint8(28) : uint8(27));
         assertEq(ecrecover(digest, v == 27 ? 28 : 27, r, bytes32(n - uint256(s))), vm.addr(sorted[1]));
         vm.prank(issuer);
-        vm.expectRevert(abi.encodeWithSelector(ApprovalQuorum.ApprovalQuorum__InvalidSignature.selector, 1));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ApprovalQuorum.ApprovalQuorum__InvalidSignature.selector,
+                1,
+                ECDSA.RecoverError.InvalidSignatureS,
+                bytes32(n - uint256(s))
+            )
+        );
         quorum.execute(address(token), data, 1, deadline, sigs);
     }
 
@@ -252,11 +260,25 @@ contract ApprovalQuorumTest is GovernedFixture {
         bytes[] memory sigs = _sigs(data, 1, deadline, _pks(approver1Pk, approver2Pk));
         sigs[1] = new bytes(64);
         vm.prank(issuer);
-        vm.expectRevert(abi.encodeWithSelector(ApprovalQuorum.ApprovalQuorum__InvalidSignature.selector, 1));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ApprovalQuorum.ApprovalQuorum__InvalidSignature.selector,
+                1,
+                ECDSA.RecoverError.InvalidSignatureLength,
+                bytes32(uint256(64))
+            )
+        );
         quorum.execute(address(token), data, 1, deadline, sigs);
         sigs[1] = new bytes(65);
         vm.prank(issuer);
-        vm.expectRevert(abi.encodeWithSelector(ApprovalQuorum.ApprovalQuorum__InvalidSignature.selector, 1));
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                ApprovalQuorum.ApprovalQuorum__InvalidSignature.selector,
+                1,
+                ECDSA.RecoverError.InvalidSignature,
+                bytes32(0)
+            )
+        );
         quorum.execute(address(token), data, 1, deadline, sigs);
     }
 
