@@ -175,11 +175,11 @@ Dockerfile is unchanged); CI on GitHub runs on the pull request.
 | Phase 2 end-to-end regression (same Anvil, before Phase 3, as in CI) | `infrastructure/scripts/phase2-e2e.sh` | **10 passed, 0 failed** | [e2e-phase2-regression.txt](docs/reports/phase-3-evidence/e2e-phase2-regression.txt) |
 | Docker test runner, all suites | `docker run ... test-runner all` (see file) | contracts 134, tools 85, backend 154: **all PASS** | [test-runner-docker.txt](docs/reports/phase-3-evidence/test-runner-docker.txt) |
 | Docker test runner through compose (postgres service, `PGPASSWORD`) | `docker compose --profile tests run --rm tests backend` | **154 passed** | [test-runner-compose.txt](docs/reports/phase-3-evidence/test-runner-compose.txt) |
-| SMTChecker (CHC) on ApprovalQuorum and RWAToken | `make smt` | SMT_RESULT | [smtchecker.txt](docs/reports/phase-3-evidence/smtchecker.txt) |
+| SMTChecker (CHC) on ApprovalQuorum and RWAToken | `make smt` | ApprovalQuorum (SMT-01): **no counterexample**; 13 loop-counter and array-index items unproved within 20 s per query (403 s). RWAToken (SMT-02): see file | [smtchecker.txt](docs/reports/phase-3-evidence/smtchecker.txt) |
 | Slither 0.11.6 | `slither . --filter-paths lib/ --fail-medium` | **0 High/Medium**; 12 Low/informational (timestamp, assembly, costly-loop, low-level-calls), triaged below | [slither.txt](docs/reports/phase-3-evidence/slither.txt) |
-| Semgrep 1.189.0 (6 project rules) | `semgrep scan --config .semgrep/ --error` | SEMGREP_RESULT | [semgrep.txt](docs/reports/phase-3-evidence/semgrep.txt) |
-| Semgrep rule self-test (SEC-SG-01) | `semgrep-rule-selftest.sh` | SELFTEST_RESULT | [semgrep-rule-selftest.txt](docs/reports/phase-3-evidence/semgrep-rule-selftest.txt) |
-| Gitleaks 8.30.1 | `gitleaks git . --config .gitleaks.toml --redact` | GITLEAKS_RESULT | [gitleaks.txt](docs/reports/phase-3-evidence/gitleaks.txt) |
+| Semgrep 1.189.0 (6 project rules) | `semgrep scan --config .semgrep/ --error` | **0 findings** (187 tracked files) | [semgrep.txt](docs/reports/phase-3-evidence/semgrep.txt) |
+| Semgrep rule self-test (SEC-SG-01) | `semgrep-rule-selftest.sh` | **Pass** (all 6 rules fire on bad fixtures) | [semgrep-rule-selftest.txt](docs/reports/phase-3-evidence/semgrep-rule-selftest.txt) |
+| Gitleaks 8.30.1 | `gitleaks git . --config .gitleaks.toml --redact` | **no leaks found** (13 commits) | [gitleaks.txt](docs/reports/phase-3-evidence/gitleaks.txt) |
 | Mermaid syntax | `make diagrams` | **15 parsed, 0 failed** | [mermaid-check.txt](docs/reports/phase-3-evidence/mermaid-check.txt) |
 | `forge fmt --check`, `ruff check`, `ruff format --check` | contracts, backend, module tests | clean | - |
 
