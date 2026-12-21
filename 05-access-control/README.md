@@ -198,7 +198,7 @@ Executed on 2026-12-21 in the cloud sandbox. See [PROGRESS.md §3c](../PROGRESS.
 | Storage-layout check UPG-LAYOUT-01..03 | 3 of 3 pass |
 | Anvil end-to-end E2E-P3-01, 02, 07..10 | 6 passed (whole run 10/10) |
 | Mutation check MUT-16..21 | 6 of 6 killed |
-| SMTChecker (CHC) | See [smtchecker.txt](../docs/reports/phase-3-evidence/smtchecker.txt) and PROGRESS.md §3c |
+| SMTChecker (CHC), 20 s per query | **No counterexample** on ApprovalQuorum or RWAToken; 13 and 35 items left unproved (loop counters, array indexing, much of it in inherited OpenZeppelin code) - see [smtchecker.txt](../docs/reports/phase-3-evidence/smtchecker.txt). Unproved is not proved safe; fuzzing, invariants and mutation testing carry the assurance |
 
 Findings during development (real, not staged):
 

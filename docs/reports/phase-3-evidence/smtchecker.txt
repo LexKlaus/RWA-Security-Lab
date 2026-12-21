@@ -39,3 +39,78 @@ elapsed: 403 s
 RESULT SMT-01: unproved items (see above); no counterexample
 
 == SMT-02 RWAToken (src/token/RWAToken.sol)
+Warning: SMTChecker: 196 unsupported language feature(s). Enable the model checker option "show unsupported" to see all of them.
+Warning: CHC: Overflow (resulting value larger than 2**256 - 1) might happen here.
+   --> src/token/RWAToken.sol:106:32:
+Warning: CHC: Overflow (resulting value larger than 2**256 - 1) might happen here.
+   --> src/token/RWAToken.sol:144:14:
+Warning: CHC: Overflow (resulting value larger than 2**64 - 1) might happen here.
+   --> src/token/RWAToken.sol:147:22:
+Warning: CHC: Out of bounds access might happen here.
+   --> src/token/RWAToken.sol:197:9:
+Warning: CHC: Out of bounds access might happen here.
+   --> src/token/RWAToken.sol:198:9:
+Warning: CHC: Out of bounds access might happen here.
+   --> src/token/RWAToken.sol:199:9:
+Warning: CHC: Out of bounds access might happen here.
+   --> src/token/RWAToken.sol:200:9:
+Warning: CHC: Out of bounds access might happen here.
+   --> src/token/RWAToken.sol:201:9:
+Warning: CHC: Out of bounds access might happen here.
+   --> src/token/RWAToken.sol:202:9:
+Warning: CHC: Out of bounds access might happen here.
+   --> src/token/RWAToken.sol:203:9:
+Warning: CHC: Out of bounds access might happen here.
+   --> src/token/RWAToken.sol:204:9:
+Warning: CHC: Overflow (resulting value larger than 2**256 - 1) might happen here.
+   --> src/token/RWAToken.sol:219:75:
+Warning: CHC: Overflow (resulting value larger than 2**256 - 1) might happen here.
+   --> lib/openzeppelin-contracts/contracts/token/ERC20/ERC20.sol:179:13:
+Warning: CHC: Overflow (resulting value larger than 2**256 - 1) might happen here.
+  --> src/governance/SeparationOfDuties.sol:25:47:
+Warning: CHC: Out of bounds access might happen here.
+  --> src/governance/SeparationOfDuties.sol:27:18:
+Warning: CHC: Out of bounds access might happen here.
+  --> src/governance/SeparationOfDuties.sol:27:18:
+Warning: CHC: Out of bounds access might happen here.
+  --> src/governance/SeparationOfDuties.sol:27:41:
+Warning: CHC: Out of bounds access might happen here.
+  --> src/governance/SeparationOfDuties.sol:27:41:
+Warning: CHC: Out of bounds access might happen here.
+  --> src/governance/SeparationOfDuties.sol:27:67:
+Warning: CHC: Out of bounds access might happen here.
+  --> src/governance/SeparationOfDuties.sol:27:67:
+Warning: CHC: Out of bounds access might happen here.
+  --> src/governance/SeparationOfDuties.sol:27:90:
+Warning: CHC: Out of bounds access might happen here.
+  --> src/governance/SeparationOfDuties.sol:27:90:
+Warning: CHC: Overflow (resulting value larger than 2**256 - 1) might happen here.
+  --> src/governance/SeparationOfDuties.sol:47:47:
+Warning: CHC: Out of bounds access might happen here.
+  --> src/governance/SeparationOfDuties.sol:48:29:
+Warning: CHC: Out of bounds access might happen here.
+  --> src/governance/SeparationOfDuties.sol:48:29:
+Warning: CHC: Out of bounds access might happen here.
+  --> src/governance/SeparationOfDuties.sol:48:51:
+Warning: CHC: Out of bounds access might happen here.
+  --> src/governance/SeparationOfDuties.sol:48:51:
+Warning: CHC: Out of bounds access might happen here.
+  --> src/governance/SeparationOfDuties.sol:48:65:
+Warning: CHC: Out of bounds access might happen here.
+  --> src/governance/SeparationOfDuties.sol:48:65:
+Warning: CHC: Out of bounds access might happen here.
+  --> src/governance/SeparationOfDuties.sol:48:87:
+Warning: CHC: Out of bounds access might happen here.
+  --> src/governance/SeparationOfDuties.sol:48:87:
+Warning: CHC: Out of bounds access might happen here.
+  --> src/governance/SeparationOfDuties.sol:51:27:
+Warning: CHC: Out of bounds access might happen here.
+  --> src/governance/SeparationOfDuties.sol:51:27:
+Warning: CHC: Out of bounds access might happen here.
+  --> src/governance/SeparationOfDuties.sol:51:50:
+Warning: CHC: Out of bounds access might happen here.
+  --> src/governance/SeparationOfDuties.sol:51:50:
+elapsed: 1190 s
+RESULT SMT-02: unproved items (see above); no counterexample
+exit=0
+finished 2026-12-21T18:11:52Z
