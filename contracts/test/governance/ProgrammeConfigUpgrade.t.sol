@@ -122,12 +122,17 @@ contract ProgrammeConfigUpgradeTest is GovernedFixture {
 
     /// UPG-SC-07: why the layout check matters - a proxy pointed at the badly laid-out version reads garbage.
     function test_UPG_SC_07_BadLayoutCorruptsState() public {
+        bytes32 termsBefore = config.termsHash();
         ProgrammeConfigV2BadLayout bad = new ProgrammeConfigV2BadLayout();
         // Bypass governance on purpose by writing the ERC-1967 slot directly: this simulates a careless upgrade.
         vm.store(address(config), ERC1967Utils.IMPLEMENTATION_SLOT, bytes32(uint256(uint160(address(bad)))));
         ProgrammeConfigV2BadLayout view_ = ProgrammeConfigV2BadLayout(address(config));
-        assertTrue(view_.insertedFee() != 0, "packed coupon+maturity now read as a fee");
-        assertTrue(view_.couponBps() != 425, "coupon read from the wrong slot");
+        bytes32 terms = termsBefore;
+        uint64 maturity = uint64(START + 5 * 365 days);
+        assertEq(view_.couponBps(), 425, "variables before the insertion still line up");
+        assertEq(view_.insertedFee(), uint256(terms), "the terms hash is now read as a fee");
+        assertTrue(view_.maturity() != maturity, "maturity read from the wrong slot");
+        assertEq(view_.termsHash(), bytes32(0), "terms hash read from an empty slot");
     }
 
     /// UPG-SC-08: a proxy cannot be initialised on a non-lab chain (the proxy has no constructor guard of its own).
