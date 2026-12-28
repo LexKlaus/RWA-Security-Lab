@@ -1,0 +1,55 @@
+# slither . --filter-paths lib/ --fail-medium  (Slither 0.11.6, 2026-12-21T17:45:30Z)
+'forge clean' running (wd: /home/user/RWA-Security-Lab/contracts)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: /home/user/RWA-Security-Lab/contracts)
+INFO:Detectors:
+Detector: timestamp
+ApprovalQuorum.execute(address,bytes,uint256,uint64,bytes[]) (src/governance/ApprovalQuorum.sol#108-144) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > deadline (src/governance/ApprovalQuorum.sol#122)
+	- deadline > block.timestamp + MAX_VALIDITY (src/governance/ApprovalQuorum.sol#123)
+ProgrammeConfig._setTerms(uint16,uint64,bytes32) (src/governance/ProgrammeConfig.sol#79-87) uses timestamp for comparisons
+	Dangerous comparisons:
+	- couponBps_ > MAX_COUPON_BPS || maturity_ <= block.timestamp || termsHash_ == bytes32(0) (src/governance/ProgrammeConfig.sol#80)
+IdentityRegistry.issueClaim(bytes32,uint8,bytes32,uint64) (src/identity/IdentityRegistry.sol#158-173) uses timestamp for comparisons
+	Dangerous comparisons:
+	- expiresAt <= block.timestamp || expiresAt > block.timestamp + MAX_CLAIM_VALIDITY (src/identity/IdentityRegistry.sol#164)
+IdentityRegistry.isClaimValid(bytes32,uint8) (src/identity/IdentityRegistry.sol#191-195) uses timestamp for comparisons
+	Dangerous comparisons:
+	- c.issuer != address(0) && ! c.revoked && block.timestamp < c.expiresAt && isTrustedIssuer(c.issuer,topic) (src/identity/IdentityRegistry.sol#193-194)
+AssetRegistry.registerAsset(bytes32,uint64,uint16) (src/reserves/AssetRegistry.sol#41-52) uses timestamp for comparisons
+	Dangerous comparisons:
+	- maturity <= block.timestamp (src/reserves/AssetRegistry.sol#47)
+AssetRegistry.isEligible(bytes32) (src/reserves/AssetRegistry.sol#72-75) uses timestamp for comparisons
+	Dangerous comparisons:
+	- a.registered && a.eligible && block.timestamp < a.maturity (src/reserves/AssetRegistry.sol#74)
+ReserveVerification.submitAttestation(ReserveVerification.Attestation,bytes) (src/reserves/ReserveVerification.sol#105-124) uses timestamp for comparisons
+	Dangerous comparisons:
+	- a.asOf > block.timestamp (src/reserves/ReserveVerification.sol#114)
+	- block.timestamp - a.asOf > freshnessWindow (src/reserves/ReserveVerification.sol#115)
+ReserveVerification.isFresh() (src/reserves/ReserveVerification.sol#154-157) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _latest.sequence != 0 && block.timestamp - asOf <= freshnessWindow (src/reserves/ReserveVerification.sol#156)
+RWAToken.executeRecovery(uint256) (src/token/RWAToken.sol#160-172) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < r.eta (src/token/RWAToken.sol#162)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: assembly
+ApprovalQuorum.execute(address,bytes,uint256,uint64,bytes[]) (src/governance/ApprovalQuorum.sol#108-144) uses assembly
+	- INLINE ASM (src/governance/ApprovalQuorum.sol#140-142)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#assembly-usage
+INFO:Detectors:
+Detector: costly-loop
+ApprovalQuorum._addApprover(address) (src/governance/ApprovalQuorum.sol#227-235) has costly operations inside a loop:
+	- approverCount += 1 (src/governance/ApprovalQuorum.sol#233)
+	Calls stack containing the loop:
+		ApprovalQuorum.constructor(address[],address[],uint256,address[])
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#costly-operations-inside-a-loop
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in ApprovalQuorum.execute(address,bytes,uint256,uint64,bytes[]) (src/governance/ApprovalQuorum.sol#108-144):
+	- (ok,result) = target.call(data) (src/governance/ApprovalQuorum.sol#138)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Slither:. analyzed (45 contracts with 102 detectors), 12 result(s) found
+exit=0

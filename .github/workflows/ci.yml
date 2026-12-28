@@ -46,6 +46,8 @@ jobs:
         run: forge test -vvv
       - name: Mutation check (each key control switched off must fail the suite)
         run: infrastructure/scripts/mutation-check.sh
+      - name: Storage-layout check for upgradeable contracts (CTL-35)
+        run: infrastructure/scripts/storage-layout-check.sh
 
   python:
     name: Threat model, tooling and backend tests
@@ -83,14 +85,16 @@ jobs:
           (cd tools/mermaid-check && npm ci --no-audit --no-fund)
           node tools/mermaid-check/check.mjs $(git grep -l '```mermaid' -- '*.md') \
             01-threat-modeling/generated/data-flow-diagram.mmd
-      - name: Backend and Module 02/03 off-chain tests
+      - name: Backend and Module 02-05 off-chain tests
         working-directory: backend
         env:
           LAB_TEST_DATABASE_URL: postgresql://rwa_lab@localhost:5432/rwa_lab
         run: |
           uv sync --frozen
-          uv run ruff check . ../02-proof-of-reserve/tests ../03-identity-security/tests
-          uv run ruff format --check . ../02-proof-of-reserve/tests ../03-identity-security/tests
+          uv run ruff check . ../02-proof-of-reserve/tests ../03-identity-security/tests \
+            ../04-signature-security/tests ../05-access-control/tests/offchain
+          uv run ruff format --check . ../02-proof-of-reserve/tests ../03-identity-security/tests \
+            ../04-signature-security/tests ../05-access-control/tests/offchain
           uv run pytest
 
   security:
@@ -157,6 +161,8 @@ jobs:
         run: infrastructure/scripts/env-smoke-test.sh
       - name: Phase 2 end-to-end (reserve attestation, identity, register reconciliation)
         run: infrastructure/scripts/phase2-e2e.sh
+      - name: Phase 3 end-to-end (M-of-N approvals, timelock governance, pause, role audit)
+        run: infrastructure/scripts/phase3-e2e.sh
       - name: Tear down
         if: always()
         run: docker compose down -v

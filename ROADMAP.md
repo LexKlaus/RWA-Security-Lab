@@ -16,7 +16,7 @@ updated (`make threat-model` clean), control statuses updated only with evidence
 | Foundry project with pinned solc/OpenZeppelin/forge-std; local-chain guard | Done |
 | CI workflow (tests, drift check, Slither, Semgrep, Gitleaks) | Done; running on GitHub since PR 1 |
 
-## Phase 2 - Asset tokenization and identity (Modules 02, 03) - implemented 2026-12-20, in review
+## Phase 2 - Asset tokenization and identity (Modules 02, 03) - complete (merged 2026-12-20)
 
 - Simulated custodian records and asset registry (off-chain, PostgreSQL schema + seed of fictional bonds).
 - Python Merkle tree builder/verifier; signed, timestamped attestations; reconciliation with exception flags
@@ -28,7 +28,7 @@ updated (`make threat-model` clean), control statuses updated only with evidence
 - **Result:** exit criteria met (see PROGRESS.md section 3b). CTL-34, CTL-37 and CTL-42 are partial; their remaining
   parts (UI disclaimers, governance timelock for recovery, scheduled register sync) are carried into Phases 3, 5 and 6.
 
-## Phase 3 - Signing and governance (Modules 04, 05)
+## Phase 3 - Signing and governance (Modules 04, 05) - implemented 2026-12-21, in review
 
 - EIP-712 typed approvals with nonce, expiry, domain separation; M-of-N approval contract and off-chain service.
 - Signer policy engine (simulated HSM) with transaction content verification; MPC/HSM comparison write-up.
@@ -36,6 +36,9 @@ updated (`make threat-model` clean), control statuses updated only with evidence
   Auditor), `TimelockController`, pause procedure, upgrade pattern with storage-layout checks.
 - Tests: every role x every privileged function; replay/expiry/domain/quorum negatives; SMTChecker on core contracts.
 - **Exit:** AC-02, AC-04, AC-09 (on-chain events) demonstrated.
+- **Result:** see PROGRESS.md section 3c. CTL-01..07, CTL-35 and CTL-37 implemented; CTL-36 (key isolation is
+  simulated) and CTL-41 (monitor consumption, Module 10) are partial. The per-identity holding limit carried from
+  Phase 2 is still open.
 
 ## Phase 4 - Asset lifecycle (Modules 06, 07, 08)
 

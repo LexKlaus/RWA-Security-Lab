@@ -91,8 +91,12 @@ def test_TM_T_18_model_contains_only_fictional_identifiers(model):
 
 # Controls with executed-test evidence, phase by phase. Changing a status means changing this list on purpose.
 VERIFIED_CONTROLS = {
-    "implemented": {"CTL-33", "CTL-08", "CTL-09", "CTL-10", "CTL-11", "CTL-12", "CTL-13"},  # Phase 1 + Phase 2
-    "partial": {"CTL-27", "CTL-31", "CTL-32", "CTL-34", "CTL-37", "CTL-42"},
+    "implemented": {
+        "CTL-33",  # Phase 1
+        *{"CTL-08", "CTL-09", "CTL-10", "CTL-11", "CTL-12", "CTL-13"},  # Phase 2
+        *{"CTL-01", "CTL-02", "CTL-03", "CTL-04", "CTL-05", "CTL-06", "CTL-07", "CTL-35", "CTL-37"},  # Phase 3
+    },
+    "partial": {"CTL-27", "CTL-31", "CTL-32", "CTL-34", "CTL-36", "CTL-41", "CTL-42"},
 }
 
 
@@ -141,7 +145,7 @@ def test_TM_T_11_orphan_control_detected(model):
 
 
 def test_TM_T_12_implemented_control_without_evidence_detected(model):
-    c = next(c for c in model["controls"] if c["id"] == "CTL-01")
+    c = next(c for c in model["controls"] if c["id"] == "CTL-29")  # still planned, no evidence
     c["status"] = "implemented"
     assert "V-09" in rules(validate(model))
 

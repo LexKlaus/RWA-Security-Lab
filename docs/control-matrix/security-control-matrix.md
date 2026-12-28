@@ -1,19 +1,19 @@
 <!-- GENERATED FILE - do not edit by hand. Source: 01-threat-modeling/model/*.yaml. Regenerate with `make threat-model`. -->
 # Security Control Matrix - RWA Security Lab
 
-42 controls. Status: implemented 7, partial 6, planned 29.
+42 controls. Status: implemented 16, partial 7, planned 19.
 
 ## 1. Controls, threats and requirements
 
 | Control | Name | Type | Layer | Module | Status | Mitigates | Requirements |
 |---|---|---|---|---|---|---|---|
-| CTL-01 | On-chain role-based access control (least privilege) | preventive | on-chain | M05 | planned | TM-009, TM-010, TM-018 | SR-05 |
-| CTL-02 | Separation of duties between privileged roles | preventive | on-chain | M05 | planned | TM-010, TM-015, TM-016, TM-018, TM-020, TM-021 | SR-06 |
-| CTL-03 | Multi-party (M-of-N) approval for privileged operations | preventive | off-chain | M04 | planned | TM-001, TM-014, TM-015, TM-017, TM-019, TM-023, TM-035, TM-045 | SR-07 |
-| CTL-04 | EIP-712 signatures with nonce, expiry and domain separation | preventive | on-chain | M04 | planned | TM-013, TM-031 | SR-08 |
-| CTL-05 | Transaction content verification (what you see is what you sign) | preventive | off-chain | M04 | planned | TM-014, TM-017 | SR-09 |
-| CTL-06 | Governance timelock for configuration and upgrades | preventive | on-chain | M05 | planned | TM-018, TM-019 | SR-10 |
-| CTL-07 | Emergency pause with independent pauser and runbook | corrective | on-chain | M05 | planned | TM-001, TM-020 | SR-11 |
+| CTL-01 | On-chain role-based access control (least privilege) | preventive | on-chain | M05 | implemented | TM-009, TM-010, TM-018 | SR-05 |
+| CTL-02 | Separation of duties between privileged roles | preventive | on-chain | M05 | implemented | TM-010, TM-015, TM-016, TM-018, TM-020, TM-021 | SR-06 |
+| CTL-03 | Multi-party (M-of-N) approval for privileged operations | preventive | off-chain | M04 | implemented | TM-001, TM-014, TM-015, TM-017, TM-019, TM-023, TM-035, TM-045 | SR-07 |
+| CTL-04 | EIP-712 signatures with nonce, expiry and domain separation | preventive | on-chain | M04 | implemented | TM-013, TM-031 | SR-08 |
+| CTL-05 | Transaction content verification (what you see is what you sign) | preventive | off-chain | M04 | implemented | TM-014, TM-017 | SR-09 |
+| CTL-06 | Governance timelock for configuration and upgrades | preventive | on-chain | M05 | implemented | TM-018, TM-019 | SR-10 |
+| CTL-07 | Emergency pause with independent pauser and runbook | corrective | on-chain | M05 | implemented | TM-001, TM-020 | SR-11 |
 | CTL-08 | Identity registry with trusted issuers, claim expiry and revocation | preventive | on-chain | M03 | implemented | TM-007, TM-008, TM-009 | SR-02, SR-03 |
 | CTL-09 | Transfer compliance checks on every balance-changing path | preventive | on-chain | M03 | implemented | TM-007, TM-008, TM-027 | SR-02 |
 | CTL-10 | No personal data on-chain (salted claim references only) | preventive | on-chain | M03 | implemented | TM-011 | SR-04 |
@@ -41,26 +41,26 @@
 | CTL-32 | Dependency and toolchain pinning, checksum verification and SBOM | preventive | infrastructure | M10 | partial | TM-040 | SR-33 |
 | CTL-33 | Local-only environment guard | preventive | infrastructure | M01 | implemented | TM-043 | SR-01 |
 | CTL-34 | Legal-technical reconciliation and transparent token terms | detective | process | M02 | partial | TM-006, TM-044 | SR-34 |
-| CTL-35 | Upgrade safety (storage layout checks, minimal upgradeability) | preventive | on-chain | M05 | planned | TM-019 | SR-35 |
-| CTL-36 | Key isolation and signer policy engine | preventive | off-chain | M04 | planned | TM-001, TM-014, TM-016, TM-017 | SR-36 |
-| CTL-37 | Governed wallet recovery and forced transfer procedure | corrective | on-chain | M03 | partial | TM-044, TM-045 | SR-37 |
+| CTL-35 | Upgrade safety (storage layout checks, minimal upgradeability) | preventive | on-chain | M05 | implemented | TM-019 | SR-35 |
+| CTL-36 | Key isolation and signer policy engine | preventive | off-chain | M04 | partial | TM-001, TM-014, TM-016, TM-017 | SR-36 |
+| CTL-37 | Governed wallet recovery and forced transfer procedure | corrective | on-chain | M03 | implemented | TM-044, TM-045 | SR-37 |
 | CTL-38 | Event confirmation depth and RPC cross-checking | preventive | off-chain | M08 | planned | TM-032, TM-042 | SR-38 |
 | CTL-39 | Atomic DvP settlement with escrow and timeout | preventive | on-chain | M08 | planned | TM-033 | SR-21 |
 | CTL-40 | Append-only audit storage with restricted write access and external hash anchoring | preventive | off-chain | M10 | planned | TM-039 | SR-29 |
-| CTL-41 | Mandatory security events for privileged and state-changing contract operations | preventive | on-chain | M05 | planned | TM-001, TM-021, TM-041 | SR-29, SR-30 |
+| CTL-41 | Mandatory security events for privileged and state-changing contract operations | preventive | on-chain | M05 | partial | TM-001, TM-021, TM-041 | SR-29, SR-30 |
 | CTL-42 | Defined register of record and event-driven register synchronisation | preventive | process | M02 | partial | TM-044 | SR-34 |
 
 ## 2. Verification and evidence
 
 | Control | Verification method | Evidence |
 |---|---|---|
-| CTL-01 | Module 05 role matrix tests: every privileged function reverts for every non-authorised role | - |
-| CTL-02 | Module 05 tests: no single account can hold conflicting roles; admin cannot self-grant minter without timelock | - |
-| CTL-03 | Module 04 tests: execution fails below threshold, duplicate approver signatures counted once, requester cannot self-approve | - |
-| CTL-04 | Module 04 tests: modified payload, expired deadline, reused nonce, wrong chain id and wrong verifying contract all rejected | - |
-| CTL-05 | Module 04 tests: signer refuses when decoded calldata differs from the approved request digest | - |
-| CTL-06 | Module 05 tests: change executes only after minimum delay; cancel path works; delay cannot be reduced without delay | - |
-| CTL-07 | Module 05 tests: pauser can pause immediately, cannot unpause alone; paused state blocks transfers, mint and redemption settlement | - |
+| CTL-01 | Module 05 role matrix tests: every privileged function reverts for every non-authorised role | Phase 3 (2026-12-21): forge RBAC-SC-01 (43 privileged functions x 17 actors = 731 calls; authorised holder succeeds, everyone else refused with an authorisation error), RBAC-SC-02; pytest RM-PY-01..08 (role-matrix.yaml vs Solidity sources vs on-chain test); role audit RA-PY-01..06 and E2E-P3-01 on Anvil (0 findings); MUT-20 killed. See 05-access-control/README.md |
+| CTL-02 | Module 05 tests: no single account can hold conflicting roles; admin cannot self-grant minter without timelock | Phase 3: on-chain SeparationOfDuties in RWAToken (SOD-SC-01..05, SOD-SC-F1), requester/approver disjointness in ApprovalQuorum (SIG-SC-06, SIG-SC-22), timelock cannot grant itself MINTER (GOV-SC-08); cross-contract role audit RA-PY-04/05; MUT-16 killed |
+| CTL-03 | Module 04 tests: execution fails below threshold, duplicate approver signatures counted once, requester cannot self-approve | Phase 3: ApprovalQuorum 2-of-3 on-chain (SIG-SC-01..06, 16, 19, 21, 22, SIG-SC-F3) and off-chain workflow (APR-PY-01..09); E2E-P3-04/06 on Anvil; MUT-11, MUT-15 killed. See 04-signature-security/README.md |
+| CTL-04 | Module 04 tests: modified payload, expired deadline, reused nonce, wrong chain id and wrong verifying contract all rejected | Phase 3: SIG-SC-07..15, SIG-SC-F1..F2, naive-verifier exploits SIG-SC-N1..N5, cross-language SIG-X-01..03 (Python-signed approvals accepted on-chain), SIG-PY-20..31; E2E-P3-05; MUT-12..14 killed |
+| CTL-05 | Module 04 tests: signer refuses when decoded calldata differs from the approved request digest | Phase 3: simulated signer decodes calldata (incl. calls nested in timelock.schedule) and refuses any difference from the displayed intent (SGN-PY-02..04, APR-PY-08); E2E-P3-03 (all 3 signers refused a tampered mint on Anvil) |
+| CTL-06 | Module 05 tests: change executes only after minimum delay; cancel path works; delay cannot be reduced without delay | Phase 3: TimelockController (2-day minimum delay, quorum = only proposer/canceller, self-administered) holds every admin role (GOV-SC-01..09, PAU-SC-03/05, UPG-SC-03/04/06); invariants INV-04..06; E2E-P3-08; MUT-21 killed |
+| CTL-07 | Module 05 tests: pauser can pause immediately, cannot unpause alone; paused state blocks transfers, mint and redemption settlement | Phase 3: PAU-SC-01..05 (pause immediate; blocks transfer, approved mint, burn and recovery; pauser cannot unpause; unpause = quorum + delay; pauser replaceable); runbook 05-access-control/runbooks/emergency-pause.md; E2E-P3-07/08; MUT-19 killed |
 | CTL-08 | Module 03 tests: unverified, expired, revoked and untrusted-issuer claims rejected | Phase 2 (2026-12-20): forge ID-SC-01..13, ID-SC-F1..F2, TOK-SC-09..11; mutants MUT-08 and MUT-09 killed; E2E-P2-05 on Anvil. See 03-identity-security/README.md |
 | CTL-09 | Module 03 tests and invariant: no ineligible address ever holds a non-zero balance across transfer, transferFrom, mint and vault paths | Phase 2: forge TOK-SC-05..15, TOK-SC-F1, invariants INV-01 and INV-03 (64 runs x 32 calls); mutants MUT-02 and MUT-03 killed; E2E-P2-07. Mint, transfer and transferFrom covered; the vault path is re-tested in Module 07 |
 | CTL-10 | Module 03 review plus test: registry stores only bytes32 claim ids; Semgrep rule flags string PII fields | Phase 2: forge ID-SC-13, pytest ID-PY-01..03 (no PII bytes in on-chain calldata; salted refs resist enumeration), Semgrep rule rwa-lab-solidity-no-string-pii with positive control SEC-SG-01 |
@@ -88,13 +88,13 @@
 | CTL-32 | Versions pinned (uv.lock, git submodule commits, image digests, action SHAs); Foundry tarball checksum verified at build; SBOM generation planned | Phase 1: docker build verifies Foundry SHA-256; ADR-0003 |
 | CTL-33 | Contracts refuse non-lab chain ids; backend refuses non-local RPC/DB and non-lab chain ids; Compose binds ports to 127.0.0.1 | Phase 1 tests ENV-SC-01..05 (forge), ENV-BE-01..13 (pytest), ENV-E2E-01..05 (smoke script) - see PROGRESS.md |
 | CTL-34 | Module 02 reconciliation report compares token ledger with off-chain register; disclaimers present in UI and docs | Phase 2: on-chain supply and holders reconciled with the off-chain register (POR-PY-40..44, E2E-P2-09); token NOTICE (TOK-SC-21) and README disclaimers. UI disclaimers pending (Module 09) |
-| CTL-35 | Module 05 tests: storage layout diff check; upgrade only via timelock; initializers locked | - |
-| CTL-36 | Module 04 tests: signer refuses non-allowlisted targets, selectors and amounts above limit; keys never returned by any API | - |
-| CTL-37 | Module 03/05 tests: recovery needs compliance approval plus timelock and emits an event | Phase 2: compliance proposes, a separate recovery agent executes after a 2-day delay, same identity re-checked, events emitted (TOK-SC-16..20, MUT-10). Governance timelock and M-of-N approval pending (Module 05) |
+| CTL-35 | Module 05 tests: storage layout diff check; upgrade only via timelock; initializers locked | Phase 3: ProgrammeConfig is the only upgradeable contract (UUPS); UPG-SC-01..09 (initialisers locked, upgrade only via timelock, state preserved, non-UUPS target refused, bad layout corrupts state); storage-layout check UPG-LAYOUT-01..03 and SL-PY-01..06; MUT-17, MUT-18 killed |
+| CTL-36 | Module 04 tests: signer refuses non-allowlisted targets, selectors and amounts above limit; keys never returned by any API | Phase 3: simulated HSM signer with allow-list policy, limits, deadline and anti-equivocation rules, no generic signing API, key never exposed through the object API (SGN-PY-01..16). Key isolation is a SIMULATION in a Python process; real isolation needs an HSM or MPC service (Module 04 README section 12) |
+| CTL-37 | Module 03/05 tests: recovery needs compliance approval plus timelock and emits an event | Phase 2: compliance proposes, 2-day delay, same identity re-checked, events (TOK-SC-16..20, MUT-10). Phase 3: RECOVERY_AGENT_ROLE held only by the timelock, so execution needs 2-of-3 approval plus the timelock delay (GOV-SC-07, RBAC-SC-01); signer rotation and freshness window also timelocked (GOV-SC-02, GOV-SC-06) |
 | CTL-38 | Module 08/10 tests: events acted on only after N confirmations; mismatch between two RPC sources raises alert | - |
 | CTL-39 | Module 08 tests: if either leg fails before timeout both legs revert or refund; no state where only one leg is final | - |
 | CTL-40 | Module 10 tests: application role cannot UPDATE or DELETE audit rows; periodic head hash anchored on-chain | - |
-| CTL-41 | Module 05 tests use vm.expectEmit for every privileged function; Module 10 monitor consumes them | - |
+| CTL-41 | Module 05 tests use vm.expectEmit for every privileged function; Module 10 monitor consumes them | Phase 3: every privileged function emits an attributable event, asserted for each authorised call in RBAC-SC-01; Issued/Redeemed name the actor, OperationExecuted names requester and approvers (SIG-SC-01); E2E-P3-10 reconstructs the trail from Anvil logs. Consumption by the Module 10 monitor pending |
 | CTL-42 | Module 02: programme terms name the register of record; sync job applies on-chain events to the off-chain register and the reconciliation report shows zero unexplained breaks | Phase 2: register of record named in ADR-0009; event sync is idempotent and refuses gaps (POR-PY-40..44); E2E-P2-09 shows zero breaks. Scheduled sync job and persisted event log pending (Modules 09 and 10) |
 
 ## 3. Indicative framework mapping

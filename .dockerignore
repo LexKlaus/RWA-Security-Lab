@@ -1,0 +1,8 @@
+# Build context for infrastructure/test-runner/Dockerfile (the only image built from the repository root).
+# Send only the lock files; the repository is bind-mounted when the tests run.
+*
+!pyproject.toml
+!uv.lock
+!backend/pyproject.toml
+!backend/uv.lock
+!infrastructure/test-runner/run-tests.sh

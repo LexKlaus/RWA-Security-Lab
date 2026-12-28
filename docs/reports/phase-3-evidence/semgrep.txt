@@ -1,0 +1,30 @@
+# semgrep scan --config .semgrep/ --error --metrics off --disable-version-check  (Semgrep 1.189.0, 2026-12-21T17:49:46Z)
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 188 files tracked by git with 6 Code rules:
+                                                                                                                        
+  Language      Rules   Files          Origin   Rules                                                                   
+ ─────────────────────────────        ────────────────                                                                  
+  <multilang>       4     187          Custom       6                                                                   
+  python            1      31                                                                                           
+  solidity          1      13                                                                                           
+                                                                                                                        
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 0 (0 blocking)
+ • Rules run: 6
+ • Targets scanned: 187
+ • Parsed lines: ~100.0%
+ • Scan skipped: 
+   ◦ Files matching .semgrepignore patterns: 38
+ • Scan was limited to files tracked by git
+ • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+Ran 6 rules on 187 files: 0 findings.
+exit=0

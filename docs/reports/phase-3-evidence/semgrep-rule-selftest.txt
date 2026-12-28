@@ -1,0 +1,5 @@
+# infrastructure/scripts/semgrep-rule-selftest.sh (2026-12-21T17:49:48Z)
+expected: rwa-lab-hardcoded-private-key rwa-lab-public-rpc-url rwa-lab-python-requests-verify-false rwa-lab-solidity-floating-pragma rwa-lab-solidity-no-string-pii rwa-lab-solidity-tx-origin-auth
+fired:    rwa-lab-hardcoded-private-key rwa-lab-public-rpc-url rwa-lab-python-requests-verify-false rwa-lab-solidity-floating-pragma rwa-lab-solidity-no-string-pii rwa-lab-solidity-tx-origin-auth
+PASS SEC-SG-01 all project Semgrep rules fire on bad fixtures
+exit=0

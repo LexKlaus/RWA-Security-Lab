@@ -1,0 +1,148 @@
+# Role matrix for the governed (Phase 3) deployment - Module 05, controls CTL-01, CTL-02, CTL-06, CTL-07, CTL-41.
+#
+# Single source of truth for "who may do what". Checked three ways:
+#   * RM-PY-01..06 (05-access-control/tests/model): the YAML is consistent, every privileged Solidity function is
+#     listed here with the right guard, and every function marked rbac_test appears in RoleMatrix.t.sol;
+#   * RBAC-SC-01 (contracts/test/governance/RoleMatrix.t.sol): every function x every actor on-chain;
+#   * E2E-P3-01 / role audit (backend/app/services/role_audit.py): the live Anvil deployment holds exactly these
+#     roles, the deployer holds none, and no account combines conflicting lab roles across contracts.
+#
+# Accounts are deployment slots; script/GovernedDeployment.sol fills them. All data is fictional.
+version: "0.3.0"
+
+lab_roles:
+  - {id: governance_admin, name: "Governance Administrator", may: "Approve (M-of-N) timelocked changes, role grants, upgrades, unpause, recovery execution", must_not: "Act alone or without the delay; mint directly; attest reserves"}
+  - {id: issuer, name: "Issuer", may: "Request issuance and governance operations (quorum requester); publish investor notices", must_not: "Approve own requests; mint without approvals"}
+  - {id: minter, name: "Minter", may: "Mint within attested reserves - held by the ApprovalQuorum contract, so every mint is requested and M-of-N approved", must_not: "Grant roles; change compliance"}
+  - {id: burner, name: "Burner", may: "Burn on redemption settlement", must_not: "Mint; grant roles"}
+  - {id: custodian, name: "Custodian", may: "Sign reserve attestations (key, not a role)", must_not: "Mint; approve; change valuation"}
+  - {id: compliance_officer, name: "Compliance Officer", may: "Onboard identities (registrar), freeze, block countries, propose recovery", must_not: "Mint; execute recovery; upgrade"}
+  - {id: oracle_operator, name: "Oracle Operator", may: "Publish NAV within bounds (Phase 4: no on-chain function yet)", must_not: "Mint; attest reserves; change bounds"}
+  - {id: pauser, name: "Pauser", may: "Pause the token immediately", must_not: "Unpause; hold any governance role"}
+  - {id: auditor, name: "Auditor", may: "Read everything", must_not: "Any write"}
+
+# Deployment slots and the lab role each one plays. "external" = not one of the nine lab roles.
+accounts:
+  timelock: {lab_roles: [governance_admin], kind: contract, note: "TimelockController - executes what the quorum scheduled, after the delay"}
+  quorum: {lab_roles: [minter], kind: contract, note: "ApprovalQuorum - only proposer/canceller of the timelock; holds MINTER_ROLE"}
+  approvers: {lab_roles: [governance_admin], kind: eoa_set, note: "3 simulated HSM keys, threshold 2"}
+  issuer: {lab_roles: [issuer], kind: eoa}
+  issuer2: {lab_roles: [issuer], kind: eoa}
+  burner: {lab_roles: [burner], kind: eoa}
+  pauser: {lab_roles: [pauser], kind: eoa}
+  compliance_officer: {lab_roles: [compliance_officer], kind: eoa}
+  registrar: {lab_roles: [compliance_officer], kind: eoa}
+  kyc_provider: {lab_roles: [external], kind: eoa, note: "trusted claim issuer (simulated KYC provider)"}
+  custodian_signer: {lab_roles: [custodian], kind: eoa}
+  auditor: {lab_roles: [auditor], kind: eoa}
+  oracle_operator: {lab_roles: [oracle_operator], kind: eoa}
+  deployer: {lab_roles: [], kind: eoa, note: "must hold no role after deployment"}
+  anyone: {lab_roles: [], kind: open, note: "permissionless (e.g. timelock executor = address(0))"}
+
+# Lab roles one account must never combine, across all contracts (on-chain SoD covers pairs inside one contract).
+conflicts:
+  - [issuer, governance_admin]
+  - [custodian, minter]
+  - [custodian, issuer]
+  - [custodian, governance_admin]
+  - [pauser, governance_admin]
+  - [burner, minter]
+  - [oracle_operator, minter]
+  - [oracle_operator, custodian]
+  - [auditor, governance_admin]
+  - [auditor, issuer]
+  - [auditor, minter]
+  - [auditor, burner]
+  - [auditor, custodian]
+  - [auditor, compliance_officer]
+  - [auditor, pauser]
+  - [auditor, oracle_operator]
+
+# Role holders per contract (checked on the live chain by the role audit).
+roles:
+  RWAToken:
+    DEFAULT_ADMIN_ROLE: [timelock]
+    MINTER_ROLE: [quorum]
+    BURNER_ROLE: [burner]
+    PAUSER_ROLE: [pauser]
+    COMPLIANCE_ROLE: [compliance_officer]
+    RECOVERY_AGENT_ROLE: [timelock]
+  Compliance:
+    DEFAULT_ADMIN_ROLE: [timelock]
+    COMPLIANCE_ADMIN_ROLE: [compliance_officer]
+  IdentityRegistry:
+    DEFAULT_ADMIN_ROLE: [timelock]
+    REGISTRAR_ROLE: [registrar]
+    ISSUER_ADMIN_ROLE: [timelock]
+  AssetRegistry:
+    DEFAULT_ADMIN_ROLE: [timelock]
+    ASSET_MANAGER_ROLE: [timelock]
+  ReserveVerification:
+    DEFAULT_ADMIN_ROLE: [timelock]
+    RESERVE_ADMIN_ROLE: [timelock]
+  ProgrammeConfig:
+    DEFAULT_ADMIN_ROLE: [timelock]
+    ISSUER_ROLE: [issuer]
+  TimelockController:
+    DEFAULT_ADMIN_ROLE: [timelock]
+    PROPOSER_ROLE: [quorum]
+    CANCELLER_ROLE: [quorum]
+    EXECUTOR_ROLE: [anyone]
+
+# Privileged functions. guard: the modifier or check in the source. path: how a holder reaches it.
+# delay: "timelock" = quorum approval + TimelockController delay; "none" = immediate.
+functions:
+  RWAToken:
+    - {name: mint, guard: MINTER_ROLE, holders: [quorum], path: "issuer request + 2-of-3 approvals", delay: none, event: Issued, rbac_test: true}
+    - {name: burn, guard: BURNER_ROLE, holders: [burner], path: direct, delay: none, event: Redeemed, rbac_test: true}
+    - {name: setFrozen, guard: COMPLIANCE_ROLE, holders: [compliance_officer], path: direct, delay: none, event: WalletFrozen, rbac_test: true}
+    - {name: pause, guard: PAUSER_ROLE, holders: [pauser], path: direct, delay: none, event: Paused, rbac_test: true}
+    - {name: unpause, guard: DEFAULT_ADMIN_ROLE, holders: [timelock], path: "quorum -> timelock", delay: timelock, event: Unpaused, rbac_test: true}
+    - {name: proposeRecovery, guard: COMPLIANCE_ROLE, holders: [compliance_officer], path: direct, delay: none, event: RecoveryProposed, rbac_test: true}
+    - {name: cancelRecovery, guard: COMPLIANCE_ROLE, holders: [compliance_officer], path: direct, delay: none, event: RecoveryCancelled, rbac_test: true}
+    - {name: executeRecovery, guard: RECOVERY_AGENT_ROLE, holders: [timelock], path: "quorum -> timelock (after RECOVERY_DELAY)", delay: timelock, event: RecoveryExecuted, rbac_test: true}
+    - {name: grantRole, guard: role-admin, holders: [timelock], path: "quorum -> timelock", delay: timelock, event: RoleGranted, rbac_test: true}
+    - {name: revokeRole, guard: role-admin, holders: [timelock], path: "quorum -> timelock", delay: timelock, event: RoleRevoked, rbac_test: true}
+  Compliance:
+    - {name: setCountryBlocked, guard: COMPLIANCE_ADMIN_ROLE, holders: [compliance_officer], path: direct, delay: none, event: CountryBlockSet, rbac_test: true}
+    - {name: setMaxBalancePerWallet, guard: COMPLIANCE_ADMIN_ROLE, holders: [compliance_officer], path: direct, delay: none, event: MaxBalancePerWalletSet, rbac_test: true}
+    - {name: grantRole, guard: role-admin, holders: [timelock], path: "quorum -> timelock", delay: timelock, event: RoleGranted, rbac_test: true}
+  IdentityRegistry:
+    - {name: registerIdentity, guard: REGISTRAR_ROLE, holders: [registrar], path: direct, delay: none, event: IdentityRegistered, rbac_test: true}
+    - {name: removeIdentity, guard: REGISTRAR_ROLE, holders: [registrar], path: direct, delay: none, event: IdentityRemoved, rbac_test: true}
+    - {name: updateCountry, guard: REGISTRAR_ROLE, holders: [registrar], path: direct, delay: none, event: CountryUpdated, rbac_test: true}
+    - {name: setTrustedIssuer, guard: ISSUER_ADMIN_ROLE, holders: [timelock], path: "quorum -> timelock", delay: timelock, event: TrustedIssuerSet, rbac_test: true}
+    - {name: setRequiredTopics, guard: ISSUER_ADMIN_ROLE, holders: [timelock], path: "quorum -> timelock", delay: timelock, event: RequiredTopicsSet, rbac_test: true}
+    - {name: issueClaim, guard: trusted-issuer, holders: [kyc_provider], path: direct, delay: none, event: ClaimIssued, rbac_test: true}
+    - {name: revokeClaim, guard: claim-issuer-or-ISSUER_ADMIN_ROLE, holders: [kyc_provider, timelock], path: direct, delay: none, event: ClaimRevoked, rbac_test: true}
+    - {name: grantRole, guard: role-admin, holders: [timelock], path: "quorum -> timelock", delay: timelock, event: RoleGranted, rbac_test: true}
+  AssetRegistry:
+    - {name: registerAsset, guard: ASSET_MANAGER_ROLE, holders: [timelock], path: "quorum -> timelock", delay: timelock, event: AssetRegistered, rbac_test: true}
+    - {name: setEligible, guard: ASSET_MANAGER_ROLE, holders: [timelock], path: "quorum -> timelock", delay: timelock, event: AssetEligibilityChanged, rbac_test: true}
+    - {name: setHaircut, guard: ASSET_MANAGER_ROLE, holders: [timelock], path: "quorum -> timelock", delay: timelock, event: AssetHaircutChanged, rbac_test: true}
+    - {name: grantRole, guard: role-admin, holders: [timelock], path: "quorum -> timelock", delay: timelock, event: RoleGranted, rbac_test: true}
+  ReserveVerification:
+    - {name: setCustodianSigner, guard: RESERVE_ADMIN_ROLE, holders: [timelock], path: "quorum -> timelock", delay: timelock, event: CustodianSignerChanged, rbac_test: true}
+    - {name: setFreshnessWindow, guard: RESERVE_ADMIN_ROLE, holders: [timelock], path: "quorum -> timelock", delay: timelock, event: FreshnessWindowChanged, rbac_test: true}
+    - {name: submitAttestation, guard: custodian-signature, holders: [anyone], path: "permissionless relay; the custodian signature is the authority", delay: none, event: AttestationAccepted, rbac_test: false, tested_by: "POR-SC-01..15"}
+    - {name: grantRole, guard: role-admin, holders: [timelock], path: "quorum -> timelock", delay: timelock, event: RoleGranted, rbac_test: true}
+  ApprovalQuorum:
+    - {name: execute, guard: requester-plus-quorum-signatures, holders: [issuer, issuer2], path: "requester submits M-of-N EIP-712 approvals", delay: none, event: OperationExecuted, rbac_test: false, tested_by: "SIG-SC-01..22"}
+    - {name: cancelNonce, guard: requester, holders: [issuer, issuer2], path: direct, delay: none, event: NonceCancelled, rbac_test: true}
+    - {name: addApprover, guard: onlySelf, holders: [quorum], path: "M-of-N self-call", delay: none, event: ApproverAdded, rbac_test: true}
+    - {name: removeApprover, guard: onlySelf, holders: [quorum], path: "M-of-N self-call", delay: none, event: ApproverRemoved, rbac_test: true}
+    - {name: addRequester, guard: onlySelf, holders: [quorum], path: "M-of-N self-call", delay: none, event: RequesterAdded, rbac_test: true}
+    - {name: removeRequester, guard: onlySelf, holders: [quorum], path: "M-of-N self-call", delay: none, event: RequesterRemoved, rbac_test: true}
+    - {name: setThreshold, guard: onlySelf, holders: [quorum], path: "M-of-N self-call", delay: none, event: ThresholdChanged, rbac_test: true}
+    - {name: setTargetAllowed, guard: onlySelf, holders: [quorum], path: "M-of-N self-call", delay: none, event: TargetAllowed, rbac_test: true}
+  ProgrammeConfig:
+    - {name: setTerms, guard: DEFAULT_ADMIN_ROLE, holders: [timelock], path: "quorum -> timelock", delay: timelock, event: TermsChanged, rbac_test: true}
+    - {name: publishNotice, guard: ISSUER_ROLE, holders: [issuer], path: direct, delay: none, event: NoticePublished, rbac_test: true}
+    - {name: upgradeToAndCall, guard: DEFAULT_ADMIN_ROLE, holders: [timelock], path: "quorum -> timelock", delay: timelock, event: Upgraded, rbac_test: true}
+    - {name: grantRole, guard: role-admin, holders: [timelock], path: "quorum -> timelock", delay: timelock, event: RoleGranted, rbac_test: true}
+  TimelockController:
+    - {name: schedule, guard: PROPOSER_ROLE, holders: [quorum], path: "M-of-N via quorum", delay: none, event: CallScheduled, rbac_test: true}
+    - {name: cancel, guard: CANCELLER_ROLE, holders: [quorum], path: "M-of-N via quorum", delay: none, event: Cancelled, rbac_test: true}
+    - {name: execute, guard: EXECUTOR_ROLE, holders: [anyone], path: "anyone, once READY", delay: none, event: CallExecuted, rbac_test: false, tested_by: "GOV-SC-02, GOV-SC-09"}
+    - {name: updateDelay, guard: onlySelf, holders: [timelock], path: "quorum -> timelock (self-call)", delay: timelock, event: MinDelayChange, rbac_test: true}
+    - {name: grantRole, guard: role-admin, holders: [timelock], path: "quorum -> timelock (self-call)", delay: timelock, event: RoleGranted, rbac_test: true}

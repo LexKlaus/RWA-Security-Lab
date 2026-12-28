@@ -14,6 +14,8 @@ dependencies = [
   "eth-account==0.14.0",
   "eth-abi==6.0.0",
   "eth-utils==6.0.0",
+  # Phase 3: role audit reads 05-access-control/role-matrix.yaml (same pin as the repository tools)
+  "pyyaml==6.0.5",
 ]
 
 [dependency-groups]
@@ -28,7 +30,13 @@ package = false
 
 [tool.pytest.ini_options]
 # Module 02/03 off-chain tests live with their modules and use the backend environment (ADR-0002).
-testpaths = ["tests", "../02-proof-of-reserve/tests", "../03-identity-security/tests"]
+testpaths = [
+  "tests",
+  "../02-proof-of-reserve/tests",
+  "../03-identity-security/tests",
+  "../04-signature-security/tests",
+  "../05-access-control/tests/offchain",
+]
 addopts = "-q -ra"
 pythonpath = ["."]
 

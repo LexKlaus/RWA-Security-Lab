@@ -1,0 +1,315 @@
+# Docker test runner (infrastructure/test-runner), sandbox build variant with proxy CA; run as compose would: repo mounted at /repo, PostgreSQL 18.7 for DB tests (2026-12-21T17:46:41Z)
+
+================ contracts ================
+Compiling 93 files with Solc 0.8.39
+Solc 0.8.39 finished in 4.63s
+Compiler run successful!
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ script/GovernedDeployment.sol:128:52
+    │
+128 │                         (tl, c.issuer, 425, uint64(block.timestamp + 5 * 365 days), keccak256("SIM-TERMS-v1"))
+    │                                                    ━━━━━━━━━━━━━━━
+    │
+    ⸬  test/governance/RoleMatrix.t.sol:51:9
+    │
+ 51 │         vm.warp(vm.getBlockTimestamp() + token.RECOVERY_DELAY());
+    │         ──────────────────────────────────────────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ test/governance/GovernedFixture.sol:117:74
+    │
+117 │         ids.issueClaim(ref, 1, keccak256(abi.encode(ref, "kyc")), uint64(block.timestamp + 365 days));
+    │                                                                          ━━━━━━━━━━━━━━━
+    │
+    ⸬  test/governance/RoleMatrix.t.sol:51:9
+    │
+ 51 │         vm.warp(vm.getBlockTimestamp() + token.RECOVERY_DELAY());
+    │         ──────────────────────────────────────────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ test/governance/GovernedFixture.sol:118:79
+    │
+118 │         ids.issueClaim(ref, 2, keccak256(abi.encode(ref, "eligible")), uint64(block.timestamp + 365 days));
+    │                                                                               ━━━━━━━━━━━━━━━
+    │
+    ⸬  test/governance/RoleMatrix.t.sol:51:9
+    │
+ 51 │         vm.warp(vm.getBlockTimestamp() + token.RECOVERY_DELAY());
+    │         ──────────────────────────────────────────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+No files changed, compilation skipped
+
+Ran 5 tests for test/governance/Pause.t.sol:PauseTest
+[PASS] test_PAU_SC_01_PauserPausesImmediately() (gas: 61837)
+[PASS] test_PAU_SC_02_PauseBlocksEveryBalanceChange() (gas: 758278)
+[PASS] test_PAU_SC_03_UnpauseNeedsGovernance() (gas: 492734)
+[PASS] test_PAU_SC_04_OnlyPauserPauses() (gas: 123385)
+[PASS] test_PAU_SC_05_PauserReplaceableByGovernance() (gas: 530175)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 14.40ms (10.29ms CPU time)
+
+Ran 9 tests for test/governance/ProgrammeConfigUpgrade.t.sol:ProgrammeConfigUpgradeTest
+[PASS] test_UPG_SC_01_ImplementationInitializerLocked() (gas: 36612)
+[PASS] test_UPG_SC_02_ProxyInitializesOnce() (gas: 49503)
+[PASS] test_UPG_SC_03_UpgradeOnlyByTimelock() (gas: 1171412)
+[PASS] test_UPG_SC_04_GovernedUpgradePreservesState() (gas: 1461930)
+[PASS] test_UPG_SC_05_NonUupsImplementationRefused() (gas: 211708)
+[PASS] test_UPG_SC_06_TermsGovernedNoticesByIssuer() (gas: 336257)
+[PASS] test_UPG_SC_07_BadLayoutCorruptsState() (gas: 735450)
+[PASS] test_UPG_SC_08_InitializeRefusesNonLabChain() (gas: 164220)
+[PASS] test_UPG_SC_09_CoreContractsNotUpgradeable() (gas: 58324)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 4.32ms (1.64ms CPU time)
+
+Ran 5 tests for test/LabNetworkGuard.t.sol:LabNetworkGuardTest
+[PASS] testFuzz_ENV_SC_04_RevertsOnNonLabChain(uint64) (runs: 1024, μ: 94014, ~: 94014)
+[PASS] test_ENV_SC_01_DeploysOnLabChainA() (gas: 128679)
+[PASS] test_ENV_SC_02_DeploysOnLabChainB() (gas: 127935)
+[PASS] test_ENV_SC_03_RevertsOnMainnetChainId() (gas: 93370)
+[PASS] test_ENV_SC_05_OpenZeppelinResolves() (gas: 342902)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 40.09ms (39.93ms CPU time)
+
+Ran 5 tests for test/signatures/NaiveSignatureExploits.t.sol:NaiveSignatureExploitsTest
+[PASS] test_SIG_SC_N1_ReplayWorksOnNaive_FailsOnQuorum() (gas: 516953)
+[PASS] test_SIG_SC_N2_CrossContractAndCrossChainReplayOnNaive() (gas: 790319)
+[PASS] test_SIG_SC_N3_MalleabilityAcceptedByNaive() (gas: 90300)
+[PASS] test_SIG_SC_N4_ZeroSignerAcceptsGarbage() (gas: 329787)
+[PASS] test_SIG_SC_N5_NoExpiryOnNaive() (gas: 90092)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 5.25ms (2.28ms CPU time)
+
+Ran 23 tests for test/token/RWAToken.t.sol:RWATokenTest
+[PASS] testFuzz_TOK_SC_F1_OnlyVerifiedReceivers(address,uint96) (runs: 1024, μ: 199947, ~: 199689)
+[PASS] testFuzz_TOK_SC_F2_MintsNeverExceedReserves(uint64[5]) (runs: 1024, μ: 456395, ~: 452176)
+[PASS] test_TOK_SC_01_MintCappedByAttestedReserves() (gas: 188139)
+[PASS] test_TOK_SC_02_NoMintOnStaleAttestation() (gas: 172610)
+[PASS] test_TOK_SC_03_ShortfallHaltsIssuance() (gas: 399158)
+[PASS] test_TOK_SC_04_OnlyMinterCanMint() (gas: 40977)
+[PASS] test_TOK_SC_05_MintToUnverifiedRefused() (gas: 67844)
+[PASS] test_TOK_SC_06_TransferToUnverifiedRefused() (gas: 182494)
+[PASS] test_TOK_SC_07_TransferFromToUnverifiedRefused() (gas: 365731)
+[PASS] test_TOK_SC_08_RegisteredWithoutClaimsRefused() (gas: 189295)
+[PASS] test_TOK_SC_09_ExpiredClaimBlocksSendAndReceive() (gas: 379928)
+[PASS] test_TOK_SC_10_RevokedClaimBlocksImmediately() (gas: 227939)
+[PASS] test_TOK_SC_11_RemovedIssuerInvalidatesClaims() (gas: 242968)
+[PASS] test_TOK_SC_12_IneligibleSenderRefused() (gas: 254852)
+[PASS] test_TOK_SC_13_CountryBlockAndHoldingLimit() (gas: 414195)
+[PASS] test_TOK_SC_14_FreezeAndPause() (gas: 338748)
+[PASS] test_TOK_SC_15_BurnFromIneligibleHolder() (gas: 215056)
+[PASS] test_TOK_SC_16_RecoveryAfterDelay() (gas: 518764)
+[PASS] test_TOK_SC_17_RecoveryToOtherIdentityRefused() (gas: 175536)
+[PASS] test_TOK_SC_18_RecoveryRolesSeparated() (gas: 380189)
+[PASS] test_TOK_SC_19_CancelledOrDoneRecoveryClosed() (gas: 392620)
+[PASS] test_TOK_SC_20_RecoveryRecheckedAtExecution() (gas: 401934)
+[PASS] test_TOK_SC_21_RepresentationNotice() (gas: 11570)
+Suite result: ok. 23 passed; 0 failed; 0 skipped; finished in 495.96ms (493.64ms CPU time)
+
+Ran 19 tests for test/reserves/ReserveVerification.t.sol:ReserveVerificationTest
+[PASS] testFuzz_POR_SC_F1_AnyFieldChangeBreaksSignature(uint8,uint256) (runs: 1024, μ: 81744, ~: 81895)
+[PASS] testFuzz_POR_SC_F2_FreshnessBoundary(uint64) (runs: 1024, μ: 114520, ~: 86117)
+[PASS] testFuzz_POR_SC_F3_SupplyCap(uint128,uint128) (runs: 1024, μ: 159582, ~: 159678)
+[PASS] test_POR_SC_01_AcceptsSignedFreshAttestation() (gas: 175338)
+[PASS] test_POR_SC_02_RejectsWrongSigner() (gas: 79217)
+[PASS] test_POR_SC_03_RejectsValueTamperedAfterSigning() (gas: 80682)
+[PASS] test_POR_SC_04_RejectsReplay() (gas: 187637)
+[PASS] test_POR_SC_05_RejectsRollbackToOlderLargerAttestation() (gas: 273739)
+[PASS] test_POR_SC_06_RejectsStaleAttestation() (gas: 85727)
+[PASS] test_POR_SC_07_RejectsFutureDated() (gas: 84307)
+[PASS] test_POR_SC_08_AcceptedAttestationExpires() (gas: 183969)
+[PASS] test_POR_SC_09_RequireBackedEnforcesCap() (gas: 174341)
+[PASS] test_POR_SC_10_NoAttestationMeansNoBacking() (gas: 18278)
+[PASS] test_POR_SC_11_RejectsEmptyAttestation() (gas: 84223)
+[PASS] test_POR_SC_12_RejectsMalleableSignature() (gas: 77148)
+[PASS] test_POR_SC_13_RejectsSignatureForOtherDeployment() (gas: 1709878)
+[PASS] test_POR_SC_14_AdminFunctionsAreRestrictedAndBounded() (gas: 102946)
+[PASS] test_POR_SC_15_OldKeyRejectedAfterRotation() (gas: 226917)
+[PASS] test_POR_SC_16_AssetEligibilityAndHaircut() (gas: 135812)
+Suite result: ok. 19 passed; 0 failed; 0 skipped; finished in 572.34ms (570.11ms CPU time)
+
+Ran 2 tests for test/governance/RoleMatrix.t.sol:RoleMatrixTest
+[PASS] test_RBAC_SC_01_EveryRoleTimesEveryPrivilegedFunction() (gas: 51397178)
+[PASS] test_RBAC_SC_02_ReadOnlyActorsHoldNothing() (gas: 363875)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 60.43ms (56.30ms CPU time)
+
+Ran 1 test for test/invariant/GovernanceInvariant.t.sol:GovernanceInvariantTest
+[PASS]
+GovernanceInvariantTest invariants:
+[PASS] invariant_INV_04_TokenGovernanceUnchanged
+[PASS] invariant_INV_05_SignerAndApproversUnchanged
+[PASS] invariant_INV_06_NoSingleActorPrivilegedSuccess
+ GovernanceInvariantTest invariants (runs: 256, calls: 8192, reverts: 0)
+
+╭-------------------+--------------+-------+---------+----------╮
+| Contract          | Selector     | Calls | Reverts | Discards |
++===============================================================+
+| GovernanceHandler | addApprover  | 1435  | 0       | 0        |
+|-------------------+--------------+-------+---------+----------|
+| GovernanceHandler | grant        | 1303  | 0       | 0        |
+|-------------------+--------------+-------+---------+----------|
+| GovernanceHandler | mint         | 1363  | 0       | 0        |
+|-------------------+--------------+-------+---------+----------|
+| GovernanceHandler | rotateSigner | 1378  | 0       | 0        |
+|-------------------+--------------+-------+---------+----------|
+| GovernanceHandler | schedule     | 1375  | 0       | 0        |
+|-------------------+--------------+-------+---------+----------|
+| GovernanceHandler | warp         | 1338  | 0       | 0        |
+╰-------------------+--------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 800.49ms (795.27ms CPU time)
+
+Ran 6 tests for test/governance/SeparationOfDuties.t.sol:SeparationOfDutiesTest
+[PASS] testFuzz_SOD_SC_F1_ConflictsSymmetricAndEnforced(uint8,uint8) (runs: 1024, μ: 155085, ~: 150081)
+[PASS] test_SOD_SC_01_AdminAndMinterExclusive() (gas: 92743)
+[PASS] test_SOD_SC_02_MinterBurnerRecoveryExclusive() (gas: 171713)
+[PASS] test_SOD_SC_03_ProposerAndExecutorOfRecoveryExclusive() (gas: 122665)
+[PASS] test_SOD_SC_04_PauserIsNotAdmin() (gas: 55946)
+[PASS] test_SOD_SC_05_NonConflictingRolesAllowed() (gas: 174529)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 176.20ms (174.01ms CPU time)
+
+Ran 15 tests for test/identity/IdentityRegistry.t.sol:IdentityRegistryTest
+[PASS] testFuzz_ID_SC_F1_VerificationFollowsExpiry(uint32) (runs: 1024, μ: 41712, ~: 43594)
+[PASS] testFuzz_ID_SC_F2_TopicMaskGovernsIssuance(uint256,uint8) (runs: 1024, μ: 113514, ~: 87644)
+[PASS] test_ID_SC_01_ValidInvestorVerified() (gas: 54009)
+[PASS] test_ID_SC_02_UnregisteredOrClaimlessNotVerified() (gas: 26768)
+[PASS] test_ID_SC_03_AllRequiredTopicsNeeded() (gas: 126940)
+[PASS] test_ID_SC_04_ClaimExpiry() (gas: 64879)
+[PASS] test_ID_SC_05_Revocation() (gas: 89105)
+[PASS] test_ID_SC_06_UntrustedIssuerCannotIssue() (gas: 36484)
+[PASS] test_ID_SC_07_IssuerLimitedToItsTopics() (gas: 185570)
+[PASS] test_ID_SC_08_DelistingIssuerInvalidatesClaims() (gas: 76729)
+[PASS] test_ID_SC_09_ExpiryBounds() (gas: 68045)
+[PASS] test_ID_SC_10_RegistryRolesEnforced() (gas: 73514)
+[PASS] test_ID_SC_11_NoSilentRelink() (gas: 40477)
+[PASS] test_ID_SC_12_ClaimForUnknownIdentityRefused() (gas: 38520)
+[PASS] test_ID_SC_13_OnlyOpaqueReferencesStored() (gas: 35304)
+Suite result: ok. 15 passed; 0 failed; 0 skipped; finished in 67.64ms (65.39ms CPU time)
+
+Ran 9 tests for test/governance/Timelock.t.sol:TimelockTest
+[PASS] test_GOV_SC_01_NoEoaAdminAfterDeployment() (gas: 619735)
+[PASS] test_GOV_SC_02_ExecutesOnlyAfterDelay() (gas: 274673)
+[PASS] test_GOV_SC_03_CancelDuringDelay() (gas: 329563)
+[PASS] test_GOV_SC_04_OnlyQuorumSchedules() (gas: 134301)
+[PASS] test_GOV_SC_05_DelayCannotBeReducedWithoutDelay() (gas: 350822)
+[PASS] test_GOV_SC_06_CustodianSignerRotationTimelocked() (gas: 373939)
+[PASS] test_GOV_SC_07_RecoveryRequiresQuorumAndTimelock() (gas: 853444)
+[PASS] test_GOV_SC_08_RoleGrantsTimelockedAndSodEnforced() (gas: 243977)
+[PASS] test_GOV_SC_09_OperationRunsOnce() (gas: 239847)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 7.52ms (4.73ms CPU time)
+
+Ran 25 tests for test/signatures/ApprovalQuorum.t.sol:ApprovalQuorumTest
+[PASS] testFuzz_SIG_SC_F1_AnyCalldataChangeRejected(uint256,uint8) (runs: 1024, μ: 93390, ~: 93418)
+[PASS] testFuzz_SIG_SC_F2_ExactlyOnce(uint256,uint64) (runs: 1024, μ: 264410, ~: 264467)
+[PASS] testFuzz_SIG_SC_F3_OutsiderKeysNeverCount(uint256,uint256) (runs: 1024, μ: 95006, ~: 94973)
+[PASS] test_SIG_SC_01_TwoOfThreeApprovalExecutes() (gas: 260148)
+[PASS] test_SIG_SC_02_BelowThresholdRejected() (gas: 76830)
+[PASS] test_SIG_SC_03_DuplicateApproverCountedOnce() (gas: 93484)
+[PASS] test_SIG_SC_04_UnsortedSignaturesRejected() (gas: 95262)
+[PASS] test_SIG_SC_05_NonApproverSignatureRejected() (gas: 91308)
+[PASS] test_SIG_SC_06_RequesterCannotApprove() (gas: 336457)
+[PASS] test_SIG_SC_07_ReplayRejected() (gas: 268498)
+[PASS] test_SIG_SC_08_ModifiedPayloadRejected() (gas: 146126)
+[PASS] test_SIG_SC_09_ExpiredRejected() (gas: 77833)
+[PASS] test_SIG_SC_10_LongLivedApprovalRejected() (gas: 74319)
+[PASS] test_SIG_SC_11_WrongChainIdRejected() (gas: 103343)
+[PASS] test_SIG_SC_12_WrongVerifyingContractRejected() (gas: 1720437)
+[PASS] test_SIG_SC_13_ApprovalBoundToRequester() (gas: 88657)
+[PASS] test_SIG_SC_14_MalleableSignatureRejected() (gas: 96250)
+[PASS] test_SIG_SC_15_MalformedSignatureRejected() (gas: 146081)
+[PASS] test_SIG_SC_16_OnlyRequesterMaySubmit() (gas: 74954)
+[PASS] test_SIG_SC_17_TargetAllowList() (gas: 76918)
+[PASS] test_SIG_SC_18_CancelledRequestUnusable() (gas: 130436)
+[PASS] test_SIG_SC_19_MembershipOnlyViaQuorum() (gas: 413019)
+[PASS] test_SIG_SC_20_FailedCallBubblesAndKeepsNonce() (gas: 419644)
+[PASS] test_SIG_SC_21_RemovedApproverNoLongerCounts() (gas: 207381)
+[PASS] test_SIG_SC_22_ConstructorRejectsUnsafeSetup() (gas: 1147392)
+Suite result: ok. 25 passed; 0 failed; 0 skipped; finished in 1.35s (1.35s CPU time)
+
+Ran 5 tests for test/reserves/CrossLanguageFixture.t.sol:CrossLanguageFixtureTest
+[PASS] testFuzz_POR_X_04_TamperedHoldingRejected(uint256,uint256,bool) (runs: 1024, μ: 737206, ~: 737040)
+[PASS] test_POR_X_01_DomainAndDigestMatchPython() (gas: 768683)
+[PASS] test_POR_X_02_PythonSignatureAccepted() (gas: 872913)
+[PASS] test_POR_X_03_PythonLeavesAndProofsVerify() (gas: 5789478)
+[PASS] test_POR_X_05_InnerNodeIsNotALeaf() (gas: 606079)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 510.22ms (511.82ms CPU time)
+
+Ran 3 tests for test/signatures/CrossLanguageApproval.t.sol:CrossLanguageApprovalTest
+[PASS] test_SIG_X_01_DigestMatchesPython() (gas: 248747)
+[PASS] test_SIG_X_02_PythonBundleExecutes() (gas: 515170)
+[PASS] test_SIG_X_03_PythonBundleBoundToCalldata() (gas: 201720)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 512.18ms (1.02s CPU time)
+
+Ran 2 tests for test/invariant/RWATokenInvariant.t.sol:RWATokenInvariantTest
+[PASS]
+RWATokenInvariantTest invariants:
+[PASS] invariant_INV_01_NoIneligibleReceipt
+[PASS] invariant_INV_02_NoUnbackedMint
+[PASS] invariant_INV_03_NeverVerifiedNeverHold
+ RWATokenInvariantTest invariants (runs: 256, calls: 8192, reverts: 0)
+
+╭--------------+--------------+-------+---------+----------╮
+| Contract     | Selector     | Calls | Reverts | Discards |
++==========================================================+
+| TokenHandler | burn         | 921   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | mint         | 870   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | reattest     | 930   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | reissue      | 931   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | revoke       | 919   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | toggleIssuer | 905   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | transfer     | 885   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | transferFrom | 909   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | warp         | 922   | 0       | 0        |
+╰--------------+--------------+-------+---------+----------╯
+
+[PASS] test_INV_SANITY_HandlerPerformsRealStateChanges() (gas: 468983)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 1.05s (1.04s CPU time)
+
+Ran 15 test suites in 1.57s (5.66s CPU time): 134 tests passed, 0 failed, 0 skipped (134 total tests)
+
+================ tools ================
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed in 0.72s
+WARN  W-01: component SVC-IDENTITY is not the primary target of any threat
+WARN  W-01: component CT-ASSET-REGISTRY is not the primary target of any threat
+WARN  W-01: component UI-INVESTOR is not the primary target of any threat
+WARN  W-01: component UI-ISSUER is not the primary target of any threat
+WARN  W-01: component UI-CUSTODIAN is not the primary target of any threat
+WARN  W-01: component UI-COMPLIANCE is not the primary target of any threat
+WARN  W-01: component UI-SECMON is not the primary target of any threat
+WARN  W-01: component EXT-CUSTODY-FEED is not the primary target of any threat
+WARN  W-01: component EXT-KYC-PROVIDER is not the primary target of any threat
+WARN  W-01: component EXT-PRICE-SOURCE is not the primary target of any threat
+Model valid: 47 threats, 42 controls, 38 requirements, 11 trust boundaries.
+Generated documents are up to date.
+
+================ backend ================
+........................................................................ [ 46%]
+........................................................................ [ 93%]
+..........                                                               [100%]
+=============================== warnings summary ===============================
+../../opt/venv-backend/lib/python3.13/site-packages/fastapi/testclient.py:1
+  /opt/venv-backend/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+154 passed, 1 warning in 4.85s
+
+================ summary ================
+PASS  contracts
+PASS  backend
+PASS  tools
+exit=0

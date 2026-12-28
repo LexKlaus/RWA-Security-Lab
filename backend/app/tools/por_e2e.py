@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import time
 from dataclasses import dataclass
 
 import httpx
@@ -69,7 +70,15 @@ class Chain:
     def send(self, sender: str, to: str, data: bytes) -> dict:
         tx = {"from": sender, "to": to, "data": "0x" + data.hex()}
         h = self.rpc.call("eth_sendTransaction", [tx])
+        # Anvil's automine can answer eth_sendTransaction before the block is sealed, so the receipt may be
+        # null for a moment; wait for it (bounded) instead of assuming it exists.
         receipt = self.rpc.call("eth_getTransactionReceipt", [h])
+        deadline = time.monotonic() + 10
+        while receipt is None and time.monotonic() < deadline:
+            time.sleep(0.05)
+            receipt = self.rpc.call("eth_getTransactionReceipt", [h])
+        if receipt is None:
+            raise RuntimeError(f"transaction not mined within 10 s: {h}")
         if receipt["status"] != "0x1":
             raise RuntimeError(f"transaction reverted: {h}")
         return receipt

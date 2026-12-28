@@ -1,0 +1,60 @@
+{
+  "storage": [
+    {
+      "label": "_roles",
+      "slot": "0",
+      "offset": 0,
+      "type": "mapping(bytes32 => struct AccessControl.RoleData)",
+      "bytes": "32",
+      "namespace": ""
+    },
+    {
+      "label": "couponBps",
+      "slot": "1",
+      "offset": 0,
+      "type": "uint16",
+      "bytes": "2",
+      "namespace": ""
+    },
+    {
+      "label": "maturity",
+      "slot": "1",
+      "offset": 2,
+      "type": "uint64",
+      "bytes": "8",
+      "namespace": ""
+    },
+    {
+      "label": "termsHash",
+      "slot": "2",
+      "offset": 0,
+      "type": "bytes32",
+      "bytes": "32",
+      "namespace": ""
+    },
+    {
+      "label": "noticeCount",
+      "slot": "3",
+      "offset": 0,
+      "type": "uint256",
+      "bytes": "32",
+      "namespace": ""
+    },
+    {
+      "label": "openzeppelin.storage.Initializable._initialized",
+      "slot": "108904022758810753673719992590105913556127789646572562039383141376366747609600",
+      "offset": 0,
+      "type": "uint64",
+      "bytes": "8",
+      "namespace": "erc7201(openzeppelin.storage.Initializable)"
+    },
+    {
+      "label": "openzeppelin.storage.Initializable._initializing",
+      "slot": "108904022758810753673719992590105913556127789646572562039383141376366747609600",
+      "offset": 8,
+      "type": "bool",
+      "bytes": "1",
+      "namespace": "erc7201(openzeppelin.storage.Initializable)"
+    }
+  ]
+}

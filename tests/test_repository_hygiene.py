@@ -75,8 +75,14 @@ def test_REPO_02_every_module_has_a_readme(module):
 
 
 # Modules whose README must have the full 15-section structure (grows as modules are implemented).
-IMPLEMENTED_MODULES = ["01-threat-modeling", "02-proof-of-reserve", "03-identity-security"]
-ARTICLES = ["01-threat-modeling", "02-proof-of-reserve", "03-identity-security"]
+IMPLEMENTED_MODULES = [
+    "01-threat-modeling",
+    "02-proof-of-reserve",
+    "03-identity-security",
+    "04-signature-security",
+    "05-access-control",
+]
+ARTICLES = IMPLEMENTED_MODULES
 
 
 @pytest.mark.parametrize("module", IMPLEMENTED_MODULES)
