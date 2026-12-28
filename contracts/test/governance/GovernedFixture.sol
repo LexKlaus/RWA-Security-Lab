@@ -114,8 +114,10 @@ abstract contract GovernedFixture is Test {
         vm.prank(registrar);
         ids.registerIdentity(wallet, ref, 901);
         vm.startPrank(kycProvider);
-        ids.issueClaim(ref, 1, keccak256(abi.encode(ref, "kyc")), uint64(block.timestamp + 365 days));
-        ids.issueClaim(ref, 2, keccak256(abi.encode(ref, "eligible")), uint64(block.timestamp + 365 days));
+        ids.issueClaim(ref, 1, keccak256(abi.encode(ref, "kyc")), uint64(vm.getBlockTimestamp() + 365 days));
+        ids.issueClaim(
+            ref, 2, keccak256(abi.encode(ref, "eligible")), uint64(vm.getBlockTimestamp() + 365 days)
+        );
         vm.stopPrank();
     }
 

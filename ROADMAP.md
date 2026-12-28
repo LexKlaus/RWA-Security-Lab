@@ -47,6 +47,9 @@ updated (`make threat-model` clean), control statuses updated only with evidence
 - Foundry invariant suites and Echidna 2.4.0 properties for supply/reserve/redemption invariants.
 - Two Anvil chains; lock-and-mint and burn-and-mint; unique message ids; finality depth; DvP with escrow/timeout.
 - **Exit:** AC-05, AC-06, AC-07 demonstrated.
+- **Result:** see PROGRESS.md section 3d. CTL-14..20 and CTL-39 implemented; CTL-38 partial (alerting is Module 10).
+  Echidna runs in fork mode against the deployed system (ADR-0013). Burn-and-mint is used on chain B (the canonical
+  token stays locked on chain A). The per-identity holding limit moves to Phase 5.
 
 ## Phase 5 - Application security (Module 09)
 

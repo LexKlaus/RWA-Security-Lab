@@ -95,8 +95,9 @@ VERIFIED_CONTROLS = {
         "CTL-33",  # Phase 1
         *{"CTL-08", "CTL-09", "CTL-10", "CTL-11", "CTL-12", "CTL-13"},  # Phase 2
         *{"CTL-01", "CTL-02", "CTL-03", "CTL-04", "CTL-05", "CTL-06", "CTL-07", "CTL-35", "CTL-37"},  # Phase 3
+        *{"CTL-14", "CTL-15", "CTL-16", "CTL-17", "CTL-18", "CTL-19", "CTL-20", "CTL-39"},  # Phase 4
     },
-    "partial": {"CTL-27", "CTL-31", "CTL-32", "CTL-34", "CTL-36", "CTL-41", "CTL-42"},
+    "partial": {"CTL-27", "CTL-31", "CTL-32", "CTL-34", "CTL-36", "CTL-38", "CTL-41", "CTL-42"},
 }
 
 

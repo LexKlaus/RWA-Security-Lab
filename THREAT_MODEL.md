@@ -1,6 +1,6 @@
 # Threat Model - RWA Security Lab
 
-> Phase 3 update, model version 0.3.0 (2026-12-21). Simulated platform; all parties and assets are fictional.
+> Phase 4 update, model version 0.4.0 (2026-12-28). Simulated platform; all parties and assets are fictional.
 > The threat model is **machine-readable** and validated by automated tests. This document is the narrative
 > summary; the authoritative data is in [`01-threat-modeling/model/`](01-threat-modeling/model/).
 
@@ -23,17 +23,22 @@
 | Assets | 17 (5 Critical, 12 High) |
 | Threats | 47 (Tampering 15, Spoofing 8, Elevation of Privilege 8, Denial of Service 6, Repudiation 5, Information Disclosure 5) |
 | Inherent ratings | Critical 2, High 39, Medium 6, Low 0 |
-| Controls | 42 (16 implemented, 7 partial, 19 planned) |
+| Controls | 42 (24 implemented, 8 partial, 10 planned) |
 | Security requirements | 38 (SR-01..SR-38) |
 
-**Current residual risk equals inherent risk for 46 of 47 threats.** Phase 2 verified six controls
+**Current residual risk equals inherent risk for 42 of 47 threats.** Phase 2 verified six controls
 (CTL-08..CTL-13: identity registry, transfer compliance, no on-chain PII, reserve-gated issuance, signed fresh
 attestations, independent reconciliation). Phase 3 verified nine more (CTL-01..CTL-07, CTL-35, CTL-37: least
 privilege, separation of duties, M-of-N approval, EIP-712 replay protection, content verification, governance
-timelock, emergency pause, upgrade safety, governed recovery); CTL-36 and CTL-41 are partial. Only TM-005 (duplicate or double-counted reserve records) now has every
-listed control implemented, so its current residual moves from 12 High to its 3 Low target. Every other threat
-these controls address also lists a control that is still planned or partial, most often CTL-29 (security
-monitoring, Module 10); the register names the verified controls per risk.
+timelock, emergency pause, upgrade safety, governed recovery). Phase 4 verified eight more (CTL-14..CTL-20,
+CTL-39: oracle freshness, bounds, circuit breaker and decimal normalisation; NAV safe state; redemption state
+machine; liquidity caps; accounting invariants; bridge message authentication and replay protection; cross-chain
+supply reconciliation; hash-time-locked DvP); CTL-36, CTL-38 and CTL-41 are partial. Five threats now have every
+listed control implemented, so their current residual moves to the target: TM-005 (double-counted reserve
+records), TM-024 (decimal or unit mismatch), TM-027 (vault share-price manipulation), TM-030 (replayed
+cross-chain message) and TM-031 (forged cross-chain message). Every other threat these controls address also
+lists a control that is still planned or partial, most often CTL-29 (security monitoring, Module 10); the
+register names the verified controls per risk.
 The *target residual* is a design goal, not an achievement.
 
 ## 3. Highest inherent risks

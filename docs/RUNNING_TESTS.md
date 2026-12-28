@@ -20,14 +20,19 @@ and runs every automated suite. Nothing is installed on the PC.
 docker compose --profile tests run --rm --build tests            # everything (about 2-4 minutes after the first build)
 docker compose --profile tests run --rm tests contracts          # only Solidity (forge build + forge test, CI profile)
 docker compose --profile tests run --rm tests tools              # threat model, role matrix, storage-layout tool
-docker compose --profile tests run --rm tests backend            # backend and Modules 02-05 off-chain tests
+docker compose --profile tests run --rm tests backend            # backend and Modules 02-08 off-chain tests
+docker compose --profile tests run --rm tests crosschain         # Phase 4: two Anvil chains, E2E-P4-01..12, Echidna
 ```
 
 The database tests use the `postgres` service from the same compose file, which starts automatically. The last
 lines print one `PASS`/`FAIL` per suite; the exit code is non-zero if anything failed.
 
-Not included: the repository-hygiene tests (they need `git` inside the container; CI runs them), the end-to-end
-scripts (they need a running Anvil and a Bash shell, see section 3) and Slither/Semgrep/Gitleaks (CI runs them).
+The `crosschain` stage starts its own two Anvil nodes inside the container (chain ids 31337 and 31338), runs the
+Phase 4 two-chain end-to-end script and then Echidna in fork mode against the deployed redemption queue (50,000
+calls, a few minutes).
+
+Not included: the repository-hygiene tests (they need `git` inside the container; CI runs them), the Phase 2 and 3
+end-to-end scripts (they need the stack's Anvil and a Bash shell, see section 3) and Slither/Semgrep/Gitleaks (CI runs them).
 
 > The backend container that `docker compose up` starts is the API service. It is built without test tools on
 > purpose (smaller image, nothing extra in production-like containers), which is why `pytest` is not found there.
@@ -45,7 +50,7 @@ Then, from the repository root:
 ```powershell
 uv sync --frozen; uv run pytest                                   # Module 01, repository hygiene, Module 05 model tests
 cd 01-threat-modeling; uv run --project .. python -m tmtool check; cd ..
-cd backend; uv sync --frozen; uv run pytest; cd ..                # backend + Modules 02-05 off-chain tests
+cd backend; uv sync --frozen; uv run pytest; cd ..                # backend + Modules 02-08 off-chain tests
 ```
 
 uv downloads the pinned Python 3.13 itself if needed. Database tests are skipped (and reported as skipped) unless
@@ -74,6 +79,8 @@ The end-to-end scripts and the mutation and storage-layout checks are Bash scrip
 infrastructure/scripts/env-smoke-test.sh       # environment
 infrastructure/scripts/phase2-e2e.sh           # Modules 02-03 on Anvil
 infrastructure/scripts/phase3-e2e.sh           # Modules 04-05 on Anvil (advances Anvil's clock by 2 days)
+infrastructure/scripts/phase4-e2e.sh           # Modules 06-08 on two chains (needs `docker compose --profile crosschain up -d`)
+infrastructure/scripts/echidna-check.sh        # after phase4-e2e.sh; needs echidna 2.4.0 and solc 0.8.39 on PATH
 infrastructure/scripts/mutation-check.sh       # every key control switched off must fail the suite
 infrastructure/scripts/storage-layout-check.sh # upgrade safety (CTL-35)
 ```

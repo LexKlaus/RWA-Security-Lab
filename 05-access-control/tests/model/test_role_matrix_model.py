@@ -15,7 +15,10 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 MATRIX = yaml.safe_load((ROOT / "05-access-control" / "role-matrix.yaml").read_text(encoding="utf-8"))
 SRC = ROOT / "contracts" / "src"
-RBAC_TEST = (ROOT / "contracts" / "test" / "governance" / "RoleMatrix.t.sol").read_text(encoding="utf-8")
+RBAC_TEST = "".join(
+    (ROOT / "contracts" / "test" / p).read_text(encoding="utf-8")
+    for p in ("governance/RoleMatrix.t.sol", "lifecycle/LifecycleRoleMatrix.t.sol")
+)
 NINE = {
     "governance_admin",
     "issuer",

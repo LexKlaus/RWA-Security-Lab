@@ -6,3 +6,5 @@
 !backend/pyproject.toml
 !backend/uv.lock
 !infrastructure/test-runner/run-tests.sh
+!infrastructure/echidna/pyproject.toml
+!infrastructure/echidna/uv.lock

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Control-effectiveness check (MUT-01..21): switch off one security check at a time and confirm the Foundry suite
+# Control-effectiveness check (MUT-01..36): switch off one security check at a time and confirm the Foundry suite
 # FAILS. A mutant that "survives" (tests still pass) means the tests do not actually protect that control.
 #
 # Each mutant edits one source file in place and restores it immediately afterwards (also on Ctrl-C).
@@ -78,6 +78,30 @@ mutant MUT-18 "$P" "function _authorizeUpgrade(address) internal view override o
 mutant MUT-19 "$T" "function unpause() external onlyRole(DEFAULT_ADMIN_ROLE)" "function unpause() external onlyRole(PAUSER_ROLE)" "CTL-07 pauser can unpause"
 mutant MUT-20 "$T" "function pause() external onlyRole(PAUSER_ROLE)" "function pause() external onlyRole(COMPLIANCE_ROLE)" "CTL-01 pause guarded by the wrong role"
 mutant MUT-21 "$G" "s.token.renounceRole(DEFAULT_ADMIN_ROLE, d);" "" "CTL-06 deployer keeps token admin (no timelock)"
+
+# Phase 4 (Modules 06-08)
+O=src/oracle/NavOracle.sol
+Q4=src/vault/RedemptionQueue.sol
+V=src/vault/TreasuryVault.sol
+BE=src/bridge/BridgeEndpoint.sol
+H=src/bridge/HashTimeLockEscrow.sol
+mutant MUT-22 "$O" "NotNewer(last.asOf, asOf);
+        if (block.timestamp - asOf > maxStaleness) {" "NotNewer(last.asOf, asOf);
+        if (false) {" "CTL-14 stale NAV accepted at publication"
+mutant MUT-23 "$O" "if (p < minPrice18 || p > maxPrice18) revert" "if (false) revert" "CTL-14 NAV bounds not checked"
+mutant MUT-24 "$O" "if (dev > maxDeviationBps) {" "if (false) {" "CTL-14 deviation circuit breaker removed"
+mutant MUT-25 "$O" "if (block.timestamp - r.asOf > maxStaleness) return (false, 0, r.asOf, STALE);" "" "CTL-15 consumers get a stale NAV"
+mutant MUT-26 "$O" "uint256 p = Decimals.rescale(price, priceDecimals, Decimals.PRICE_DECIMALS, false);" "uint256 p = price;" "CTL-14 decimals not normalised"
+mutant MUT-27 "$Q4" "if (r.status != Status.Claimable) revert" "if (false) revert" "CTL-16 claim accepted in any state (double settlement)"
+mutant MUT-28 "$Q4" "if (!ok) revert RedemptionQueue__NavUnavailable(reason);" "" "CTL-15 redemption priced without a usable NAV"
+mutant MUT-29 "$Q4" "if (assets > remaining) revert" "if (false) revert" "CTL-17 daily redemption cap not enforced"
+mutant MUT-30 "$Q4" "assets = Decimals.valueAt(r.shares, tokenDecimals, price18, cashDecimals, false);" "assets = Decimals.valueAt(r.shares, tokenDecimals, price18, cashDecimals, true);" "CTL-18 payout rounds up (pays more than owed)"
+mutant MUT-31 "$V" "return DECIMALS_OFFSET;" "return 0;" "CTL-18 vault inflation defence (decimals offset) removed"
+mutant MUT-32 "$BE" "if (processed[id]) revert BridgeEndpoint__AlreadyProcessed(id);" "" "CTL-19 replayed bridge message accepted"
+mutant MUT-33 "$BE" "if (!isAttester[signer]) revert BridgeEndpoint__NotAttester(signer);" "" "CTL-19 signatures from non-attesters accepted"
+mutant MUT-34 "$BE" "if (m.dstChainId != block.chainid || m.dstEndpoint != address(this)) {" "if (false) {" "CTL-19 message for another chain or endpoint accepted"
+mutant MUT-35 "$H" "if (block.timestamp >= l.timeout) revert HashTimeLockEscrow__Expired(id, l.timeout);" "" "CTL-39 DvP leg claimable after its timeout"
+mutant MUT-36 "$H" "if (block.timestamp < l.timeout) revert HashTimeLockEscrow__NotExpired(id, l.timeout);" "" "CTL-39 DvP leg refundable before its timeout"
 
 echo
 if [ "$survived" -eq 0 ]; then echo "All mutants killed."; else echo "$survived mutant(s) survived or failed to apply."; fi

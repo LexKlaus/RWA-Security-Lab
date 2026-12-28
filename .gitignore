@@ -12,6 +12,9 @@ contracts/cache/
 contracts/broadcast/*/31337/
 contracts/broadcast/*/31338/
 crytic-export/
+contracts/echidna/generated/
+contracts/crytic-export/
+corpus/
 
 # Python
 __pycache__/

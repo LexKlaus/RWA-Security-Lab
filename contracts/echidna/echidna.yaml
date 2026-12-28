@@ -1,0 +1,10 @@
+# Echidna 2.4.0 configuration for contracts/echidna/RedemptionEchidna.sol (see infrastructure/scripts/echidna-check.sh).
+# rpcUrl, rpcBlock and cryticArgs (absolute remappings) are added by the script (fork of the local chain-A Anvil node after the Phase 4 e2e run).
+testMode: property
+testLimit: 50000
+seqLen: 40
+shrinkLimit: 2000
+workers: 2
+seed: 21057
+format: text
+coverage: true

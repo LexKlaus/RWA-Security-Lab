@@ -3,7 +3,7 @@
 # Everything here describes a SIMULATED platform. All organisations, people and assets are fictional.
 metadata:
   model_id: RWA-LAB-TM
-  version: 0.3.0
+  version: 0.4.0
   date: 2026-12-21
   scope: >-
     Simulated tokenized government bond platform operated by the fictional "Example Issuer Bank" with
