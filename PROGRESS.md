@@ -9,7 +9,7 @@ Last updated: 2026-12-28 (Phase 4: Modules 06, 07 and 08). Rules: only executed 
 | 1 Architecture and foundation | **Complete**. Merged as PR 1; CI green on GitHub |
 | 2 Asset tokenization and identity | **Complete**. Merged as PR 3; CI green (exit criteria AC-01, AC-03, see §3b) |
 | 3 Signing and governance | **Complete**. Merged as PR 4 after a passing run on Lex's Windows machine (exit criteria AC-02, AC-04 and the on-chain part of AC-09, see §3c) |
-| 4 Asset lifecycle | **Implemented and tested in the sandbox; in review** (exit criteria AC-05, AC-06, AC-07 met, see §3d) |
+| 4 Asset lifecycle | **Implemented; tested in the sandbox and on Lex's Windows machine; in review** (exit criteria AC-05, AC-06, AC-07 met, see §3d) |
 | 5 Application security | Not started |
 | 6 Monitoring and assessment | Not started |
 
@@ -248,7 +248,7 @@ Echidna (Phase 4); CI on GitHub runs on the pull request.
 | Module 01, Module 05 model tests, repository hygiene | `uv run pytest` | **161 passed, 0 failed** (was 135) | [pytest-repo.txt](docs/reports/phase-4-evidence/pytest-repo.txt) |
 | Threat-model drift + rules | `python -m tmtool check` | valid, no drift | - |
 | Phase 4 two-chain end-to-end on two local Anvil nodes | `make e2e-phase4` | **12 passed, 0 failed** | [e2e-phase4.txt](docs/reports/phase-4-evidence/e2e-phase4.txt) |
-| Echidna 2.4.0, fork mode on the deployed redemption queue | `make echidna` | **7 of 7 properties hold**, 50,000 calls | [echidna.txt](docs/reports/phase-4-evidence/echidna.txt) |
+| Echidna 2.4.0, fork mode on the deployed redemption queue | `make echidna` | **7 of 7 properties hold**, 50,000 calls. ECH-07 (bridge escrow equals locked) only guards the deployed state: the harness has no bridge actions, so it cannot change during the run; bridge conservation is tested by INV-11..13 and E2E-P4-08..11. | [echidna.txt](docs/reports/phase-4-evidence/echidna.txt) |
 | Echidna sanity variant (expected failures) | harness with 3 extra properties, 5,000 calls | the fuzzer did pay claims, publish NAVs and reset the breaker (all 3 sanity properties falsified); ECH-01..07 still held | [echidna-sanity.txt](docs/reports/phase-4-evidence/echidna-sanity.txt) |
 | Docker test runner, `crosschain` stage, no network | `docker run --network none ... test-runner:0.2.0 crosschain` | E2E 12/12, Echidna 7/7 at 50,000 calls: **PASS** | [docker-crosschain.txt](docs/reports/phase-4-evidence/docker-crosschain.txt) |
 | Slither 0.11.6 | `slither . --filter-paths lib/ --fail-medium` | **0 High/Medium**; 24 Low/informational, triaged below | [slither.txt](docs/reports/phase-4-evidence/slither.txt) |
@@ -272,10 +272,13 @@ ECH-04/06, E2E-P4-02, 04, 05, 06), **AC-06** (redemptions are not settled more t
 ECH-01..05, RED-PY-*, E2E-P4-03, 07), **AC-07** (cross-chain settlement preserves accounting: BRG-SC-*, BRG-X-*,
 INV-11..13, XRC-PY-*, DVP-SC-*, E2E-P4-08..12).
 
-**Not executed in Phase 4:** anything on Lex's Windows machine yet (requested before merge); PostgreSQL tests (no
-module 06-08 code uses the database; the Phase 3 database evidence still applies); the test-runner image was built
-from a temporary copy of its Dockerfile adding the sandbox proxy CA; SMTChecker on the new contracts; CI on GitHub
-runs on the pull request.
+**On Lex's Windows machine (2026-12-28, commit e97b7c8):** `docker compose --profile tests run --rm --build tests`
+passed all four stages: contracts 211, tools 105, backend 194 (including the 5 PostgreSQL tests), crosschain E2E 12/12
+and Echidna 7/7 at 50,000 calls.
+
+**Not executed in Phase 4:** SMTChecker on the new contracts; the repository-hygiene tests, mutation check and static
+analysis ran only in the sandbox and CI (the sandbox test-runner image was built from a temporary Dockerfile copy adding
+the proxy CA; Lex's PC built the committed Dockerfile as-is).
 
 ### Findings during Phase 4 (genuine, not staged)
 
@@ -306,9 +309,9 @@ runs on the pull request.
 | Second-reviewer challenge of risk ratings | 2 |
 | Run Phase 2 on Lex's Windows machine (`docker compose up`, `make db-migrate`, end-to-end from Git Bash or WSL) | 2 (follow-up) |
 | Per-identity holding limit in `Compliance` (currently per wallet); not done in Phases 3-4 | 5 |
-| Run Phase 4 on Lex's Windows machine (`docker compose --profile tests run --rm --build tests`, now including the `crosschain` stage) | 4 (before merge) |
 | Bridge rate limit per period and an automated refund path for stuck messages | 6 or later |
 | SMTChecker on the Phase 4 contracts | 6 |
+| Echidna harness: add bridge actions so ECH-07 is exercised (today it only checks the deployed state) | 6 |
 | Monitor that consumes the security events and watches the timelock queue (CTL-29, CTL-41 rest) | 6 |
 | Scheduled role audit after every role change (cross-contract SoD is detective) | 6 |
 | Scheduled register sync with persisted event cursor (CTL-42 rest); UI disclaimers (CTL-34 rest) | 5-6 |

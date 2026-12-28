@@ -167,6 +167,8 @@ contract RedemptionEchidna {
     }
 
     /// ECH-07: the bridge escrow on chain A holds exactly what it reports as locked.
+    /// Static guard on the deployed state: the harness has no bridge actions (bridge delivery checks block.chainid,
+    /// which Echidna cannot set), so conservation under change is tested by Foundry INV-11..13 and E2E-P4-08..11.
     function echidna_ECH_07_bridge_escrow_matches_locked() public view returns (bool) {
         return TOKEN.balanceOf(T.ENDPOINT_A) == ENDPOINT.totalLocked();
     }

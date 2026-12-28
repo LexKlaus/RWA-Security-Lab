@@ -167,7 +167,7 @@ Executed on 2026-12-28 in the cloud sandbox. See [PROGRESS.md §3d](../PROGRESS.
 | Module 07 Solidity (RedemptionQueue 19, TreasuryVault 5) | **24 passed**, 0 failed |
 | Shared invariant suite (INV-07..13 and a sanity test) | **8 passed**; 64 runs x 2,048 calls locally |
 | Module 07 Python (RED-PY-01..04) | **4 passed**, 0 failed |
-| Echidna 2.4.0 ECH-01..07, 50,000 calls | **7 of 7 properties held** |
+| Echidna 2.4.0 ECH-01..07, 50,000 calls | **7 of 7 properties held** (ECH-07 is a static check, see residual risks) |
 | Two-chain end-to-end E2E-P4-03, 07 | 2 passed (whole run 12/12) |
 | Mutation check MUT-27, 29..31 | 4 of 4 killed |
 
@@ -194,7 +194,7 @@ Findings during development (real, not staged):
 - **ERC-7540 concept only.** The queue is not an ERC-7540 implementation; integrations expecting the standard
   interface would need an adapter.
 - **Donation effects** on the liquidity vault are reduced, not removed (finding 1).
-- **Echidna depends on the e2e state** and a running node; Foundry invariants cover the same properties without it.
+- **Echidna depends on the e2e state** and a running node; Foundry invariants cover the same properties without it. ECH-07 (bridge escrow equals locked) only guards the deployed state: the harness has no bridge actions, so it cannot change during the run; bridge conservation is tested by INV-11..13 and E2E-P4-08..11. Adding bridge actions to the harness is a follow-up (Echidna cannot change chain id, ADR-0013).
 - TM-026, TM-028 and TM-029 stay above target until audit logging (CTL-28) and monitoring (CTL-29) exist. TM-027
   now has every listed control implemented.
 
