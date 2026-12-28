@@ -36,6 +36,9 @@ testpaths = [
   "../03-identity-security/tests",
   "../04-signature-security/tests",
   "../05-access-control/tests/offchain",
+  "../06-oracle-security/tests",
+  "../07-vault-security/tests",
+  "../08-cross-chain-security/tests",
 ]
 addopts = "-q -ra"
 pythonpath = ["."]

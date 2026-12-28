@@ -81,6 +81,9 @@ IMPLEMENTED_MODULES = [
     "03-identity-security",
     "04-signature-security",
     "05-access-control",
+    "06-oracle-security",
+    "07-vault-security",
+    "08-cross-chain-security",
 ]
 ARTICLES = IMPLEMENTED_MODULES
 

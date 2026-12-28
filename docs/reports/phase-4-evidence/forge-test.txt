@@ -1,0 +1,370 @@
+Compiling 23 files with Solc 0.8.39
+Solc 0.8.39 finished in 8.76s
+Compiler run successful!
+
+Ran 3 tests for test/bridge/CrossLanguageBridge.t.sol:CrossLanguageBridgeTest
+[PASS] test_BRG_X_01_IdAndDigestMatchPython() (gas: 863950)
+[PASS] test_BRG_X_02_PythonDeliveryProcessed() (gas: 544163)
+[PASS] test_BRG_X_03_ReplayOfPythonDeliveryRejected() (gas: 363497)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 2.18ms (970.86µs CPU time)
+
+Ran 5 tests for test/signatures/NaiveSignatureExploits.t.sol:NaiveSignatureExploitsTest
+[PASS] test_SIG_SC_N1_ReplayWorksOnNaive_FailsOnQuorum() (gas: 516953)
+[PASS] test_SIG_SC_N2_CrossContractAndCrossChainReplayOnNaive() (gas: 790319)
+[PASS] test_SIG_SC_N3_MalleabilityAcceptedByNaive() (gas: 90300)
+[PASS] test_SIG_SC_N4_ZeroSignerAcceptsGarbage() (gas: 329787)
+[PASS] test_SIG_SC_N5_NoExpiryOnNaive() (gas: 90092)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 5.91ms (1.65ms CPU time)
+
+Ran 17 tests for test/oracle/NavOracle.t.sol:NavOracleTest
+[PASS] testFuzz_ORA_SC_F1_AcceptedNavAlwaysWithinBoundsAndDeviation(uint256,uint256) (runs: 256, μ: 165609, ~: 156517)
+[PASS] test_ORA_SC_01_ValidNavAcceptedAndUsable() (gas: 151220)
+[PASS] test_ORA_SC_02_DecimalsNormalisedTo18() (gas: 187395)
+[PASS] test_ORA_SC_03_MoreThan18DecimalsRefused() (gas: 67755)
+[PASS] test_ORA_SC_04_RoundsMustBeSequential() (gas: 183291)
+[PASS] test_ORA_SC_05_FutureOlderAndTooOldRefused() (gas: 220024)
+[PASS] test_ORA_SC_06_OutOfBoundsRefused() (gas: 115060)
+[PASS] test_ORA_SC_07_DeviationTripsBreakerWithoutAcceptingTheUpdate() (gas: 262474)
+[PASS] test_ORA_SC_08_DeviationAtLimitAccepted() (gas: 228622)
+[PASS] test_ORA_SC_09_StaleNavNotUsable() (gas: 171017)
+[PASS] test_ORA_SC_10_OnlyGovernanceResetsBreakerWithConfirmedNav() (gas: 542778)
+[PASS] test_ORA_SC_11_ResetRefusesOutOfBoundsOrStaleNav() (gas: 183543)
+[PASS] test_ORA_SC_12_OnlyOperatorPublishesAndOnlyGovernanceConfigures() (gas: 76446)
+[PASS] test_ORA_SC_13_OperatorCannotBeAdmin() (gas: 53598)
+[PASS] test_ORA_SC_14_InvalidConfigRefused() (gas: 165310)
+[PASS] test_ORA_SC_15_SafeStateKeepsRedemptionPending() (gas: 1015164)
+[PASS] test_ORA_SC_16_EveryAcceptedRoundIsAnEvent() (gas: 169512)
+Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 28.75ms (22.91ms CPU time)
+
+Ran 5 tests for test/governance/Pause.t.sol:PauseTest
+[PASS] test_PAU_SC_01_PauserPausesImmediately() (gas: 61837)
+[PASS] test_PAU_SC_02_PauseBlocksEveryBalanceChange() (gas: 759023)
+[PASS] test_PAU_SC_03_UnpauseNeedsGovernance() (gas: 492734)
+[PASS] test_PAU_SC_04_OnlyPauserPauses() (gas: 123385)
+[PASS] test_PAU_SC_05_PauserReplaceableByGovernance() (gas: 530175)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 5.65ms (2.23ms CPU time)
+
+Ran 9 tests for test/governance/ProgrammeConfigUpgrade.t.sol:ProgrammeConfigUpgradeTest
+[PASS] test_UPG_SC_01_ImplementationInitializerLocked() (gas: 36612)
+[PASS] test_UPG_SC_02_ProxyInitializesOnce() (gas: 49503)
+[PASS] test_UPG_SC_03_UpgradeOnlyByTimelock() (gas: 1171412)
+[PASS] test_UPG_SC_04_GovernedUpgradePreservesState() (gas: 1461930)
+[PASS] test_UPG_SC_05_NonUupsImplementationRefused() (gas: 211708)
+[PASS] test_UPG_SC_06_TermsGovernedNoticesByIssuer() (gas: 336257)
+[PASS] test_UPG_SC_07_BadLayoutCorruptsState() (gas: 735450)
+[PASS] test_UPG_SC_08_InitializeRefusesNonLabChain() (gas: 164220)
+[PASS] test_UPG_SC_09_CoreContractsNotUpgradeable() (gas: 58324)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 4.57ms (1.65ms CPU time)
+
+Ran 1 test for test/invariant/GovernanceInvariant.t.sol:GovernanceInvariantTest
+[PASS]
+GovernanceInvariantTest invariants:
+[PASS] invariant_INV_04_TokenGovernanceUnchanged
+[PASS] invariant_INV_05_SignerAndApproversUnchanged
+[PASS] invariant_INV_06_NoSingleActorPrivilegedSuccess
+ GovernanceInvariantTest invariants (runs: 64, calls: 2048, reverts: 0)
+
+╭-------------------+--------------+-------+---------+----------╮
+| Contract          | Selector     | Calls | Reverts | Discards |
++===============================================================+
+| GovernanceHandler | addApprover  | 371   | 0       | 0        |
+|-------------------+--------------+-------+---------+----------|
+| GovernanceHandler | grant        | 314   | 0       | 0        |
+|-------------------+--------------+-------+---------+----------|
+| GovernanceHandler | mint         | 297   | 0       | 0        |
+|-------------------+--------------+-------+---------+----------|
+| GovernanceHandler | rotateSigner | 353   | 0       | 0        |
+|-------------------+--------------+-------+---------+----------|
+| GovernanceHandler | schedule     | 343   | 0       | 0        |
+|-------------------+--------------+-------+---------+----------|
+| GovernanceHandler | warp         | 370   | 0       | 0        |
+╰-------------------+--------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 135.23ms (131.69ms CPU time)
+
+Ran 23 tests for test/token/RWAToken.t.sol:RWATokenTest
+[PASS] testFuzz_TOK_SC_F1_OnlyVerifiedReceivers(address,uint96) (runs: 256, μ: 199962, ~: 199689)
+[PASS] testFuzz_TOK_SC_F2_MintsNeverExceedReserves(uint64[5]) (runs: 256, μ: 442916, ~: 452128)
+[PASS] test_TOK_SC_01_MintCappedByAttestedReserves() (gas: 188139)
+[PASS] test_TOK_SC_02_NoMintOnStaleAttestation() (gas: 172610)
+[PASS] test_TOK_SC_03_ShortfallHaltsIssuance() (gas: 399158)
+[PASS] test_TOK_SC_04_OnlyMinterCanMint() (gas: 40977)
+[PASS] test_TOK_SC_05_MintToUnverifiedRefused() (gas: 67844)
+[PASS] test_TOK_SC_06_TransferToUnverifiedRefused() (gas: 182494)
+[PASS] test_TOK_SC_07_TransferFromToUnverifiedRefused() (gas: 365731)
+[PASS] test_TOK_SC_08_RegisteredWithoutClaimsRefused() (gas: 189295)
+[PASS] test_TOK_SC_09_ExpiredClaimBlocksSendAndReceive() (gas: 379928)
+[PASS] test_TOK_SC_10_RevokedClaimBlocksImmediately() (gas: 227939)
+[PASS] test_TOK_SC_11_RemovedIssuerInvalidatesClaims() (gas: 242968)
+[PASS] test_TOK_SC_12_IneligibleSenderRefused() (gas: 254852)
+[PASS] test_TOK_SC_13_CountryBlockAndHoldingLimit() (gas: 414195)
+[PASS] test_TOK_SC_14_FreezeAndPause() (gas: 338748)
+[PASS] test_TOK_SC_15_BurnFromIneligibleHolder() (gas: 215056)
+[PASS] test_TOK_SC_16_RecoveryAfterDelay() (gas: 518764)
+[PASS] test_TOK_SC_17_RecoveryToOtherIdentityRefused() (gas: 175536)
+[PASS] test_TOK_SC_18_RecoveryRolesSeparated() (gas: 380189)
+[PASS] test_TOK_SC_19_CancelledOrDoneRecoveryClosed() (gas: 392620)
+[PASS] test_TOK_SC_20_RecoveryRecheckedAtExecution() (gas: 401934)
+[PASS] test_TOK_SC_21_RepresentationNotice() (gas: 11570)
+Suite result: ok. 23 passed; 0 failed; 0 skipped; finished in 93.46ms (90.74ms CPU time)
+
+Ran 8 tests for test/bridge/HashTimeLockDvP.t.sol:HashTimeLockDvPTest
+[PASS] test_DVP_SC_01_BothLegsSettleWithTheSameSecret() (gas: 856296)
+[PASS] test_DVP_SC_02_WrongSecretRefused() (gas: 375726)
+[PASS] test_DVP_SC_03_NoSecretMeansBothLegsRefund() (gas: 859644)
+[PASS] test_DVP_SC_04_ClaimAfterTimeoutRefused() (gas: 314485)
+[PASS] test_DVP_SC_05_EachLegSettlesOnce() (gas: 534791)
+[PASS] test_DVP_SC_06_TimeoutsOutsideWindowRefused() (gas: 129303)
+[PASS] test_DVP_SC_07_LateRevealWithoutMarginFavoursTheSeller() (gas: 827153)
+[PASS] test_DVP_SC_08_LockIdsAreUnique() (gas: 908587)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 8.65ms (2.33ms CPU time)
+
+Ran 15 tests for test/identity/IdentityRegistry.t.sol:IdentityRegistryTest
+[PASS] testFuzz_ID_SC_F1_VerificationFollowsExpiry(uint32) (runs: 256, μ: 41681, ~: 43594)
+[PASS] testFuzz_ID_SC_F2_TopicMaskGovernsIssuance(uint256,uint8) (runs: 256, μ: 112560, ~: 87632)
+[PASS] test_ID_SC_01_ValidInvestorVerified() (gas: 54009)
+[PASS] test_ID_SC_02_UnregisteredOrClaimlessNotVerified() (gas: 26768)
+[PASS] test_ID_SC_03_AllRequiredTopicsNeeded() (gas: 126940)
+[PASS] test_ID_SC_04_ClaimExpiry() (gas: 64879)
+[PASS] test_ID_SC_05_Revocation() (gas: 89105)
+[PASS] test_ID_SC_06_UntrustedIssuerCannotIssue() (gas: 36484)
+[PASS] test_ID_SC_07_IssuerLimitedToItsTopics() (gas: 185570)
+[PASS] test_ID_SC_08_DelistingIssuerInvalidatesClaims() (gas: 76729)
+[PASS] test_ID_SC_09_ExpiryBounds() (gas: 68045)
+[PASS] test_ID_SC_10_RegistryRolesEnforced() (gas: 73514)
+[PASS] test_ID_SC_11_NoSilentRelink() (gas: 40477)
+[PASS] test_ID_SC_12_ClaimForUnknownIdentityRefused() (gas: 38520)
+[PASS] test_ID_SC_13_OnlyOpaqueReferencesStored() (gas: 35304)
+Suite result: ok. 15 passed; 0 failed; 0 skipped; finished in 23.05ms (20.34ms CPU time)
+
+Ran 5 tests for test/LabNetworkGuard.t.sol:LabNetworkGuardTest
+[PASS] testFuzz_ENV_SC_04_RevertsOnNonLabChain(uint64) (runs: 256, μ: 94014, ~: 94014)
+[PASS] test_ENV_SC_01_DeploysOnLabChainA() (gas: 128679)
+[PASS] test_ENV_SC_02_DeploysOnLabChainB() (gas: 127935)
+[PASS] test_ENV_SC_03_RevertsOnMainnetChainId() (gas: 93370)
+[PASS] test_ENV_SC_05_OpenZeppelinResolves() (gas: 342902)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 7.61ms (7.52ms CPU time)
+
+Ran 5 tests for test/reserves/CrossLanguageFixture.t.sol:CrossLanguageFixtureTest
+[PASS] testFuzz_POR_X_04_TamperedHoldingRejected(uint256,uint256,bool) (runs: 256, μ: 737183, ~: 737040)
+[PASS] test_POR_X_01_DomainAndDigestMatchPython() (gas: 768683)
+[PASS] test_POR_X_02_PythonSignatureAccepted() (gas: 872913)
+[PASS] test_POR_X_03_PythonLeavesAndProofsVerify() (gas: 5789478)
+[PASS] test_POR_X_05_InnerNodeIsNotALeaf() (gas: 606079)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 184.92ms (183.59ms CPU time)
+
+Ran 6 tests for test/oracle/Decimals.t.sol:DecimalsTest
+[PASS] testFuzz_DEC_SC_F1_RoundTripNeverCreatesValue(uint256,uint8,uint8) (runs: 256, μ: 14419, ~: 14471)
+[PASS] testFuzz_DEC_SC_F2_PayoutNeverExceedsCharge(uint256,uint256) (runs: 256, μ: 15496, ~: 15604)
+[PASS] test_DEC_SC_01_RescaleUpAndDownWithExplicitRounding() (gas: 31441)
+[PASS] test_DEC_SC_02_TooManyDecimalsRefused() (gas: 18866)
+[PASS] test_DEC_SC_03_ValueAtPaysDownAndChargesUp() (gas: 14369)
+[PASS] test_DEC_SC_04_NaiveDecimalMixMispricesByOrdersOfMagnitude() (gas: 11709)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 11.40ms (11.28ms CPU time)
+
+Ran 25 tests for test/signatures/ApprovalQuorum.t.sol:ApprovalQuorumTest
+[PASS] testFuzz_SIG_SC_F1_AnyCalldataChangeRejected(uint256,uint8) (runs: 256, μ: 93403, ~: 93418)
+[PASS] testFuzz_SIG_SC_F2_ExactlyOnce(uint256,uint64) (runs: 256, μ: 264426, ~: 264467)
+[PASS] testFuzz_SIG_SC_F3_OutsiderKeysNeverCount(uint256,uint256) (runs: 256, μ: 94901, ~: 94973)
+[PASS] test_SIG_SC_01_TwoOfThreeApprovalExecutes() (gas: 260148)
+[PASS] test_SIG_SC_02_BelowThresholdRejected() (gas: 76830)
+[PASS] test_SIG_SC_03_DuplicateApproverCountedOnce() (gas: 93484)
+[PASS] test_SIG_SC_04_UnsortedSignaturesRejected() (gas: 95262)
+[PASS] test_SIG_SC_05_NonApproverSignatureRejected() (gas: 91308)
+[PASS] test_SIG_SC_06_RequesterCannotApprove() (gas: 336457)
+[PASS] test_SIG_SC_07_ReplayRejected() (gas: 268498)
+[PASS] test_SIG_SC_08_ModifiedPayloadRejected() (gas: 146126)
+[PASS] test_SIG_SC_09_ExpiredRejected() (gas: 77833)
+[PASS] test_SIG_SC_10_LongLivedApprovalRejected() (gas: 74319)
+[PASS] test_SIG_SC_11_WrongChainIdRejected() (gas: 103343)
+[PASS] test_SIG_SC_12_WrongVerifyingContractRejected() (gas: 1720437)
+[PASS] test_SIG_SC_13_ApprovalBoundToRequester() (gas: 88657)
+[PASS] test_SIG_SC_14_MalleableSignatureRejected() (gas: 96250)
+[PASS] test_SIG_SC_15_MalformedSignatureRejected() (gas: 146081)
+[PASS] test_SIG_SC_16_OnlyRequesterMaySubmit() (gas: 74954)
+[PASS] test_SIG_SC_17_TargetAllowList() (gas: 76918)
+[PASS] test_SIG_SC_18_CancelledRequestUnusable() (gas: 130436)
+[PASS] test_SIG_SC_19_MembershipOnlyViaQuorum() (gas: 413019)
+[PASS] test_SIG_SC_20_FailedCallBubblesAndKeepsNonce() (gas: 419644)
+[PASS] test_SIG_SC_21_RemovedApproverNoLongerCounts() (gas: 207381)
+[PASS] test_SIG_SC_22_ConstructorRejectsUnsafeSetup() (gas: 1147392)
+Suite result: ok. 25 passed; 0 failed; 0 skipped; finished in 260.44ms (252.81ms CPU time)
+
+Ran 19 tests for test/vault/RedemptionQueue.t.sol:RedemptionQueueTest
+[PASS] testFuzz_RED_SC_F1_PayoutNeverExceedsValueAtNav(uint256,uint256) (runs: 256, μ: 579753, ~: 580162)
+[PASS] test_RED_SC_01_FullLifecyclePaysOnceAtNav() (gas: 716202)
+[PASS] test_RED_SC_02_SecondClaimRefused() (gas: 623208)
+[PASS] test_RED_SC_03_SecondApprovalRefused() (gas: 550691)
+[PASS] test_RED_SC_04_OnlyReceiverClaims() (gas: 663611)
+[PASS] test_RED_SC_05_BreakerTrippedKeepsRequestPending() (gas: 466328)
+[PASS] test_RED_SC_06_InsufficientLiquidityRefused() (gas: 652155)
+[PASS] test_RED_SC_07_ReservedCashIsNotAvailableTwice() (gas: 1381896)
+[PASS] test_RED_SC_08_DailyCapEnforcedAndResetsNextDay() (gas: 1331502)
+[PASS] test_RED_SC_09_OwnerCancelsPendingAndGetsTokensBack() (gas: 529990)
+[PASS] test_RED_SC_10_ApprovedRequestCannotBeCancelled() (gas: 547505)
+[PASS] test_RED_SC_11_SettlerRejectReturnsTokens() (gas: 468928)
+[PASS] test_RED_SC_12_OnlySettlerApprovesOrRejects() (gas: 394063)
+[PASS] test_RED_SC_13_UnknownAndZeroRequestsRefused() (gas: 105594)
+[PASS] test_RED_SC_14_RequestIdsAreUniqueAndSequential() (gas: 853536)
+[PASS] test_RED_SC_15_DustRequestThatPaysNothingRefused() (gas: 372222)
+[PASS] test_RED_SC_16_TokenPauseStopsRequestsAndApprovals() (gas: 754658)
+[PASS] test_RED_SC_17_DailyCapOnlyByGovernanceAndSettlerNotAdmin() (gas: 289200)
+[PASS] test_RED_SC_18_EveryTransitionIsAnEvent() (gas: 999313)
+Suite result: ok. 19 passed; 0 failed; 0 skipped; finished in 70.04ms (62.90ms CPU time)
+
+Ran 2 tests for test/invariant/RWATokenInvariant.t.sol:RWATokenInvariantTest
+[PASS]
+RWATokenInvariantTest invariants:
+[PASS] invariant_INV_01_NoIneligibleReceipt
+[PASS] invariant_INV_02_NoUnbackedMint
+[PASS] invariant_INV_03_NeverVerifiedNeverHold
+ RWATokenInvariantTest invariants (runs: 64, calls: 2048, reverts: 0)
+
+╭--------------+--------------+-------+---------+----------╮
+| Contract     | Selector     | Calls | Reverts | Discards |
++==========================================================+
+| TokenHandler | burn         | 244   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | mint         | 218   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | reattest     | 247   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | reissue      | 229   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | revoke       | 240   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | toggleIssuer | 230   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | transfer     | 214   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | transferFrom | 213   | 0       | 0        |
+|--------------+--------------+-------+---------+----------|
+| TokenHandler | warp         | 213   | 0       | 0        |
+╰--------------+--------------+-------+---------+----------╯
+
+[PASS] test_INV_SANITY_HandlerPerformsRealStateChanges() (gas: 468983)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 285.02ms (280.75ms CPU time)
+
+Ran 15 tests for test/bridge/BridgeEndpoint.t.sol:BridgeEndpointTest
+[PASS] testFuzz_BRG_SC_F1_RoundTripsConserveSupply(uint256,uint256) (runs: 256, μ: 691203, ~: 700415)
+[PASS] test_BRG_SC_01_LockAndMintWithTwoOfThreeAttesters() (gas: 466701)
+[PASS] test_BRG_SC_02_BurnAndReleaseBack() (gas: 707550)
+[PASS] test_BRG_SC_03_ReplayRefused() (gas: 519996)
+[PASS] test_BRG_SC_04_ForgedMessageWithoutLockRefused() (gas: 93462)
+[PASS] test_BRG_SC_05_OneAttesterOrDuplicateSignatureIsNotAQuorum() (gas: 347340)
+[PASS] test_BRG_SC_06_SignatureForAnotherDestinationIsUseless() (gas: 299790)
+[PASS] test_BRG_SC_07_WrongDestinationOrUnknownSourceRefused() (gas: 351085)
+[PASS] test_BRG_SC_08_AnyFieldChangeInvalidatesSignatures() (gas: 362842)
+[PASS] test_BRG_SC_09_MaxPerMessageBoundsBothDirections() (gas: 432686)
+[PASS] test_BRG_SC_10_PauseStopsBothDirectionsOnlyGovernanceUnpauses() (gas: 529823)
+[PASS] test_BRG_SC_11_PermissioningSurvivesTheBridge() (gas: 991944)
+[PASS] test_BRG_SC_12_OnlyBridgeMintsAndPeerIsFixed() (gas: 113008)
+[PASS] test_BRG_SC_13_DeployerHoldsNothingAndConfigValidated() (gas: 595691)
+[PASS] test_BRG_SC_14_MalleableSignatureRefused() (gas: 294924)
+Suite result: ok. 15 passed; 0 failed; 0 skipped; finished in 230.40ms (228.20ms CPU time)
+
+Ran 19 tests for test/reserves/ReserveVerification.t.sol:ReserveVerificationTest
+[PASS] testFuzz_POR_SC_F1_AnyFieldChangeBreaksSignature(uint8,uint256) (runs: 256, μ: 81761, ~: 81895)
+[PASS] testFuzz_POR_SC_F2_FreshnessBoundary(uint64) (runs: 256, μ: 115306, ~: 86117)
+[PASS] testFuzz_POR_SC_F3_SupplyCap(uint128,uint128) (runs: 256, μ: 159393, ~: 159666)
+[PASS] test_POR_SC_01_AcceptsSignedFreshAttestation() (gas: 175338)
+[PASS] test_POR_SC_02_RejectsWrongSigner() (gas: 79217)
+[PASS] test_POR_SC_03_RejectsValueTamperedAfterSigning() (gas: 80682)
+[PASS] test_POR_SC_04_RejectsReplay() (gas: 187637)
+[PASS] test_POR_SC_05_RejectsRollbackToOlderLargerAttestation() (gas: 273739)
+[PASS] test_POR_SC_06_RejectsStaleAttestation() (gas: 85727)
+[PASS] test_POR_SC_07_RejectsFutureDated() (gas: 84307)
+[PASS] test_POR_SC_08_AcceptedAttestationExpires() (gas: 183969)
+[PASS] test_POR_SC_09_RequireBackedEnforcesCap() (gas: 174341)
+[PASS] test_POR_SC_10_NoAttestationMeansNoBacking() (gas: 18278)
+[PASS] test_POR_SC_11_RejectsEmptyAttestation() (gas: 84223)
+[PASS] test_POR_SC_12_RejectsMalleableSignature() (gas: 77148)
+[PASS] test_POR_SC_13_RejectsSignatureForOtherDeployment() (gas: 1709878)
+[PASS] test_POR_SC_14_AdminFunctionsAreRestrictedAndBounded() (gas: 102946)
+[PASS] test_POR_SC_15_OldKeyRejectedAfterRotation() (gas: 226917)
+[PASS] test_POR_SC_16_AssetEligibilityAndHaircut() (gas: 135812)
+Suite result: ok. 19 passed; 0 failed; 0 skipped; finished in 139.35ms (136.61ms CPU time)
+
+Ran 6 tests for test/governance/SeparationOfDuties.t.sol:SeparationOfDutiesTest
+[PASS] testFuzz_SOD_SC_F1_ConflictsSymmetricAndEnforced(uint8,uint8) (runs: 256, μ: 153664, ~: 148754)
+[PASS] test_SOD_SC_01_AdminAndMinterExclusive() (gas: 92743)
+[PASS] test_SOD_SC_02_MinterBurnerRecoveryExclusive() (gas: 171713)
+[PASS] test_SOD_SC_03_ProposerAndExecutorOfRecoveryExclusive() (gas: 122665)
+[PASS] test_SOD_SC_04_PauserIsNotAdmin() (gas: 55946)
+[PASS] test_SOD_SC_05_NonConflictingRolesAllowed() (gas: 174529)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 52.15ms (49.56ms CPU time)
+
+Ran 9 tests for test/governance/Timelock.t.sol:TimelockTest
+[PASS] test_GOV_SC_01_NoEoaAdminAfterDeployment() (gas: 619735)
+[PASS] test_GOV_SC_02_ExecutesOnlyAfterDelay() (gas: 274673)
+[PASS] test_GOV_SC_03_CancelDuringDelay() (gas: 329563)
+[PASS] test_GOV_SC_04_OnlyQuorumSchedules() (gas: 134301)
+[PASS] test_GOV_SC_05_DelayCannotBeReducedWithoutDelay() (gas: 350822)
+[PASS] test_GOV_SC_06_CustodianSignerRotationTimelocked() (gas: 373939)
+[PASS] test_GOV_SC_07_RecoveryRequiresQuorumAndTimelock() (gas: 854185)
+[PASS] test_GOV_SC_08_RoleGrantsTimelockedAndSodEnforced() (gas: 243977)
+[PASS] test_GOV_SC_09_OperationRunsOnce() (gas: 239847)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 8.02ms (4.75ms CPU time)
+
+Ran 2 tests for test/lifecycle/LifecycleRoleMatrix.t.sol:LifecycleRoleMatrixTest
+[PASS] test_RBAC_SC_03_EveryActorTimesEveryLifecycleFunction() (gas: 49901931)
+[PASS] test_RBAC_SC_04_NoPrivilegeForAuditorAttesterOrDeployer() (gas: 208449)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 64.63ms (57.11ms CPU time)
+
+Ran 3 tests for test/signatures/CrossLanguageApproval.t.sol:CrossLanguageApprovalTest
+[PASS] test_SIG_X_01_DigestMatchesPython() (gas: 248747)
+[PASS] test_SIG_X_02_PythonBundleExecutes() (gas: 515170)
+[PASS] test_SIG_X_03_PythonBundleBoundToCalldata() (gas: 201720)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 70.96ms (139.47ms CPU time)
+
+Ran 5 tests for test/vault/TreasuryVault.t.sol:TreasuryVaultTest
+[PASS] testFuzz_VLT_SC_F1_DepositThenRedeemNeverProfits(uint256,uint256) (runs: 256, μ: 251105, ~: 254833)
+[PASS] test_VLT_SC_01_InflationAttackSucceedsOnNaiveVault() (gas: 342418)
+[PASS] test_VLT_SC_02_SameAttackFailsOnTreasuryVault() (gas: 467314)
+[PASS] test_VLT_SC_03_RoundingFavoursTheVault() (gas: 256171)
+[PASS] test_VLT_SC_04_DecimalsOffsetIsSix() (gas: 13193)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 16.35ms (16.14ms CPU time)
+
+Ran 2 tests for test/governance/RoleMatrix.t.sol:RoleMatrixTest
+[PASS] test_RBAC_SC_01_EveryRoleTimesEveryPrivilegedFunction() (gas: 51397178)
+[PASS] test_RBAC_SC_02_ReadOnlyActorsHoldNothing() (gas: 363875)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 66.04ms (61.81ms CPU time)
+
+Ran 2 tests for test/invariant/LifecycleInvariant.t.sol:LifecycleInvariantTest
+[PASS]
+LifecycleInvariantTest invariants:
+[PASS] invariant_INV_07_CashCoversReservedClaims
+[PASS] invariant_INV_08_EscrowEqualsPendingShares
+[PASS] invariant_INV_09_EachRequestPaidAtMostOnce
+[PASS] invariant_INV_10_StoredNavWithinBounds
+[PASS] invariant_INV_11_CrossChainSupplyConserved
+[PASS] invariant_INV_12_NoMessageDeliveredTwice
+[PASS] invariant_INV_13_BridgedUnitsBackedOneToOne
+ LifecycleInvariantTest invariants (runs: 64, calls: 2048, reverts: 0)
+
+╭------------------+----------------+-------+---------+----------╮
+| Contract         | Selector       | Calls | Reverts | Discards |
++================================================================+
+| LifecycleHandler | approve        | 240   | 0       | 0        |
+|------------------+----------------+-------+---------+----------|
+| LifecycleHandler | bridgeBack     | 208   | 0       | 0        |
+|------------------+----------------+-------+---------+----------|
+| LifecycleHandler | bridgeOut      | 259   | 0       | 0        |
+|------------------+----------------+-------+---------+----------|
+| LifecycleHandler | cancelOrReject | 220   | 0       | 0        |
+|------------------+----------------+-------+---------+----------|
+| LifecycleHandler | claim          | 224   | 0       | 0        |
+|------------------+----------------+-------+---------+----------|
+| LifecycleHandler | deliver        | 233   | 0       | 0        |
+|------------------+----------------+-------+---------+----------|
+| LifecycleHandler | publishNav     | 239   | 0       | 0        |
+|------------------+----------------+-------+---------+----------|
+| LifecycleHandler | request        | 233   | 0       | 0        |
+|------------------+----------------+-------+---------+----------|
+| LifecycleHandler | warp           | 192   | 0       | 0        |
+╰------------------+----------------+-------+---------+----------╯
+
+[PASS] test_INV_SANITY_LifecycleHandlerDoesRealWork() (gas: 1874852)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 442.51ms (433.71ms CPU time)
+
+Ran 24 test suites in 622.79ms (2.22s CPU time): 211 tests passed, 0 failed, 0 skipped (211 total tests)

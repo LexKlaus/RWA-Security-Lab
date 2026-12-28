@@ -1,7 +1,7 @@
 <!-- GENERATED FILE - do not edit by hand. Source: 01-threat-modeling/model/*.yaml. Regenerate with `make threat-model`. -->
 # Security Control Matrix - RWA Security Lab
 
-42 controls. Status: implemented 16, partial 7, planned 19.
+42 controls. Status: implemented 24, partial 8, planned 10.
 
 ## 1. Controls, threats and requirements
 
@@ -20,13 +20,13 @@
 | CTL-11 | Reserve-backed issuance check | preventive | on-chain | M02 | implemented | TM-001, TM-002, TM-004 | SR-12 |
 | CTL-12 | Signed, timestamped Merkle reserve attestation with freshness window | preventive | off-chain | M02 | implemented | TM-002, TM-003, TM-004, TM-005, TM-006 | SR-13 |
 | CTL-13 | Independent reserve reconciliation and exception flags | detective | off-chain | M02 | implemented | TM-002, TM-003, TM-005, TM-006, TM-042 | SR-14 |
-| CTL-14 | Oracle freshness, bounds, deviation circuit breaker and decimal normalisation | preventive | on-chain | M06 | planned | TM-022, TM-023, TM-024 | SR-15, SR-16 |
-| CTL-15 | Documented safe state and fallback when valuation is untrusted | corrective | on-chain | M06 | planned | TM-022, TM-023, TM-025 | SR-15 |
-| CTL-16 | Redemption request state machine with unique request ids | preventive | on-chain | M07 | planned | TM-026, TM-028, TM-029 | SR-17 |
-| CTL-17 | Liquidity limits and redemption caps | preventive | on-chain | M07 | planned | TM-028 | SR-18 |
-| CTL-18 | Accounting invariants verified by fuzz and invariant tests | detective | on-chain | M07 | planned | TM-024, TM-026, TM-027 | SR-19 |
-| CTL-19 | Cross-chain message authentication, unique ids and replay protection | preventive | on-chain | M08 | planned | TM-030, TM-031 | SR-20 |
-| CTL-20 | Finality threshold and cross-chain supply reconciliation | detective | off-chain | M08 | planned | TM-030, TM-031, TM-032, TM-033 | SR-21 |
+| CTL-14 | Oracle freshness, bounds, deviation circuit breaker and decimal normalisation | preventive | on-chain | M06 | implemented | TM-022, TM-023, TM-024 | SR-15, SR-16 |
+| CTL-15 | Documented safe state and fallback when valuation is untrusted | corrective | on-chain | M06 | implemented | TM-022, TM-023, TM-025 | SR-15 |
+| CTL-16 | Redemption request state machine with unique request ids | preventive | on-chain | M07 | implemented | TM-026, TM-028, TM-029 | SR-17 |
+| CTL-17 | Liquidity limits and redemption caps | preventive | on-chain | M07 | implemented | TM-028 | SR-18 |
+| CTL-18 | Accounting invariants verified by fuzz and invariant tests | detective | on-chain | M07 | implemented | TM-024, TM-026, TM-027 | SR-19 |
+| CTL-19 | Cross-chain message authentication, unique ids and replay protection | preventive | on-chain | M08 | implemented | TM-030, TM-031 | SR-20 |
+| CTL-20 | Finality threshold and cross-chain supply reconciliation | detective | off-chain | M08 | implemented | TM-030, TM-031, TM-032, TM-033 | SR-21 |
 | CTL-21 | Strong authentication, MFA (simulated) and session expiry | preventive | off-chain | M09 | planned | TM-035, TM-036 | SR-22 |
 | CTL-22 | Object-level and function-level authorisation with tenant isolation | preventive | off-chain | M09 | planned | TM-034, TM-035, TM-047 | SR-23 |
 | CTL-23 | Input validation and schema enforcement | preventive | off-chain | M09 | planned | TM-012, TM-037, TM-046, TM-047 | SR-24 |
@@ -44,8 +44,8 @@
 | CTL-35 | Upgrade safety (storage layout checks, minimal upgradeability) | preventive | on-chain | M05 | implemented | TM-019 | SR-35 |
 | CTL-36 | Key isolation and signer policy engine | preventive | off-chain | M04 | partial | TM-001, TM-014, TM-016, TM-017 | SR-36 |
 | CTL-37 | Governed wallet recovery and forced transfer procedure | corrective | on-chain | M03 | implemented | TM-044, TM-045 | SR-37 |
-| CTL-38 | Event confirmation depth and RPC cross-checking | preventive | off-chain | M08 | planned | TM-032, TM-042 | SR-38 |
-| CTL-39 | Atomic DvP settlement with escrow and timeout | preventive | on-chain | M08 | planned | TM-033 | SR-21 |
+| CTL-38 | Event confirmation depth and RPC cross-checking | preventive | off-chain | M08 | partial | TM-032, TM-042 | SR-38 |
+| CTL-39 | Atomic DvP settlement with escrow and timeout | preventive | on-chain | M08 | implemented | TM-033 | SR-21 |
 | CTL-40 | Append-only audit storage with restricted write access and external hash anchoring | preventive | off-chain | M10 | planned | TM-039 | SR-29 |
 | CTL-41 | Mandatory security events for privileged and state-changing contract operations | preventive | on-chain | M05 | partial | TM-001, TM-021, TM-041 | SR-29, SR-30 |
 | CTL-42 | Defined register of record and event-driven register synchronisation | preventive | process | M02 | partial | TM-044 | SR-34 |
@@ -67,13 +67,13 @@
 | CTL-11 | Module 02/07 tests and invariant: totalSupply <= attested eligible reserves at all times | Phase 2: forge POR-SC-08..10, POR-SC-F3, TOK-SC-01..04, TOK-SC-F2, invariant INV-02; mutants MUT-01 and MUT-07 killed; E2E-P2-06 and E2E-P2-08. Vault issuance path re-tested in Module 07 |
 | CTL-12 | Module 02 tests: tampered leaf, wrong root, unsigned or stale attestation rejected | Phase 2: forge POR-SC-01..07, POR-SC-11..15, POR-SC-F1..F2, cross-language POR-X-01..05 (Python-signed attestation and proofs verified on-chain); pytest POR-PY-01..15; mutants MUT-04..06 killed; E2E-P2-02..04 |
 | CTL-13 | Module 02 tests: missing, duplicated, inconsistent and outdated records flagged | Phase 2: pytest POR-PY-20..23 (scenarios S02-01..12, report in 02-proof-of-reserve/evidence/reconciliation-scenarios.md); E2E-P2-10 |
-| CTL-14 | Module 06 tests: stale, out-of-bounds, excessive-deviation and malformed updates rejected; decimals normalised | - |
-| CTL-15 | Module 06 tests: issuance and redemption pricing halt when oracle is stale or unavailable; resume only after governance action | - |
-| CTL-16 | Module 07 tests: request can move Pending->Claimable->Claimed once; second claim reverts; events emitted at each step | - |
-| CTL-17 | Module 07 tests: settlement beyond configured liquidity reverts or queues | - |
-| CTL-18 | Module 07 Foundry invariant suite and Echidna properties | - |
-| CTL-19 | Module 08 tests: duplicate and unauthorised messages rejected | - |
-| CTL-20 | Module 08 tests: supply(A)+supply(B) constant; incomplete settlements recorded and reconciled | - |
+| CTL-14 | Module 06 tests: stale, out-of-bounds, excessive-deviation and malformed updates rejected; decimals normalised | Phase 4: forge ORA-SC-01..09, ORA-SC-12..14, ORA-SC-16, ORA-SC-F1, DEC-SC-01..04, DEC-SC-F1..F2 (DEC-SC-04 shows the 1e8 mispricing of a naive decimal mix); invariant INV-10; Echidna ECH-06; pytest NAV-PY-01..06; mutants MUT-22..26 killed; E2E-P4-02, E2E-P4-05 |
+| CTL-15 | Module 06 tests: issuance and redemption pricing halt when oracle is stale or unavailable; resume only after governance action | Phase 4: forge ORA-SC-07..11 (tryPrice never reverts; reset only by governance with a confirmed NAV), ORA-SC-15, RED-SC-05; Echidna ECH-04; pytest NAV-PY-06 (escalation, not publication); mutants MUT-25, MUT-28 killed; E2E-P4-04..06 (stale NAV and tripped breaker stop approvals; quorum + 2-day timelock reset resumes them) |
+| CTL-16 | Module 07 tests: request can move Pending->Claimable->Claimed once; second claim reverts; events emitted at each step | Phase 4: forge RED-SC-01..04, RED-SC-09..14, RED-SC-18, RED-SC-F1; invariants INV-07..09; Echidna ECH-01..03; pytest RED-PY-01..04 (ledger rebuilt from events, double settlement flagged); mutant MUT-27 killed; E2E-P4-03, E2E-P4-07 |
+| CTL-17 | Module 07 tests: settlement beyond configured liquidity reverts or queues | Phase 4: forge RED-SC-06..08, RED-SC-17 (insufficient liquidity, reserved cash not reusable, daily cap, cap changed only by governance); mutant MUT-29 killed; role matrix RBAC-SC-03 |
+| CTL-18 | Module 07 Foundry invariant suite and Echidna properties | Phase 4: Foundry invariant suite INV-07..13 (64x32 locally, 256x32 in CI) and Echidna 2.4.0 properties ECH-01..07 in fork mode (50,000 calls); vault inflation tests VLT-SC-01..04; mutants MUT-30, MUT-31 killed |
+| CTL-19 | Module 08 tests: duplicate and unauthorised messages rejected | Phase 4: forge BRG-SC-01..14, BRG-SC-F1, cross-language BRG-X-01..03 (Python attestations accepted, replay refused); invariants INV-11..12; pytest BRG-PY-01..04, BRG-PY-09..12; mutants MUT-32..34 killed; E2E-P4-08..09 |
+| CTL-20 | Module 08 tests: supply(A)+supply(B) constant; incomplete settlements recorded and reconciled | Phase 4: pytest XRC-PY-01..05 (supply equation, forged, replayed, altered and stale in-flight messages); invariant INV-11 (locked on A == supply on B + in flight); E2E-P4-11 (reconciliation of both chains from events) |
 | CTL-21 | Module 09 tests: expired sessions rejected; privileged actions require MFA step-up | - |
 | CTL-22 | Module 09 tests: cross-account, cross-organisation and admin-endpoint access denied | - |
 | CTL-23 | Module 09 tests: malformed, oversized and unexpected fields rejected | - |
@@ -91,8 +91,8 @@
 | CTL-35 | Module 05 tests: storage layout diff check; upgrade only via timelock; initializers locked | Phase 3: ProgrammeConfig is the only upgradeable contract (UUPS); UPG-SC-01..09 (initialisers locked, upgrade only via timelock, state preserved, non-UUPS target refused, bad layout corrupts state); storage-layout check UPG-LAYOUT-01..03 and SL-PY-01..06; MUT-17, MUT-18 killed |
 | CTL-36 | Module 04 tests: signer refuses non-allowlisted targets, selectors and amounts above limit; keys never returned by any API | Phase 3: simulated HSM signer with allow-list policy, limits, deadline and anti-equivocation rules, no generic signing API, key never exposed through the object API (SGN-PY-01..16). Key isolation is a SIMULATION in a Python process; real isolation needs an HSM or MPC service (Module 04 README section 12) |
 | CTL-37 | Module 03/05 tests: recovery needs compliance approval plus timelock and emits an event | Phase 2: compliance proposes, 2-day delay, same identity re-checked, events (TOK-SC-16..20, MUT-10). Phase 3: RECOVERY_AGENT_ROLE held only by the timelock, so execution needs 2-of-3 approval plus the timelock delay (GOV-SC-07, RBAC-SC-01); signer rotation and freshness window also timelocked (GOV-SC-02, GOV-SC-06) |
-| CTL-38 | Module 08/10 tests: events acted on only after N confirmations; mismatch between two RPC sources raises alert | - |
-| CTL-39 | Module 08 tests: if either leg fails before timeout both legs revert or refund; no state where only one leg is final | - |
+| CTL-38 | Module 08/10 tests: events acted on only after N confirmations; mismatch between two RPC sources raises alert | Phase 4 (bridge path): attesters sign only after N confirmations on two RPC sources and refuse on disagreement or reorg - pytest BRG-PY-05..08, E2E-P4-08, E2E-P4-10. Alerting to a monitoring system is Module 10 |
+| CTL-39 | Module 08 tests: if either leg fails before timeout both legs revert or refund; no state where only one leg is final | Phase 4: forge DVP-SC-01..08 (DVP-SC-07 demonstrates the late-reveal risk of a bad timeout order); pytest DVP-PY-01..07 (coordinator refuses unsafe timeout plans); mutants MUT-35, MUT-36 killed; E2E-P4-12 |
 | CTL-40 | Module 10 tests: application role cannot UPDATE or DELETE audit rows; periodic head hash anchored on-chain | - |
 | CTL-41 | Module 05 tests use vm.expectEmit for every privileged function; Module 10 monitor consumes them | Phase 3: every privileged function emits an attributable event, asserted for each authorised call in RBAC-SC-01; Issued/Redeemed name the actor, OperationExecuted names requester and approvers (SIG-SC-01); E2E-P3-10 reconstructs the trail from Anvil logs. Consumption by the Module 10 monitor pending |
 | CTL-42 | Module 02: programme terms name the register of record; sync job applies on-chain events to the off-chain register and the reconciliation report shows zero unexplained breaks | Phase 2: register of record named in ADR-0009; event sync is idempotent and refuses gaps (POR-PY-40..44); E2E-P2-09 shows zero breaks. Scheduled sync job and persisted event log pending (Modules 09 and 10) |

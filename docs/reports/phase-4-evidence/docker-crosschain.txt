@@ -1,0 +1,260 @@
+
+================ crosschain ================
+== Chain A: governed Phase 3 system (deployer 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266)
+   LAB_QUORUM=0x0165878A594ca255338adfa4d48449f69242Eb8F
+   LAB_TIMELOCK=0x5FC8d32690cc91D4c39d9d3abcBD16989F875707
+   LAB_ASSET_REGISTRY=0x5FbDB2315678afecb367f032d93F642f64180aa3
+   LAB_RESERVE_VERIFICATION=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
+   LAB_IDENTITY_REGISTRY=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0
+   LAB_COMPLIANCE=0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9
+   LAB_RWA_CONTRACT=0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9
+   LAB_PROGRAMME_CONFIG=0x1613beB3B2C4f22Ee086B2b38C1476A3cE7f78E8
+   LAB_DEPLOYER=0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+== Chain B: governance, bridged token, endpoint, cash, DvP escrow
+   LAB_B_TIMELOCK=0x5FbDB2315678afecb367f032d93F642f64180aa3
+   LAB_B_QUORUM=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
+   LAB_B_BRIDGED_RWA=0x5FC8d32690cc91D4c39d9d3abcBD16989F875707
+   LAB_ENDPOINT_B=0x0165878A594ca255338adfa4d48449f69242Eb8F
+   LAB_B_CASH=0x610178dA211FEF7D417bC0e6FeD39F05609AD788
+   LAB_HTLC_B=0xB7f8BC63BbcaD18155201308C8f3540b07f84F5e
+== Chain A: oracle, cash, redemption queue, treasury vault, bridge escrow, DvP escrow
+   LAB_ORACLE=0x851356ae760d987E095750cCeb3bC6014560891C
+   LAB_CASH=0xf5059a5D33d5853360D16C683c16e67980206f36
+   LAB_QUEUE=0x95401dc811bb5740090279Ba06cfA8fcF6113778
+   LAB_VAULT=0x998abeb3E57409262aE5b751f60747921B33613E
+   LAB_ENDPOINT_A=0x70e0bA845a1A0F2DA3359C97E0285013525FFC49
+   LAB_HTLC_A=0x4826533B4897376654Bb4d4AD88B7faFD0C98528
+== Chain B: link to chain A, hand the endpoint to chain B's timelock
+   LAB_B_PEER=0x70e0bA845a1A0F2DA3359C97E0285013525FFC49
+== Running end-to-end checks
+      setup: queue BURNER_ROLE via governance=True; 700,000 issued
+PASS  E2E-P4-01  role audit of 15 contracts on both chains vs role-matrix.yaml: 0 finding(s)
+PASS  E2E-P4-02  NAV 0.990357 published after 2-source check; decimal mistake held off-chain and refused on-chain
+PASS  E2E-P4-03  request 1: approved at NAV, paid 99,035.714285 once; second claim refused
+PASS  E2E-P4-04  NAV older than 1 day: approval refused (STALE), request stays Pending
+PASS  E2E-P4-05  NAV jump to 0.7704: publisher escalates; forced update trips breaker; approvals stop
+PASS  E2E-P4-06  breaker reset only through quorum + 2-day timelock with a confirmed NAV; pending request then approved
+      request 2 block 71: requested 50000000000 token units by 0xa0Ee7A142d267C1f36714E4a8F75612F20a79720 (tx 0x9c37aebce60ea79e4ee29e4145e232258e318c9374ff5bc04c88f0c048bff048)
+      request 2 block 77: approved 49517857142 cash units at NAV 990357142857142857 (as of 1798913206) by 0xFfF45dd702737afd4699FCB2D5938615DD25B9B0 (tx 0x7fad0ccc60ca6eb65302bd49d51b26363d13301843d53701d07fce74accd6af1)
+      request 2 block 78: paid 49517857142 cash units to 0xa0Ee7A142d267C1f36714E4a8F75612F20a79720 (tx 0x467958e7579b12e6056b43a84c9ed209149dcb614c826dca6fa38a44d9894c1e)
+PASS  E2E-P4-07  ledger rebuilt from 6 queue events matches chain; no double settlement
+      relayer A->B: message b93338a63adf: 0/2 attestations {'0x687ae90fbfC9EC6B4311CFdd280fa4bD28Db6534': 'FINALITY', '0x49463d95251332707D5FDB24f4019ce30aBB21D3': 'FINALITY', '0xa0ebEDe38Cc9a3eA7D68c5183E1680003Aa9D923': 'FINALITY'}
+PASS  E2E-P4-08  attesters waited for 3 confirmations on 2 RPC sources; 2-of-3 delivery minted 50,000 on chain B (relayed by an unprivileged account)
+PASS  E2E-P4-09  replayed, forged (non-attester keys) and tampered (amount x10) deliveries all refused on chain B
+PASS  E2E-P4-10  message dropped by reorg not attested (['REORGED']); disagreeing RPC source blocks signing
+PASS  E2E-P4-11  burned 20,000 on B, released on A; locked 30,000 == supply B 30,000 + in flight 0
+PASS  E2E-P4-12  DvP: unsafe timeout plan refused; bond on A and cash on B exchanged with one secret; both legs final
+
+      Phase 4 security-event trail (chain, block, event, transaction sender):
+      A    45  timelock: call executed              from 0xa0Ee7A14
+      A    65  oracle: NAV accepted                 from 0x9B7F1B6F
+      A    67  redemption: requested                from 0x23618e81
+      A    68  redemption: approved                 from 0xFfF45dd7
+      A    69  redemption: claimed                  from 0x23618e81
+      A    71  redemption: requested                from 0xa0Ee7A14
+      A    73  oracle: circuit breaker tripped      from 0x9B7F1B6F
+      A    76  oracle: breaker reset (governance)   from 0xa0Ee7A14
+      A    76  timelock: call executed              from 0xa0Ee7A14
+      A    77  redemption: approved                 from 0xFfF45dd7
+      A    78  redemption: claimed                  from 0xa0Ee7A14
+      A    80  bridge: message sent                 from 0x23618e81
+      A    88  bridge: message processed            from 0xa0Ee7A14
+      A    90  dvp: leg locked                      from 0x23618e81
+      A    91  dvp: leg claimed                     from 0xa0Ee7A14
+      B    21  bridge: message processed            from 0xa0Ee7A14
+      B    22  bridge: message sent                 from 0x23618e81
+      B    28  dvp: leg locked                      from 0xa0Ee7A14
+      B    29  dvp: leg claimed                     from 0x23618e81
+
+12 passed, 0 failed
+== Echidna fork run at chain-A block 91
+[2026-12-28 18:04:40.20] Compiling `/repo/contracts/echidna/RedemptionEchidna.sol`... WARNING: slither not found. Echidna uses Slither (https://github.com/crytic/slither) to perform source analysis, which makes fuzzing more effective. You should install it with 'pip3 install slither-analyzer --user'
+Done! (1.262888668s)
+Analyzing contract: /repo/contracts/echidna/RedemptionEchidna.sol:RedemptionEchidna
+[2026-12-28 18:04:41.74] Fetched new slot: <EVM.Query: fetch slot 0x1c8ece3c3f9df5ace47750ff110c7edbd898702fe81bf9a004a43d8de5b8d6c6 for 0xf5059a5D33d5853360D16C683c16e67980206f36>
+[2026-12-28 18:04:41.74] Fetched new slot: <EVM.Query: fetch slot 0x1 for 0x851356ae760d987E095750cCeb3bC6014560891C>
+[2026-12-28 18:04:41.74] Fetched new slot: <EVM.Query: fetch slot 0x2 for 0x851356ae760d987E095750cCeb3bC6014560891C>
+[2026-12-28 18:04:41.74] [Worker 0] Starting FuzzerAgent 0
+[2026-12-28 18:04:41.74] [Worker 1] Starting FuzzerAgent 1
+[2026-12-28 18:04:41.75] Fetched new slot: <EVM.Query: fetch slot 0x4 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.75] Fetched new slot: <EVM.Query: fetch slot 0x1c8ece3c3f9df5ace47750ff110c7edbd898702fe81bf9a004a43d8de5b8d6c6 for 0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9>
+[2026-12-28 18:04:41.75] Fetched new slot: <EVM.Query: fetch slot 0x4 for 0x851356ae760d987E095750cCeb3bC6014560891C>
+[2026-12-28 18:04:41.75] Fetched new slot: <EVM.Query: fetch slot 0x5 for 0x851356ae760d987E095750cCeb3bC6014560891C>
+[2026-12-28 18:04:41.75] Fetched new slot: <EVM.Query: fetch slot 0x3 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.75] Fetched new slot: <EVM.Query: fetch slot 0x4 for 0x70e0bA845a1A0F2DA3359C97E0285013525FFC49>
+[2026-12-28 18:04:41.75] Fetched new slot: <EVM.Query: fetch slot 0x49591e9c33d7a149f5774cf851fbfe81d6596ff3b91b427fdf19dbf04fc4fdfe for 0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9>
+[2026-12-28 18:04:41.76] Fetched new slot: <EVM.Query: fetch slot 0x2 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.76] Fetched new slot: <EVM.Query: fetch slot 0x9b779b17422d0df92223018b32b4d1fa46e071723d6817e2486d003becc55f00 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.76] Fetched new slot: <EVM.Query: fetch slot 0x2fcc0ff75cf3864be3c9a23112b30aa3bfb26596e5ef57397e3ef212a65f5003 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.76] Fetched new slot: <EVM.Query: fetch slot 0xcc69885fda6bcc1a4ace058b4a62bf5e179ea78fd58a1ccd71c22cc9b6887934 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.76] Fetched new slot: <EVM.Query: fetch slot 0x3 for 0x851356ae760d987E095750cCeb3bC6014560891C>
+[2026-12-28 18:04:41.76] Fetched new slot: <EVM.Query: fetch slot 0x9ee70fd7db46eabf55f7b8674f2fb98aa8d05ea7cc70f9d2df2c0851dfbb31ea for 0x851356ae760d987E095750cCeb3bC6014560891C>
+[2026-12-28 18:04:41.76] Fetched new slot: <EVM.Query: fetch slot 0x6 for 0x851356ae760d987E095750cCeb3bC6014560891C>
+[2026-12-28 18:04:41.77] Fetched new slot: <EVM.Query: fetch slot 0xd9d16d34ffb15ba3a3d852f0d403e2ce1d691fb54de27ac87cd2f993f3ec3314 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.78] Fetched new slot: <EVM.Query: fetch slot 0xd9d16d34ffb15ba3a3d852f0d403e2ce1d691fb54de27ac87cd2f993f3ec330f for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.78] Fetched new slot: <EVM.Query: fetch slot 0xd9d16d34ffb15ba3a3d852f0d403e2ce1d691fb54de27ac87cd2f993f3ec3310 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.78] Fetched new slot: <EVM.Query: fetch slot 0xd9d16d34ffb15ba3a3d852f0d403e2ce1d691fb54de27ac87cd2f993f3ec3311 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.78] Fetched new slot: <EVM.Query: fetch slot 0xd9d16d34ffb15ba3a3d852f0d403e2ce1d691fb54de27ac87cd2f993f3ec3312 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.78] Fetched new slot: <EVM.Query: fetch slot 0xa1d47ef1a6916dfbe65888f77739da164feb3a9a6afc95ee57e8b3e85ea5e955 for 0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9>
+[2026-12-28 18:04:41.78] Fetched new slot: <EVM.Query: fetch slot 0xd9d16d34ffb15ba3a3d852f0d403e2ce1d691fb54de27ac87cd2f993f3ec3313 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.78] Fetched new slot: <EVM.Query: fetch slot 0x812607d0d1176775253a51238b13ba5e68c553ac0f1036437997d6ac26d40b80 for 0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9>
+[2026-12-28 18:04:41.78] Fetched new slot: <EVM.Query: fetch slot 0x7dfe757ecd65cbd7922a9c0161e935dd7fdbcc0e999689c7d31633896b1fc60b for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.79] Fetched new slot: <EVM.Query: fetch slot 0x7dfe757ecd65cbd7922a9c0161e935dd7fdbcc0e999689c7d31633896b1fc60c for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.79] Fetched new slot: <EVM.Query: fetch slot 0x7dfe757ecd65cbd7922a9c0161e935dd7fdbcc0e999689c7d31633896b1fc60d for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.79] Fetched new slot: <EVM.Query: fetch slot 0x7dfe757ecd65cbd7922a9c0161e935dd7fdbcc0e999689c7d31633896b1fc60e for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.79] Fetched new slot: <EVM.Query: fetch slot 0x7dfe757ecd65cbd7922a9c0161e935dd7fdbcc0e999689c7d31633896b1fc60f for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.79] Fetched new slot: <EVM.Query: fetch slot 0x7dfe757ecd65cbd7922a9c0161e935dd7fdbcc0e999689c7d31633896b1fc610 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.81] Fetched new slot: <EVM.Query: fetch slot 0x6 for 0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9>
+[2026-12-28 18:04:41.81] Fetched new slot: <EVM.Query: fetch slot 0xa for 0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9>
+[2026-12-28 18:04:41.81] Fetched new slot: <EVM.Query: fetch slot 0xb756657268b3ec056b1bcb84aa399053323b41eaefe57eb2618c3749019594e5 for 0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9>
+[2026-12-28 18:04:41.81] Fetched new slot: <EVM.Query: fetch slot 0xf23f2a6fa8fc12c5073dbd1127eb3de4056f006b8d4e91ce8b6c36985ca3bd6d for 0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0x7be6b3db8633a1aebd8d2291f07332e7c96decdab73f5ba3d4a7a589ac264dfb for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0x5 for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0xcc69885fda6bcc1a4ace058b4a62bf5e179ea78fd58a1ccd71c22cc9b688792f for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0x36b6384b5eca791c62761152d0c79bb0604c104a5fb6f4eb0703f3154bb3db0 for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0x80403767cfcdb945918413a00507730f01c11ef35505047f849770e3b22603b8 for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0xcc69885fda6bcc1a4ace058b4a62bf5e179ea78fd58a1ccd71c22cc9b6887930 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0xcc69885fda6bcc1a4ace058b4a62bf5e179ea78fd58a1ccd71c22cc9b6887931 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0xcc69885fda6bcc1a4ace058b4a62bf5e179ea78fd58a1ccd71c22cc9b6887932 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0x80403767cfcdb945918413a00507730f01c11ef35505047f849770e3b22603b9 for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0xcc69885fda6bcc1a4ace058b4a62bf5e179ea78fd58a1ccd71c22cc9b6887933 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0x8e99b45f368ec50fc55c1c97f34b31d0520b35f726c92a2d494ac2f7c45a566e for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0x3b818c79505ec0fe76d8626058c522dabbca00ed9537ca7839d52b17ef6e2c75 for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0x3b818c79505ec0fe76d8626058c522dabbca00ed9537ca7839d52b17ef6e2c76 for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0x7be6b3db8633a1aebd8d2291f07332e7c96decdab73f5ba3d4a7a589ac264dfc for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0x5302750d0b62dc7d1967abb2a61caab0c18d812c3761ee292be690a8a7dc40ac for 0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0x1c4f499cc9523c29fec6edfca3d6636480abd7ab0451cc06fb85758fe9b488 for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0xeff8c27acd2d6304fb0ebd18c959611eec61cb1f4d631054ac47c7bb5c0045e3 for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0xeff8c27acd2d6304fb0ebd18c959611eec61cb1f4d631054ac47c7bb5c0045e4 for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0xc61a63ce59c3ad66ad67bec43d56a51bc50b11fd2331f77a0b90f70ece5cc046 for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0xc61a63ce59c3ad66ad67bec43d56a51bc50b11fd2331f77a0b90f70ece5cc047 for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0x1c4f499cc9523c29fec6edfca3d6636480abd7ab0451cc06fb85758fe9b489 for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.82] Fetched new slot: <EVM.Query: fetch slot 0x2 for 0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9>
+[2026-12-28 18:04:41.83] Fetched new slot: <EVM.Query: fetch slot 0x78f0eadf666580f042a3ca4bde1683b61c77f4e998f4356949a464c0ebc95a17 for 0x851356ae760d987E095750cCeb3bC6014560891C>
+[2026-12-28 18:04:41.85] Fetched new slot: <EVM.Query: fetch slot 0xedc95719e9a3b28dd8e80877cb5880a9be7de1a13fc8b05e7999683b6b567643 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.85] Fetched new slot: <EVM.Query: fetch slot 0xedc95719e9a3b28dd8e80877cb5880a9be7de1a13fc8b05e7999683b6b567644 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.85] Fetched new slot: <EVM.Query: fetch slot 0xedc95719e9a3b28dd8e80877cb5880a9be7de1a13fc8b05e7999683b6b567645 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.85] Fetched new slot: <EVM.Query: fetch slot 0xedc95719e9a3b28dd8e80877cb5880a9be7de1a13fc8b05e7999683b6b567646 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.85] Fetched new slot: <EVM.Query: fetch slot 0xedc95719e9a3b28dd8e80877cb5880a9be7de1a13fc8b05e7999683b6b567647 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.86] Fetched new slot: <EVM.Query: fetch slot 0xedc95719e9a3b28dd8e80877cb5880a9be7de1a13fc8b05e7999683b6b567648 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.86] Fetched new slot: <EVM.Query: fetch slot 0xe2689cd4a84e23ad2f564004f1c9013e9589d260bde6380aba3ca7e09e4df40c for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.86] Fetched new slot: <EVM.Query: fetch slot 0xe2689cd4a84e23ad2f564004f1c9013e9589d260bde6380aba3ca7e09e4df40d for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.86] Fetched new slot: <EVM.Query: fetch slot 0xe2689cd4a84e23ad2f564004f1c9013e9589d260bde6380aba3ca7e09e4df40e for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.86] Fetched new slot: <EVM.Query: fetch slot 0xe2689cd4a84e23ad2f564004f1c9013e9589d260bde6380aba3ca7e09e4df40f for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.86] Fetched new slot: <EVM.Query: fetch slot 0xe2689cd4a84e23ad2f564004f1c9013e9589d260bde6380aba3ca7e09e4df410 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.86] Fetched new slot: <EVM.Query: fetch slot 0xe2689cd4a84e23ad2f564004f1c9013e9589d260bde6380aba3ca7e09e4df411 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.88] Fetched new slot: <EVM.Query: fetch slot 0x8f331abe73332f95a25873e8b430885974c0409691f89d643119a11623a7924a for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.88] Fetched new slot: <EVM.Query: fetch slot 0x8f331abe73332f95a25873e8b430885974c0409691f89d643119a11623a7924b for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.88] Fetched new slot: <EVM.Query: fetch slot 0x8f331abe73332f95a25873e8b430885974c0409691f89d643119a11623a7924c for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.88] Fetched new slot: <EVM.Query: fetch slot 0x8f331abe73332f95a25873e8b430885974c0409691f89d643119a11623a7924d for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.88] Fetched new slot: <EVM.Query: fetch slot 0x8f331abe73332f95a25873e8b430885974c0409691f89d643119a11623a7924e for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.88] Fetched new slot: <EVM.Query: fetch slot 0x8f331abe73332f95a25873e8b430885974c0409691f89d643119a11623a7924f for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.88] Fetched new slot: <EVM.Query: fetch slot 0xdb302bf24b1ad5f23949da8e6b05747dc699499a995361a7bf40ec7204696d6f for 0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9>
+[2026-12-28 18:04:41.88] Fetched new slot: <EVM.Query: fetch slot 0xc7029231a4feed1fa4e9dc02d71c8cbe4611f4af70ec53f1e121eea7949986c5 for 0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9>
+[2026-12-28 18:04:41.88] Fetched new slot: <EVM.Query: fetch slot 0xbd56ef6f856e489478628296c3705307011317f2b3a4879928793cb59f1ecb0a for 0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9>
+[2026-12-28 18:04:41.88] Fetched new slot: <EVM.Query: fetch slot 0xd945e738bdf10b612c787882c7464421900d3e14b53f4900427f145d13ffd1bc for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.88] Fetched new slot: <EVM.Query: fetch slot 0x6025471de9841f40a6bc9082c528d0fd50a02814676663b95f2eb00d7b7b4a52 for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.89] Fetched new slot: <EVM.Query: fetch slot 0x6025471de9841f40a6bc9082c528d0fd50a02814676663b95f2eb00d7b7b4a53 for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.89] Fetched new slot: <EVM.Query: fetch slot 0xc6717c9fe2940009becacd2d50cbbd40197290a45f6786c16fa8dfdc73fde861 for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.89] Fetched new slot: <EVM.Query: fetch slot 0xc6717c9fe2940009becacd2d50cbbd40197290a45f6786c16fa8dfdc73fde862 for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.89] Fetched new slot: <EVM.Query: fetch slot 0xd945e738bdf10b612c787882c7464421900d3e14b53f4900427f145d13ffd1bd for 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0>
+[2026-12-28 18:04:41.89] Fetched new slot: <EVM.Query: fetch slot 0xdc686ec4a0ff239c70e7c7c36e8f853eced3bc8618f48d2b816da2a74311237e for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.89] Fetched new slot: <EVM.Query: fetch slot 0xdc686ec4a0ff239c70e7c7c36e8f853eced3bc8618f48d2b816da2a74311237f for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.89] Fetched new slot: <EVM.Query: fetch slot 0xdc686ec4a0ff239c70e7c7c36e8f853eced3bc8618f48d2b816da2a743112380 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.89] Fetched new slot: <EVM.Query: fetch slot 0xdc686ec4a0ff239c70e7c7c36e8f853eced3bc8618f48d2b816da2a743112381 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.89] Fetched new slot: <EVM.Query: fetch slot 0xdc686ec4a0ff239c70e7c7c36e8f853eced3bc8618f48d2b816da2a743112382 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.89] Fetched new slot: <EVM.Query: fetch slot 0xdc686ec4a0ff239c70e7c7c36e8f853eced3bc8618f48d2b816da2a743112383 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:41.89] [Worker 1] New coverage: 10291 instr, 7 contracts, 1 seqs in corpus (ghostMispriced)
+[2026-12-28 18:04:41.91] [Worker 0] New coverage: 10337 instr, 7 contracts, 2 seqs in corpus (cancel)
+[2026-12-28 18:04:42.07] Fetched new slot: <EVM.Query: fetch slot 0x4db623e5c4870b62d3fc9b4e8f893a1a77627d75ab45d9ff7e56ba19564af99b for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:42.07] Fetched new slot: <EVM.Query: fetch slot 0x4db623e5c4870b62d3fc9b4e8f893a1a77627d75ab45d9ff7e56ba19564af99c for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:42.08] Fetched new slot: <EVM.Query: fetch slot 0x4db623e5c4870b62d3fc9b4e8f893a1a77627d75ab45d9ff7e56ba19564af99d for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:42.08] Fetched new slot: <EVM.Query: fetch slot 0x4db623e5c4870b62d3fc9b4e8f893a1a77627d75ab45d9ff7e56ba19564af99e for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:42.08] Fetched new slot: <EVM.Query: fetch slot 0x4db623e5c4870b62d3fc9b4e8f893a1a77627d75ab45d9ff7e56ba19564af99f for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:42.08] Fetched new slot: <EVM.Query: fetch slot 0x4db623e5c4870b62d3fc9b4e8f893a1a77627d75ab45d9ff7e56ba19564af9a0 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:42.70] [Worker 1] New coverage: 10357 instr, 7 contracts, 3 seqs in corpus (ghostApprovedWithoutPrice)
+[2026-12-28 18:04:43.04] [Worker 1] New coverage: 10362 instr, 7 contracts, 4 seqs in corpus (governanceReset)
+[2026-12-28 18:04:43.99] Fetched new slot: <EVM.Query: fetch slot 0x74a5fbcb419ab7dbacbb2c92a4e163730f0da5c72b911deecf4f05a6b327d0a4 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:43.99] Fetched new slot: <EVM.Query: fetch slot 0x74a5fbcb419ab7dbacbb2c92a4e163730f0da5c72b911deecf4f05a6b327d0a5 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:43.99] Fetched new slot: <EVM.Query: fetch slot 0x74a5fbcb419ab7dbacbb2c92a4e163730f0da5c72b911deecf4f05a6b327d0a6 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:43.99] Fetched new slot: <EVM.Query: fetch slot 0x74a5fbcb419ab7dbacbb2c92a4e163730f0da5c72b911deecf4f05a6b327d0a7 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:43.99] Fetched new slot: <EVM.Query: fetch slot 0x74a5fbcb419ab7dbacbb2c92a4e163730f0da5c72b911deecf4f05a6b327d0a8 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:43.99] Fetched new slot: <EVM.Query: fetch slot 0x74a5fbcb419ab7dbacbb2c92a4e163730f0da5c72b911deecf4f05a6b327d0a9 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:44.27] [Worker 1] New coverage: 10396 instr, 7 contracts, 5 seqs in corpus (ghostApprovedWithoutPrice)
+[2026-12-28 18:04:44.75] [status] tests: 0/7, fuzzing: 2600/50000, values: [], cov: 10396, corpus: 5, gas/s: 7512298432
+[2026-12-28 18:04:44.96] [Worker 0] New coverage: 10399 instr, 7 contracts, 6 seqs in corpus (claim)
+[2026-12-28 18:04:46.21] Fetched new slot: <EVM.Query: fetch slot 0x7 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:46.21] Fetched new slot: <EVM.Query: fetch slot 0x6 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:46.21] Fetched new slot: <EVM.Query: fetch slot 0x5 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:46.21] Fetched new slot: <EVM.Query: fetch slot 0xc0ca21276fecff98bd39de04ee54cf5dcf5e4407b30ec8b06fa14852dece5633 for 0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9>
+[2026-12-28 18:04:46.21] Fetched new slot: <EVM.Query: fetch slot 0x2 for 0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9>
+[2026-12-28 18:04:46.22] [Worker 0] New coverage: 11424 instr, 7 contracts, 7 seqs in corpus (approve)
+[2026-12-28 18:04:47.75] [status] tests: 0/7, fuzzing: 5400/50000, values: [], cov: 11424, corpus: 7, gas/s: 8739798269
+[2026-12-28 18:04:50.41] Fetched new slot: <EVM.Query: fetch slot 0x2a32391a76c35a36352b711f9152c0d0a340cd686850c8ef25fbb11c71b89e7b for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:50.41] Fetched new slot: <EVM.Query: fetch slot 0x2a32391a76c35a36352b711f9152c0d0a340cd686850c8ef25fbb11c71b89e7c for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:50.42] Fetched new slot: <EVM.Query: fetch slot 0x2a32391a76c35a36352b711f9152c0d0a340cd686850c8ef25fbb11c71b89e7d for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:50.42] Fetched new slot: <EVM.Query: fetch slot 0x2a32391a76c35a36352b711f9152c0d0a340cd686850c8ef25fbb11c71b89e7e for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:50.42] Fetched new slot: <EVM.Query: fetch slot 0x2a32391a76c35a36352b711f9152c0d0a340cd686850c8ef25fbb11c71b89e7f for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:50.42] Fetched new slot: <EVM.Query: fetch slot 0x2a32391a76c35a36352b711f9152c0d0a340cd686850c8ef25fbb11c71b89e80 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:04:50.75] [status] tests: 0/7, fuzzing: 8200/50000, values: [], cov: 11424, corpus: 7, gas/s: 8615382884
+[2026-12-28 18:04:53.76] [status] tests: 0/7, fuzzing: 10960/50000, values: [], cov: 11424, corpus: 7, gas/s: 8658659664
+[2026-12-28 18:04:56.76] [status] tests: 0/7, fuzzing: 13720/50000, values: [], cov: 11424, corpus: 7, gas/s: 8778208325
+[2026-12-28 18:04:59.76] [status] tests: 0/7, fuzzing: 16440/50000, values: [], cov: 11424, corpus: 7, gas/s: 8319100175
+[2026-12-28 18:05:02.77] [status] tests: 0/7, fuzzing: 19200/50000, values: [], cov: 11424, corpus: 7, gas/s: 8749724486
+[2026-12-28 18:05:05.77] [status] tests: 0/7, fuzzing: 21920/50000, values: [], cov: 11424, corpus: 7, gas/s: 8718571364
+[2026-12-28 18:05:06.48] Fetched new slot: <EVM.Query: fetch slot 0xa1d47ef1a6916dfbe65888f77739da164feb3a9a6afc95ee57e8b3e85ea5e955 for 0xf5059a5D33d5853360D16C683c16e67980206f36>
+[2026-12-28 18:05:06.48] [Worker 1] New coverage: 11891 instr, 7 contracts, 8 seqs in corpus (claim)
+[2026-12-28 18:05:08.77] [status] tests: 0/7, fuzzing: 24800/50000, values: [], cov: 11891, corpus: 8, gas/s: 9196404280
+[2026-12-28 18:05:11.77] [status] tests: 0/7, fuzzing: 27480/50000, values: [], cov: 11891, corpus: 8, gas/s: 8499631620
+[2026-12-28 18:05:14.78] [status] tests: 0/7, fuzzing: 30320/50000, values: [], cov: 11891, corpus: 8, gas/s: 9186287830
+[2026-12-28 18:05:16.59] Fetched new slot: <EVM.Query: fetch slot 0xfc80cd5fe514767bc6e66ec558e68a5429ea70b50fa6caa3b53fc9278e918632 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.59] Fetched new slot: <EVM.Query: fetch slot 0xfc80cd5fe514767bc6e66ec558e68a5429ea70b50fa6caa3b53fc9278e918633 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.59] Fetched new slot: <EVM.Query: fetch slot 0xfc80cd5fe514767bc6e66ec558e68a5429ea70b50fa6caa3b53fc9278e918634 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.59] Fetched new slot: <EVM.Query: fetch slot 0xfc80cd5fe514767bc6e66ec558e68a5429ea70b50fa6caa3b53fc9278e918635 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.59] Fetched new slot: <EVM.Query: fetch slot 0xfc80cd5fe514767bc6e66ec558e68a5429ea70b50fa6caa3b53fc9278e918636 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.59] Fetched new slot: <EVM.Query: fetch slot 0xfc80cd5fe514767bc6e66ec558e68a5429ea70b50fa6caa3b53fc9278e918637 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.60] Fetched new slot: <EVM.Query: fetch slot 0x23bf72df16f8335be9a3eddfb5ef1c739b12847d13a384ec83f578699d38eb89 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.60] Fetched new slot: <EVM.Query: fetch slot 0x23bf72df16f8335be9a3eddfb5ef1c739b12847d13a384ec83f578699d38eb8a for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.60] Fetched new slot: <EVM.Query: fetch slot 0x23bf72df16f8335be9a3eddfb5ef1c739b12847d13a384ec83f578699d38eb8b for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.60] Fetched new slot: <EVM.Query: fetch slot 0x23bf72df16f8335be9a3eddfb5ef1c739b12847d13a384ec83f578699d38eb8c for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.60] Fetched new slot: <EVM.Query: fetch slot 0x23bf72df16f8335be9a3eddfb5ef1c739b12847d13a384ec83f578699d38eb8d for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.60] Fetched new slot: <EVM.Query: fetch slot 0x23bf72df16f8335be9a3eddfb5ef1c739b12847d13a384ec83f578699d38eb8e for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.60] Fetched new slot: <EVM.Query: fetch slot 0x86b3fa87ee245373978e0d2d334dbde866c9b8b039036b87c5eb2fd89bcb6bab for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.60] Fetched new slot: <EVM.Query: fetch slot 0x86b3fa87ee245373978e0d2d334dbde866c9b8b039036b87c5eb2fd89bcb6bac for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.61] Fetched new slot: <EVM.Query: fetch slot 0x86b3fa87ee245373978e0d2d334dbde866c9b8b039036b87c5eb2fd89bcb6bad for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.61] Fetched new slot: <EVM.Query: fetch slot 0x86b3fa87ee245373978e0d2d334dbde866c9b8b039036b87c5eb2fd89bcb6bae for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.61] Fetched new slot: <EVM.Query: fetch slot 0x86b3fa87ee245373978e0d2d334dbde866c9b8b039036b87c5eb2fd89bcb6baf for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.61] Fetched new slot: <EVM.Query: fetch slot 0x86b3fa87ee245373978e0d2d334dbde866c9b8b039036b87c5eb2fd89bcb6bb0 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.62] Fetched new slot: <EVM.Query: fetch slot 0x57aaafa65c4e563d39fff90096a5fa76d42117f53d87ef870784e64d63a8a16b for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.62] Fetched new slot: <EVM.Query: fetch slot 0x57aaafa65c4e563d39fff90096a5fa76d42117f53d87ef870784e64d63a8a16c for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.62] Fetched new slot: <EVM.Query: fetch slot 0x57aaafa65c4e563d39fff90096a5fa76d42117f53d87ef870784e64d63a8a16d for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.62] Fetched new slot: <EVM.Query: fetch slot 0x57aaafa65c4e563d39fff90096a5fa76d42117f53d87ef870784e64d63a8a16e for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.62] Fetched new slot: <EVM.Query: fetch slot 0x57aaafa65c4e563d39fff90096a5fa76d42117f53d87ef870784e64d63a8a16f for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:16.62] Fetched new slot: <EVM.Query: fetch slot 0x57aaafa65c4e563d39fff90096a5fa76d42117f53d87ef870784e64d63a8a170 for 0x95401dc811bb5740090279Ba06cfA8fcF6113778>
+[2026-12-28 18:05:17.78] [status] tests: 0/7, fuzzing: 33000/50000, values: [], cov: 11891, corpus: 8, gas/s: 8637749619
+[2026-12-28 18:05:20.60] Fetched new slot: <EVM.Query: fetch slot 0xdb302bf24b1ad5f23949da8e6b05747dc699499a995361a7bf40ec7204696d6f for 0xf5059a5D33d5853360D16C683c16e67980206f36>
+[2026-12-28 18:05:20.78] [status] tests: 0/7, fuzzing: 35760/50000, values: [], cov: 11891, corpus: 8, gas/s: 8802730589
+[2026-12-28 18:05:23.79] [status] tests: 0/7, fuzzing: 38400/50000, values: [], cov: 11891, corpus: 8, gas/s: 8399720190
+[2026-12-28 18:05:26.79] [status] tests: 0/7, fuzzing: 41400/50000, values: [], cov: 11891, corpus: 8, gas/s: 9464090632
+[2026-12-28 18:05:29.79] [status] tests: 0/7, fuzzing: 44280/50000, values: [], cov: 11891, corpus: 8, gas/s: 9161913733
+[2026-12-28 18:05:32.79] [status] tests: 0/7, fuzzing: 47240/50000, values: [], cov: 11891, corpus: 8, gas/s: 9271160508
+[2026-12-28 18:05:35.65] [Worker 0] Test limit reached. Stopping.
+[2026-12-28 18:05:35.69] [Worker 1] Test limit reached. Stopping.
+[2026-12-28 18:05:35.69] [status] tests: 0/7, fuzzing: 50000/50000, values: [], cov: 11891, corpus: 8, gas/s: 8672286360
+echidna_ECH_02_escrow_equals_pending: passing
+echidna_ECH_04_no_approval_without_price: passing
+echidna_ECH_06_stored_nav_within_bounds: passing
+echidna_ECH_05_payout_priced_at_nav: passing
+echidna_ECH_03_paid_at_most_once: passing
+echidna_ECH_01_cash_covers_reserved: passing
+echidna_ECH_07_bridge_escrow_matches_locked: passing
+
+Unique instructions: 11891
+Unique codehashes: 7
+Corpus size: 8
+Seed: 21057
+Total calls: 50000
+
+
+================ summary ================
+PASS  crosschain

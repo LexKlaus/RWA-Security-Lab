@@ -4,7 +4,7 @@ SHELL := /bin/bash
 COMPOSE := docker compose
 
 .PHONY: help bootstrap test test-contracts test-python test-docker threat-model diagrams up down smoke e2e-phase2 \
-	e2e-phase3 mutation storage-layout approval-fixture smt db-migrate por-report por-fixture security clean
+	e2e-phase3 mutation storage-layout approval-fixture smt e2e-phase4 echidna bridge-fixture db-migrate por-report por-fixture security clean
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-16s %s\n",$$1,$$2}'
@@ -44,7 +44,7 @@ smoke: ## End-to-end environment smoke test (stack must be up)
 e2e-phase2: ## Phase 2 end-to-end run on the local Anvil node (stack must be up; needs Foundry and uv on the host)
 	infrastructure/scripts/phase2-e2e.sh
 
-mutation: ## Switch off each key Phase 2 and 3 control in turn and confirm the Solidity tests fail
+mutation: ## Switch off each key Phase 2-4 control in turn and confirm the Solidity tests fail
 	infrastructure/scripts/mutation-check.sh
 
 db-migrate: ## Apply database migrations and load the fictional seed data (stack must be up)
@@ -75,6 +75,15 @@ approval-fixture: ## Regenerate the Python->Solidity M-of-N approval fixture
 
 smt: ## Bounded formal check (solc SMTChecker CHC on ApprovalQuorum and RWAToken; needs z3 on PATH; slow)
 	infrastructure/scripts/smt-check.sh
+
+e2e-phase4: ## Phase 4 two-chain run (Anvil A on 8545 and B on 8546; needs Foundry and uv on the host)
+	infrastructure/scripts/phase4-e2e.sh
+
+echidna: ## Echidna fork-mode fuzzing of the redemption queue (run e2e-phase4 first; needs echidna 2.4.0 and solc 0.8.39)
+	infrastructure/scripts/echidna-check.sh
+
+bridge-fixture: ## Regenerate the Python->Solidity bridge message fixture
+	cd backend && uv run python -m app.tools.bridge_fixture
 
 clean: ## Cleanup: remove containers, volumes, lab images and build artefacts (keeps .env)
 	-$(COMPOSE) --profile crosschain down -v --remove-orphans

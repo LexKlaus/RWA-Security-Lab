@@ -1,6 +1,6 @@
 # Progress - RWA Security Lab
 
-Last updated: 2026-12-21 (Phase 3: Modules 04 and 05). Rules: only executed tests are reported; raw outputs are linked.
+Last updated: 2026-12-28 (Phase 4: Modules 06, 07 and 08). Rules: only executed tests are reported; raw outputs are linked.
 
 ## 1. Phase status
 
@@ -8,8 +8,8 @@ Last updated: 2026-12-21 (Phase 3: Modules 04 and 05). Rules: only executed test
 |---|---|
 | 1 Architecture and foundation | **Complete**. Merged as PR 1; CI green on GitHub |
 | 2 Asset tokenization and identity | **Complete**. Merged as PR 3; CI green (exit criteria AC-01, AC-03, see §3b) |
-| 3 Signing and governance | **Implemented and tested in the sandbox; in review** (exit criteria AC-02, AC-04 and the on-chain part of AC-09 met, see §3c) |
-| 4 Asset lifecycle | Not started |
+| 3 Signing and governance | **Complete**. Merged as PR 4 after a passing run on Lex's Windows machine (exit criteria AC-02, AC-04 and the on-chain part of AC-09, see §3c) |
+| 4 Asset lifecycle | **Implemented; tested in the sandbox and on Lex's Windows machine; in review** (exit criteria AC-05, AC-06, AC-07 met, see §3d) |
 | 5 Application security | Not started |
 | 6 Monitoring and assessment | Not started |
 
@@ -223,6 +223,84 @@ Echidna (Phase 4); CI on GitHub runs on the pull request.
 7. **SMTChecker through forge did not work**: `model_checker.contracts` with project-relative paths gave "Requested
    source does not exist". The check now calls solc directly (`infrastructure/scripts/smt-check.sh`).
 
+## 3d. Phase 4: Modules 06 (oracle), 07 (vault and redemption) and 08 (cross-chain settlement) (2026-12-28)
+
+### What was built
+
+| Area | Output |
+|---|---|
+| Contracts | `NavOracle` (sequence, freshness, bounds, deviation circuit breaker, explicit decimals via `Decimals`, non-reverting `tryPrice` safe state, governed reset with a confirmed NAV); `RedemptionQueue` (ERC-7540-style request/approve/claim with escrow, unique ids, cash reservation, daily cap, round-down payout); `TreasuryVault` (ERC-4626 with a decimals offset) and a naive vault for the donation attack; `LabCash` (fictional tokenized cash); `BridgeEndpoint` (lock or burn mode, EIP-712 messages bound to both chains and endpoints, 2-of-3 attesters, replay set, per-message cap, pause), `BridgedRWAToken` (allow-listed representation on chain B), `HashTimeLockEscrow` (DvP leg per chain); `DeployLifecycle` script for both chains |
+| Off-chain (backend) | NAV publisher with second-source check and escalation; event-sourced redemption ledger; simulated bridge attesters (3 confirmations, two RPC sources, reorg re-check, sign once) and a keyless relayer; cross-chain supply reconciliation; DvP coordinator (timeout margin, reveal window); Python EIP-712 bridge encoding checked against Solidity |
+| Fuzzing | Foundry invariant suite INV-07..13 (redemption accounting and cross-chain conservation); Echidna 2.4.0 properties ECH-01..07 in fork mode against the deployed system (ADR-0013) |
+| Model and tools | `role-matrix.yaml` 0.4.0 extended to both chains (RBAC-SC-03: 26 functions x 20 actors); mutation check extended to MUT-36; two-chain end-to-end driver; Docker test runner stage `crosschain` (two Anvil nodes and Echidna inside the container) |
+| Docs | Module 06, 07, 08 READMEs (15 sections), three LinkedIn drafts, ADR-0013..0016, threat model 0.4.0 |
+| CI | Module 06-08 Python tests linted and run in the backend job (the contracts job runs the new Solidity suites) |
+
+### Test results (executed 2026-12-28, cloud sandbox)
+
+| Suite | Command | Result | Evidence |
+|---|---|---|---|
+| Solidity: unit, fuzz, invariants (64 x 32), role matrices, cross-language | `forge test` | **211 passed, 0 failed** (was 134; 77 new in 9 suites) | [forge-test.txt](docs/reports/phase-4-evidence/forge-test.txt) |
+| Lifecycle invariants INV-07..13 | part of the above | all 7 held, 2,048 calls, 0 reverts; sanity test confirms the handler pays, prices and bridges | same |
+| Role matrix on both chains (RBAC-SC-03) | part of the above | 26 privileged functions x 20 actors = **520 calls**, all as expected | same |
+| Mutation check (MUT-01..36) | `make mutation` | **36 of 36 mutants killed** (15 new) | [mutation-check.txt](docs/reports/phase-4-evidence/mutation-check.txt) |
+| Backend + Module 02-08 Python | `cd backend && uv run pytest` | **189 passed, 5 skipped** (the PostgreSQL tests; no database in this run; 40 new) | [pytest-backend.txt](docs/reports/phase-4-evidence/pytest-backend.txt) |
+| Module 01, Module 05 model tests, repository hygiene | `uv run pytest` | **161 passed, 0 failed** (was 135) | [pytest-repo.txt](docs/reports/phase-4-evidence/pytest-repo.txt) |
+| Threat-model drift + rules | `python -m tmtool check` | valid, no drift | - |
+| Phase 4 two-chain end-to-end on two local Anvil nodes | `make e2e-phase4` | **12 passed, 0 failed** | [e2e-phase4.txt](docs/reports/phase-4-evidence/e2e-phase4.txt) |
+| Echidna 2.4.0, fork mode on the deployed redemption queue | `make echidna` | **7 of 7 properties hold**, 50,000 calls. ECH-07 (bridge escrow equals locked) only guards the deployed state: the harness has no bridge actions, so it cannot change during the run; bridge conservation is tested by INV-11..13 and E2E-P4-08..11. | [echidna.txt](docs/reports/phase-4-evidence/echidna.txt) |
+| Echidna sanity variant (expected failures) | harness with 3 extra properties, 5,000 calls | the fuzzer did pay claims, publish NAVs and reset the breaker (all 3 sanity properties falsified); ECH-01..07 still held | [echidna-sanity.txt](docs/reports/phase-4-evidence/echidna-sanity.txt) |
+| Docker test runner, `crosschain` stage, no network | `docker run --network none ... test-runner:0.2.0 crosschain` | E2E 12/12, Echidna 7/7 at 50,000 calls: **PASS** | [docker-crosschain.txt](docs/reports/phase-4-evidence/docker-crosschain.txt) |
+| Slither 0.11.6 | `slither . --filter-paths lib/ --fail-medium` | **0 High/Medium**; 24 Low/informational, triaged below | [slither.txt](docs/reports/phase-4-evidence/slither.txt) |
+| Semgrep 1.189.0 (6 project rules) | `semgrep scan --config .semgrep/ --error` | **0 findings** (230 tracked files); rule self-test SEC-SG-01 passes | [semgrep.txt](docs/reports/phase-4-evidence/semgrep.txt) |
+| Gitleaks 8.30.1 | `gitleaks git . --config .gitleaks.toml --redact` | **no leaks found** (16 commits) | [gitleaks.txt](docs/reports/phase-4-evidence/gitleaks.txt) |
+| `forge fmt --check`, `ruff check`, `ruff format --check` | contracts, backend, module tests | clean | - |
+
+Slither triage: `timestamp` (NAV staleness, redemption day, HTLC timeouts are hours to days; accepted), `assembly`
+and `low-level-calls` (unchanged from Phase 3), `costly-loop` (attester set edits, bounded by `MAX_ATTESTERS`),
+`missing-inheritance` (`IMintBurn` is a minimal interface the endpoint calls; tokens implement it structurally),
+`unindexed-event-address-parameters` (`PeerSet` is emitted once per endpoint).
+
+Control status changes (each backed by the evidence above): CTL-14, CTL-15, CTL-16, CTL-17, CTL-18, CTL-19, CTL-20,
+CTL-39 -> **implemented**; CTL-38 -> **partial** (attesters check depth and two RPC sources; alerting waits for
+Module 10). Risk effect: TM-024, TM-027, TM-030 and TM-031 reach their target residual rating (with TM-005, five of
+47 threats now at target); see [THREAT_MODEL.md](THREAT_MODEL.md) and the
+[risk register](docs/risk-assessments/risk-register.md).
+
+Exit criteria: **AC-05** (untrustworthy oracle data triggers protective controls: ORA-SC-*, NAV-PY-*, INV-10,
+ECH-04/06, E2E-P4-02, 04, 05, 06), **AC-06** (redemptions are not settled more than once: RED-SC-*, INV-07..09,
+ECH-01..05, RED-PY-*, E2E-P4-03, 07), **AC-07** (cross-chain settlement preserves accounting: BRG-SC-*, BRG-X-*,
+INV-11..13, XRC-PY-*, DVP-SC-*, E2E-P4-08..12).
+
+**On Lex's Windows machine (2026-12-28, commit e97b7c8):** `docker compose --profile tests run --rm --build tests`
+passed all four stages: contracts 211, tools 105, backend 194 (including the 5 PostgreSQL tests), crosschain E2E 12/12
+and Echidna 7/7 at 50,000 calls.
+
+**Not executed in Phase 4:** SMTChecker on the new contracts; the repository-hygiene tests, mutation check and static
+analysis ran only in the sandbox and CI (the sandbox test-runner image was built from a temporary Dockerfile copy adding
+the proxy CA; Lex's PC built the committed Dockerfile as-is).
+
+### Findings during Phase 4 (genuine, not staged)
+
+1. **Echidna could not deploy the lab contracts at all**: its EVM reports a fixed chain id, and every contract refuses
+   chains other than 31337/31338 (CTL-33). Rather than weaken the guard, Echidna fuzzes the deployed system in fork
+   mode (ADR-0013).
+2. **Our own vault documentation over-claimed**: with the decimals offset the victim is fully protected, but the
+   attacker loses only about half of the donated amount, not all of it (VLT-SC-02 now asserts the measured figure).
+3. **Governance delay versus oracle staleness**: the 2-day timelock is longer than the 1-day staleness window, so a
+   breaker reset with a NAV dated at proposal time could never succeed. The reset now dates the confirmed NAV at
+   execution (ADR-0014).
+4. **A reorg is invisible to a relayer that caches observations**; only re-checking the block hash at signing time
+   stops attesters signing a message that no longer exists (E2E-P4-10).
+5. **DvP safety is a timing policy**: DVP-SC-07 shows correct escrow contracts and a losing buyer when the timeouts are
+   in the wrong order; the coordinator's margin check is the control.
+6. **Echidna's clock starts on its own**: in fork mode the first NAV looked stale and the fuzzer never reached a
+   payout until the harness moved time to the deployed state. The sanity variant (expected failures) now proves the
+   fuzzer exercises payouts, NAV updates and breaker resets.
+7. **`forge fmt` broke a mutant**: reformatting moved a statement onto several lines, so MUT-22 no longer applied and
+   the script reported it (a second, identical check in the reset function made the first fix ambiguous too). The anchor
+   now includes the preceding line, and the full mutation run was repeated: 36 of 36 killed.
+
 ## 4. Outstanding tasks
 
 | Task | Phase |
@@ -230,14 +308,16 @@ Echidna (Phase 4); CI on GitHub runs on the pull request.
 | Export the threat model to OWASP Threat Dragon JSON | 2 |
 | Second-reviewer challenge of risk ratings | 2 |
 | Run Phase 2 on Lex's Windows machine (`docker compose up`, `make db-migrate`, end-to-end from Git Bash or WSL) | 2 (follow-up) |
-| Per-identity holding limit in `Compliance` (currently per wallet); not done in Phase 3 | 4 |
-| Run Phase 3 on Lex's Windows machine (`docker compose --profile tests run --rm --build tests`, then `make e2e-phase3` from Git Bash) | 3 (follow-up) |
+| Per-identity holding limit in `Compliance` (currently per wallet); not done in Phases 3-4 | 5 |
+| Bridge rate limit per period and an automated refund path for stuck messages | 6 or later |
+| SMTChecker on the Phase 4 contracts | 6 |
+| Echidna harness: add bridge actions so ECH-07 is exercised (today it only checks the deployed state) | 6 |
 | Monitor that consumes the security events and watches the timelock queue (CTL-29, CTL-41 rest) | 6 |
 | Scheduled role audit after every role change (cross-contract SoD is detective) | 6 |
 | Scheduled register sync with persisted event cursor (CTL-42 rest); UI disclaimers (CTL-34 rest) | 5-6 |
 | SBOM (CycloneDX) generation | 6 (earlier if a repository is available) |
-| Re-evaluate OpenZeppelin 5.7.0 vs npm `latest` tag (5.6.1) at each phase gate (2026-12-20: GitHub latest release still v5.7.0, npm `latest` 5.6.1, `next` 5.8.0-rc.0 - kept 5.7.0; 2026-12-21: npm dist-tags unchanged (`latest` 5.6.1, `dev` 5.7.0, `next` 5.8.0-rc.0) - kept 5.7.0) | every phase |
-| Foundry v1.11.0 is out (2026-12-20); stayed on v1.10.1 through Phase 3; decide with an ADR before Phase 4 | 4 |
+| Re-evaluate OpenZeppelin 5.7.0 vs npm `latest` tag (5.6.1) at each phase gate (2026-12-20: GitHub latest release still v5.7.0, npm `latest` 5.6.1, `next` 5.8.0-rc.0 - kept 5.7.0; 2026-12-21 and 2026-12-28: npm dist-tags unchanged (`latest` 5.6.1, `dev` 5.7.0, `next` 5.8.0-rc.0) - kept 5.7.0) | every phase |
+| Foundry v1.11.0: ADR-0013 keeps v1.10.1 through Phase 4; re-evaluate before Phase 5 | 5 |
 
 ## 5. Blockers and environment notes
 
@@ -276,6 +356,10 @@ Findings caught by the lab's own controls during Phase 1 (genuine, not staged):
 | 0010 | M-of-N approval quorum: EIP-712 `Operation`, per-requester nonces, sorted signers, requester/approver disjoint |
 | 0011 | Timelock governance and role model: `TimelockController` holds every admin role, quorum is sole proposer/canceller, open executor, independent pauser |
 | 0012 | Minimal upgradeability: only `ProgrammeConfig` is UUPS; core contracts immutable; storage-layout snapshot check |
+| 0013 | Phase 4 toolchain: stay on Foundry 1.10.1; Echidna 2.4.0 in fork mode against the deployed system (chain-id guard kept) |
+| 0014 | NAV oracle safe state: refuse bad updates, trip a breaker on large moves, non-reverting `tryPrice`, governed reset |
+| 0015 | Asynchronous redemption queue (ERC-7540 style) instead of instant vault redemption |
+| 0016 | Attested lock-and-mint bridge (2-of-3, EIP-712) and HTLC DvP with an off-chain timing policy |
 
 ## 7. Phase log
 
@@ -285,3 +369,5 @@ Findings caught by the lab's own controls during Phase 1 (genuine, not staged):
 | 2026-12-20 | 1 (fix) | Windows local setup: LF line endings, special-character database passwords, generic 503 on invalid settings, CTL-33 URL-guard bypass closed |
 | 2026-12-20 | 2 | Modules 02 and 03: reserve attestation and reserve-gated issuance, reconciliation, register of record, identity registry and compliance; 6 controls implemented, 3 partial |
 | 2026-12-21 | 3 | Modules 04 and 05: EIP-712 2-of-3 approval quorum, simulated HSM signer with content verification, timelock governance, separation of duties, pause, minimal upgradeability; 9 controls implemented (incl. CTL-37 completed), 2 partial |
+| 2026-12-28 | 3 | Merged as PR 4 after the full Docker test suite passed on Lex's Windows machine |
+| 2026-12-28 | 4 | Modules 06, 07 and 08: NAV oracle with circuit breaker, asynchronous redemption queue, ERC-4626 vault defence, attested two-chain bridge, HTLC DvP, Echidna; 8 controls implemented, 1 partial |

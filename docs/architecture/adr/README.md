@@ -16,3 +16,7 @@ Format: context, decision, consequences (lightweight MADR). Status is Accepted, 
 | [0010](ADR-0010-m-of-n-approval-quorum.md) | On-chain M-of-N approval quorum with EIP-712 operations | Accepted |
 | [0011](ADR-0011-timelock-governance-and-role-model.md) | Timelocked governance and the lab role model | Accepted |
 | [0012](ADR-0012-minimal-upgradeability.md) | Minimal upgradeability | Accepted |
+| [0013](ADR-0013-phase4-toolchain-and-echidna-fork-mode.md) | Phase 4 toolchain: stay on Foundry 1.10.1, Echidna in fork mode | Accepted |
+| [0014](ADR-0014-nav-oracle-safe-state.md) | NAV oracle: reject or trip, never guess | Accepted |
+| [0015](ADR-0015-async-redemption-queue.md) | Asynchronous redemption queue and a separate ERC-4626 vault | Accepted |
+| [0016](ADR-0016-bridge-and-dvp-design.md) | Cross-chain settlement: attested lock-and-mint and HTLC DvP | Accepted |

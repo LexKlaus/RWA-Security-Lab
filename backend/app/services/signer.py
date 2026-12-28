@@ -103,6 +103,21 @@ CATALOGUE: tuple[FunctionSpec, ...] = (
         ("bytes32", "termsHash"),
     ),
     _spec("ProgrammeConfig", "upgradeToAndCall", ("address", "newImplementation"), ("bytes", "data")),
+    # Phase 4 (Modules 06-08): governed changes the signers can decode and therefore verify.
+    _spec("NavOracle", "resetCircuitBreaker", ("uint256", "confirmedPrice18"), ("uint64", "asOf")),
+    _spec(
+        "NavOracle",
+        "setConfig",
+        ("uint256", "minPrice18"),
+        ("uint256", "maxPrice18"),
+        ("uint16", "maxDeviationBps"),
+        ("uint64", "maxStaleness"),
+    ),
+    _spec("RedemptionQueue", "setDailyCap", ("uint256", "newCap")),
+    _spec("BridgeEndpoint", "setAttester", ("address", "attester"), ("bool", "active")),
+    _spec("BridgeEndpoint", "setThreshold", ("uint256", "newThreshold")),
+    _spec("BridgeEndpoint", "setMaxPerMessage", ("uint256", "newMax")),
+    _spec("BridgeEndpoint", "unpause"),
 )
 _BY_SELECTOR: dict[tuple[str, bytes], FunctionSpec] = {(s.contract, s.selector): s for s in CATALOGUE}
 SPECS: dict[str, FunctionSpec] = {s.key: s for s in CATALOGUE}

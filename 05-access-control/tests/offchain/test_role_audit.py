@@ -25,6 +25,15 @@ ACCOUNTS = {
     "auditor": addr(36),
     "oracle_operator": addr(37),
     "deployer": addr(99),
+    # Phase 4 slots (Modules 06-08)
+    "settler": addr(40),
+    "cash_agent": addr(41),
+    "attesters": [addr(42), addr(43), addr(44)],
+    "redemption_queue": addr(110),
+    "endpoint_b": addr(120),
+    "b_timelock": addr(121),
+    "b_quorum": addr(122),
+    "chain_b_compliance": addr(45),
     # contract slots present in this deployment
     "RWAToken": addr(100),
     "Compliance": addr(101),
@@ -33,6 +42,14 @@ ACCOUNTS = {
     "ReserveVerification": addr(104),
     "ProgrammeConfig": addr(105),
     "TimelockController": addr(1),
+    "NavOracle": addr(106),
+    "LabCash": addr(107),
+    "RedemptionQueue": addr(110),
+    "BridgeEndpoint": addr(108),
+    "ChainB.BridgeEndpoint": addr(120),
+    "ChainB.BridgedRWAToken": addr(123),
+    "ChainB.LabCash": addr(124),
+    "ChainB.TimelockController": addr(121),
 }
 
 
