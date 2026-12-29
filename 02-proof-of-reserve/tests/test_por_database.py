@@ -14,9 +14,11 @@ import pytest
 psycopg = pytest.importorskip("psycopg")
 
 from app.config import _check_local_db_url  # noqa: E402
-from app.db.migrate import apply_migrations, seed  # noqa: E402
+from app.crypto.fieldenc import FieldCipher  # noqa: E402
+from app.db.migrate import apply_migrations, migration_files, seed  # noqa: E402
 
 URL = os.environ.get("LAB_TEST_DATABASE_URL", "")
+CIPHER = FieldCipher({1: b"k" * 32}, 1)  # throwaway key: the seed stores personal data encrypted (Phase 5)
 pytestmark = pytest.mark.skipif(not URL, reason="LAB_TEST_DATABASE_URL not set (no local PostgreSQL)")
 
 
@@ -35,15 +37,17 @@ def conn():
 
 
 def test_POR_DB_01_migrations_apply_once(conn):
-    assert apply_migrations(conn) == ["0001_phase2_reserves_identity.sql"]
+    applied = apply_migrations(conn)
+    assert applied == [f.name for f in migration_files()]
+    assert applied[0] == "0001_phase2_reserves_identity.sql"
     assert apply_migrations(conn) == []
 
 
 def test_POR_DB_02_seed_is_fictional_and_idempotent(conn):
     apply_migrations(conn)
-    first = seed(conn)
+    first = seed(conn, CIPHER)
     assert first == {"assets": 6, "custody_book": 5, "investors": 4}
-    assert seed(conn) == first
+    assert seed(conn, CIPHER) == first
     codes = [r[0] for r in conn.execute("SELECT code FROM assets")]
     assert all(c.startswith("SIM-") for c in codes)
 
@@ -68,7 +72,7 @@ def test_POR_DB_04_register_event_cannot_be_applied_twice(conn):
 
 def test_POR_DB_05_constraints_refuse_bad_data(conn):
     apply_migrations(conn)
-    seed(conn)
+    seed(conn, CIPHER)
     with pytest.raises(psycopg.errors.CheckViolation):
         conn.execute("INSERT INTO register_holdings VALUES ('INV-0001', -1)")  # negative holding
     conn.rollback()

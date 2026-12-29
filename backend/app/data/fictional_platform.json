@@ -1,0 +1,25 @@
+{
+  "_notice": "FICTIONAL organisations, accounts and holdings for the Module 09 portal. No password is stored here.",
+  "organisations": [
+    {"org_id": "ORG-ISSUER", "name": "Example Issuer Bank", "kind": "issuer"},
+    {"org_id": "ORG-CUSTODY", "name": "Example Custody Trust", "kind": "custodian"},
+    {"org_id": "ORG-AUDIT", "name": "Sample Audit Partners", "kind": "auditor"},
+    {"org_id": "ORG-FIRM-A", "name": "Alpha Example Capital", "kind": "investor_firm"},
+    {"org_id": "ORG-FIRM-B", "name": "Beta Sample Asset Management", "kind": "investor_firm"},
+    {"org_id": "ORG-UNASSIGNED", "name": "Unassigned (migrated records)", "kind": "investor_firm"}
+  ],
+  "investor_orgs": {"INV-0001": "ORG-FIRM-A", "INV-0002": "ORG-FIRM-B", "INV-0003": "ORG-FIRM-B", "INV-0004": "ORG-FIRM-A"},
+  "users": [
+    {"username": "ada.investor", "role": "investor", "org_id": "ORG-FIRM-A", "investor_id": "INV-0001"},
+    {"username": "dev.investor", "role": "investor", "org_id": "ORG-FIRM-A", "investor_id": "INV-0004"},
+    {"username": "ben.investor", "role": "investor", "org_id": "ORG-FIRM-B", "investor_id": "INV-0002"},
+    {"username": "alpha.admin", "role": "firm_admin", "org_id": "ORG-FIRM-A", "investor_id": null},
+    {"username": "beta.admin", "role": "firm_admin", "org_id": "ORG-FIRM-B", "investor_id": null},
+    {"username": "issuer.one", "role": "issuer_operator", "org_id": "ORG-ISSUER", "investor_id": null},
+    {"username": "issuer.two", "role": "issuer_operator", "org_id": "ORG-ISSUER", "investor_id": null},
+    {"username": "compliance.one", "role": "compliance_officer", "org_id": "ORG-ISSUER", "investor_id": null},
+    {"username": "custodian.one", "role": "custodian_operator", "org_id": "ORG-CUSTODY", "investor_id": null},
+    {"username": "auditor.one", "role": "auditor", "org_id": "ORG-AUDIT", "investor_id": null}
+  ],
+  "demo_holdings": {"INV-0001": "250000000000", "INV-0002": "120000000000"}
+}

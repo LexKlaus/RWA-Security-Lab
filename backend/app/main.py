@@ -1,8 +1,4 @@
-"""RWA Security Lab API - Phase 1 skeleton.
-
-Only liveness and environment-readiness endpoints exist in Phase 1. Business endpoints (asset
-registry, KYC, issuance, redemption) are added in later phases; see ROADMAP.md.
-"""
+"""RWA Security Lab API: health checks here, the Module 09 investor and administrative API in ``app.api``."""
 
 from __future__ import annotations
 
@@ -14,15 +10,17 @@ from fastapi import Depends, FastAPI
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
+from app.api.setup import install
 from app.config import Settings, get_settings
 
 logger = logging.getLogger("rwa_lab.health")
 
 app = FastAPI(
     title="RWA Security Lab API",
-    version="0.1.0",
+    version="0.5.0",
     description="Simulated, educational RWA tokenization platform. All data is fictional.",
 )
+install(app)
 
 
 @app.get("/health/live", tags=["health"])

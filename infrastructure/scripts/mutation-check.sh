@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Control-effectiveness check (MUT-01..36): switch off one security check at a time and confirm the Foundry suite
+# Control-effectiveness check (MUT-01..39): switch off one security check at a time and confirm the Foundry suite
 # FAILS. A mutant that "survives" (tests still pass) means the tests do not actually protect that control.
 #
 # Each mutant edits one source file in place and restores it immediately afterwards (also on Ctrl-C).
@@ -102,6 +102,11 @@ mutant MUT-33 "$BE" "if (!isAttester[signer]) revert BridgeEndpoint__NotAttester
 mutant MUT-34 "$BE" "if (m.dstChainId != block.chainid || m.dstEndpoint != address(this)) {" "if (false) {" "CTL-19 message for another chain or endpoint accepted"
 mutant MUT-35 "$H" "if (block.timestamp >= l.timeout) revert HashTimeLockEscrow__Expired(id, l.timeout);" "" "CTL-39 DvP leg claimable after its timeout"
 mutant MUT-36 "$H" "if (block.timestamp < l.timeout) revert HashTimeLockEscrow__NotExpired(id, l.timeout);" "" "CTL-39 DvP leg refundable before its timeout"
+
+# Phase 5 (per-identity holding limit carried over from Phase 2)
+mutant MUT-37 "$C" "if (cap != 0 && identityBalanceAfter > cap) return (false, IDENTITY_LIMIT_EXCEEDED);" "" "CTL-09 per-identity holding limit not enforced"
+mutant MUT-38 "$T" "? current : current + value;" "? current + value : current + value;" "CTL-09 own-wallet move counted twice against the identity limit"
+mutant MUT-39 "$I" "if (linked.length >= MAX_WALLETS_PER_IDENTITY)" "if (false)" "CTL-09 unbounded wallets per identity"
 
 echo
 if [ "$survived" -eq 0 ]; then echo "All mutants killed."; else echo "$survived mutant(s) survived or failed to apply."; fi

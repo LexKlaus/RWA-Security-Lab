@@ -207,6 +207,20 @@ contract RoleMatrixTest is GovernedFixture {
             Compliance.MaxBalancePerWalletSet.selector
         );
         _add(
+            "Compliance.setMaxBalancePerIdentity",
+            address(compliance),
+            abi.encodeCall(Compliance.setMaxBalancePerIdentity, (1_000_000e6)),
+            complianceOfficer,
+            Compliance.MaxBalancePerIdentitySet.selector
+        );
+        _add(
+            "Compliance.setLimitExempt",
+            address(compliance),
+            abi.encodeCall(Compliance.setLimitExempt, (keccak256("escrow"), true)),
+            complianceOfficer,
+            Compliance.LimitExemptionSet.selector
+        );
+        _add(
             "Compliance.grantRole",
             address(compliance),
             abi.encodeCall(IAccessControl.grantRole, (compliance.COMPLIANCE_ADMIN_ROLE(), newcomer)),

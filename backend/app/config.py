@@ -12,17 +12,26 @@ Database settings can be given in two ways (never both):
   password may contain any character (``@ # / : ? %`` and so on). This is what docker-compose.yml uses.
 * As one URL in ``LAB_DATABASE_URL``. The caller is responsible for percent-encoding the password.
 
+Any setting can also come from a file in the directory named by ``LAB_SECRETS_DIR`` (one file per setting,
+named like the variable in lower case, e.g. ``lab_data_key``). docker-compose.yml uses this for every Phase 5
+secret, so they do not appear in ``docker inspect`` or in the process environment
+(see app/tools/init_secrets.py).
+
 Either way, the final URL is checked the way libpq would read it, not only the way Python's
 ``urlparse`` reads it, because the two disagree on some inputs (see ``_check_local_db_url``).
 """
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
+from pathlib import Path
 from urllib.parse import parse_qsl, quote, urlparse
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.crypto.fieldenc import parse_key
 
 # Hostnames that resolve to the local machine or to services on the private Compose network.
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "anvil", "anvil-b", "postgres", "redis"})
@@ -71,6 +80,45 @@ class Settings(BaseSettings):
     db_name: str = Field(default="rwa_lab", min_length=1)
     db_user: str = Field(default="rwa_lab", min_length=1)
     db_password: SecretStr = Field(default=SecretStr(""))
+
+    # Module 09 API secrets. Empty means "not configured": the API then answers 503, health checks still work.
+    data_key: SecretStr = Field(default=SecretStr(""))  # base64, 32 bytes: field encryption (CTL-26)
+    webhook_secret: SecretStr = Field(
+        default=SecretStr("")
+    )  # shared with the KYC provider simulator (CTL-25)
+    webhook_secret_previous: SecretStr = Field(default=SecretStr(""))  # still accepted during rotation
+
+    # Browser origins allowed to call the API with a session cookie (comma-separated, loopback only).
+    portal_origins: str = Field(
+        default="http://127.0.0.1:8080,http://localhost:8080,http://127.0.0.1:5173,http://localhost:5173"
+    )
+
+    @field_validator("data_key")
+    @classmethod
+    def _data_key_format(cls, v: SecretStr) -> SecretStr:
+        if v.get_secret_value():
+            parse_key(v.get_secret_value())
+        return v
+
+    @field_validator("webhook_secret", "webhook_secret_previous")
+    @classmethod
+    def _webhook_secret_length(cls, v: SecretStr) -> SecretStr:
+        if v.get_secret_value() and len(v.get_secret_value()) < 32:
+            raise ValueError("webhook secret must have at least 32 characters")
+        return v
+
+    @field_validator("portal_origins")
+    @classmethod
+    def _local_origins_only(cls, v: str) -> str:
+        for origin in filter(None, (o.strip() for o in v.split(","))):
+            parsed = urlparse(origin)
+            if parsed.hostname not in {"127.0.0.1", "localhost"} or parsed.path or parsed.scheme != "http":
+                raise ValueError("LAB_PORTAL_ORIGINS entries must be http://localhost:<port> or 127.0.0.1")
+        return v
+
+    @property
+    def allowed_origins(self) -> frozenset[str]:
+        return frozenset(o.strip() for o in self.portal_origins.split(",") if o.strip())
 
     @field_validator("environment")
     @classmethod
@@ -131,4 +179,7 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
+    secrets_dir = os.environ.get("LAB_SECRETS_DIR", "")
+    if secrets_dir and Path(secrets_dir).is_dir():
+        return Settings(_secrets_dir=secrets_dir)
     return Settings()

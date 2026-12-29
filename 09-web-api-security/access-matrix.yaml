@@ -1,0 +1,39 @@
+# Function-level access matrix of the Module 09 API: the single source of truth for CTL-22 (API5:2023).
+# tests/test_api_authorisation.py checks it in both directions: every route must be listed here with exactly the
+# declared roles and MFA requirement, and every endpoint is called as every role.
+#   roles: public = no session; webhook = HMAC-signed provider call; any = every signed-in account
+#   mfa:   a one-time code confirmed in the last 10 minutes is required
+version: "0.5.0"
+roles: [investor, firm_admin, issuer_operator, compliance_officer, custodian_operator, auditor]
+endpoints:
+  - {method: POST, path: /auth/login, roles: public, mfa: false}
+  - {method: POST, path: /auth/mfa, roles: any, mfa: false}
+  - {method: GET, path: /auth/session, roles: any, mfa: false}
+  - {method: POST, path: /auth/logout, roles: any, mfa: false}
+  - {method: POST, path: /auth/logout-all, roles: any, mfa: false}
+  # investor portal: which rows are visible is decided per object (row-level security)
+  - {method: GET, path: /investors, roles: [investor, firm_admin, compliance_officer, issuer_operator], mfa: false}
+  - {method: GET, path: "/investors/{investor_id}", roles: [investor, firm_admin, compliance_officer, issuer_operator], mfa: false}
+  - {method: GET, path: "/investors/{investor_id}/holding", roles: [investor, firm_admin, compliance_officer, issuer_operator], mfa: false}
+  - {method: POST, path: /wallets/challenge, roles: [investor], mfa: true}
+  - {method: POST, path: /wallets, roles: [investor], mfa: true}
+  - {method: POST, path: /kyc-cases, roles: [investor], mfa: true}
+  - {method: GET, path: /kyc-cases, roles: [investor, compliance_officer], mfa: false}
+  - {method: GET, path: "/kyc-cases/{case_id}", roles: [investor, compliance_officer], mfa: false}
+  - {method: POST, path: /redemptions, roles: [investor], mfa: true}
+  - {method: GET, path: /redemptions, roles: [investor, firm_admin, issuer_operator, compliance_officer, auditor], mfa: false}
+  - {method: GET, path: "/redemptions/{request_id}", roles: [investor, firm_admin, issuer_operator, compliance_officer, auditor], mfa: false}
+  - {method: POST, path: "/redemptions/{request_id}/cancel", roles: [investor], mfa: true}
+  # staff functions
+  - {method: POST, path: /admin/investors, roles: [compliance_officer], mfa: true}
+  - {method: POST, path: "/admin/kyc-cases/{case_id}/decision", roles: [compliance_officer], mfa: true}
+  - {method: POST, path: "/admin/kyc-cases/{case_id}/reveal", roles: [compliance_officer], mfa: true}
+  - {method: POST, path: "/admin/redemptions/{request_id}/decision", roles: [issuer_operator], mfa: true}
+  - {method: GET, path: /admin/assets, roles: [issuer_operator, custodian_operator, auditor], mfa: false}
+  - {method: GET, path: /admin/asset-changes, roles: [issuer_operator, auditor], mfa: false}
+  - {method: POST, path: "/admin/assets/{code}/changes", roles: [issuer_operator], mfa: true}
+  - {method: POST, path: "/admin/asset-changes/{change_id}/decision", roles: [issuer_operator], mfa: true}
+  - {method: GET, path: /admin/custody-positions, roles: [issuer_operator, custodian_operator, auditor], mfa: false}
+  - {method: GET, path: /admin/audit, roles: [auditor], mfa: false}
+  - {method: GET, path: /admin/audit/verify, roles: [auditor], mfa: false}
+  - {method: POST, path: /webhooks/kyc, roles: webhook, mfa: false}
