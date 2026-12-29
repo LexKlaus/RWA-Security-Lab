@@ -18,7 +18,8 @@ names = {k for k in os.environ if any(w in k for w in ("PASSWORD", "SECRET", "KE
 files = {p.name for p in pathlib.Path(os.environ["LAB_SECRETS_DIR"]).iterdir()}
 assert not names, names
 assert files == {"lab_db_password", "lab_data_key", "lab_webhook_secret"}, files
-assert not pathlib.Path("/var/lib/lab/demo").exists()
+demo = pathlib.Path("/var/lib/lab/demo")  # an empty directory of the image; the volume must not be mounted
+assert not demo.exists() or not list(demo.iterdir())
 PY
 report "$rc" "E2E-P5-13 API container holds no owner password and no demo credentials"
 

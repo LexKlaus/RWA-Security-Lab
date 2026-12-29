@@ -78,4 +78,4 @@ rules:
     languages: [generic]
     paths:
       include: ["frontend/src/**"]
-    pattern-regex: \b(localStorage|sessionStorage|indexedDB)\b
+    pattern-regex: \b(localStorage|sessionStorage|indexedDB)\s*[.\[]

@@ -97,12 +97,11 @@ contract IdentityRegistry is AccessControl, LabNetworkGuard {
         if (wallet == address(0)) revert IdentityRegistry__ZeroAddress();
         if (identityRef == bytes32(0)) revert IdentityRegistry__ZeroRef();
         if (_wallets[wallet].identityRef != bytes32(0)) revert IdentityRegistry__AlreadyRegistered(wallet);
-        address[] storage linked = _identityWallets[identityRef];
-        if (linked.length >= MAX_WALLETS_PER_IDENTITY) {
+        if (_identityWallets[identityRef].length >= MAX_WALLETS_PER_IDENTITY) {
             revert IdentityRegistry__TooManyWallets(identityRef);
         }
         _wallets[wallet] = WalletIdentity({identityRef: identityRef, country: country});
-        linked.push(wallet);
+        _identityWallets[identityRef].push(wallet);
         emit IdentityRegistered(wallet, identityRef, country);
     }
 

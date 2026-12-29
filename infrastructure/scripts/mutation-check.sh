@@ -106,7 +106,7 @@ mutant MUT-36 "$H" "if (block.timestamp < l.timeout) revert HashTimeLockEscrow__
 # Phase 5 (per-identity holding limit carried over from Phase 2)
 mutant MUT-37 "$C" "if (cap != 0 && identityBalanceAfter > cap) return (false, IDENTITY_LIMIT_EXCEEDED);" "" "CTL-09 per-identity holding limit not enforced"
 mutant MUT-38 "$T" "? current : current + value;" "? current + value : current + value;" "CTL-09 own-wallet move counted twice against the identity limit"
-mutant MUT-39 "$I" "if (linked.length >= MAX_WALLETS_PER_IDENTITY)" "if (false)" "CTL-09 unbounded wallets per identity"
+mutant MUT-39 "$I" "if (_identityWallets[identityRef].length >= MAX_WALLETS_PER_IDENTITY)" "if (false)" "CTL-09 unbounded wallets per identity"
 
 echo
 if [ "$survived" -eq 0 ]; then echo "All mutants killed."; else echo "$survived mutant(s) survived or failed to apply."; fi
