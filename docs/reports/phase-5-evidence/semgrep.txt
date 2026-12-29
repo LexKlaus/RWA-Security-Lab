@@ -3,11 +3,11 @@
 ┌─────────────┐
 │ Scan Status │
 └─────────────┘
-  Scanning 271 files tracked by git with 9 Code rules:
+  Scanning 297 files tracked by git with 9 Code rules:
 
   Language      Rules   Files          Origin   Rules
  ─────────────────────────────        ────────────────
-  <multilang>       6     270          Custom       9
+  <multilang>       6     296          Custom       9
   python            2      54
   solidity          1      24
 
@@ -19,10 +19,10 @@
 ✅ Scan completed successfully.
  • Findings: 0 (0 blocking)
  • Rules run: 9
- • Targets scanned: 270
+ • Targets scanned: 296
  • Parsed lines: ~100.0%
  • Scan skipped:
    ◦ Files matching .semgrepignore patterns: 66
  • Scan was limited to files tracked by git
  • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
-Ran 9 rules on 270 files: 0 findings.
+Ran 9 rules on 296 files: 0 findings.
