@@ -16,7 +16,7 @@ and `RWAToken` (`contracts/src/identity`, `contracts/src/token`).
 | Claims signed by the issuer, stored on the identity, checked by signature | Trusted issuer writes the claim directly (`issueClaim`), registry stores issuer, expiry, revocation flag and an opaque `claimRef` | Trust comes from `msg.sender` being a trusted issuer, not from a claim signature; signed off-chain claims are a Module 04 topic |
 | Identity registry + identity registry storage | One `IdentityRegistry` contract | No storage separation, so no shared registry across tokens |
 | Trusted issuers registry + claim topics registry | Issuer topic bitmask and a required-topic list in `IdentityRegistry` | Same effect for the lab's two topics (KYC, eligible investor) |
-| Modular compliance with pluggable modules | One `Compliance` contract: identity of both parties, blocked countries, per-wallet holding limit | Not pluggable; per-wallet (not per-identity) limit, see residual risks in Module 03 |
+| Modular compliance with pluggable modules | One `Compliance` contract: identity of both parties, blocked countries, holding limits per wallet and (since Phase 5) per identity | Not pluggable; the identity limit needs a cap of 10 wallets per identity |
 | Agent role: freeze, forced transfer, recovery | `setFrozen`, governed `proposeRecovery` / `executeRecovery` with a 2-day delay and separate roles | No partial freeze, no batch functions; governance timelock arrives in Module 05 |
 | `canTransfer` checked in `transfer`/`transferFrom` | Checked once in OpenZeppelin v5's `_update`, which mint, burn, transfer and transferFrom all call | Same guarantee with one code path (CTL-09) |
 

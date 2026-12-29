@@ -109,8 +109,10 @@ def test_REPO_04_compose_ports_bound_to_loopback_only():
 
 
 def test_REPO_05_compose_images_pinned_by_digest_or_built_locally():
-    for name, svc in _compose()["services"].items():
-        if "build" in svc:
+    services = _compose()["services"]
+    built_here = {svc["image"] for svc in services.values() if "build" in svc}
+    for name, svc in services.items():
+        if "build" in svc or svc["image"] in built_here:
             continue
         assert "@sha256:" in svc["image"], f"{name} image is not digest-pinned"
 

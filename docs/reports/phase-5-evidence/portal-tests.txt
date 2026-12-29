@@ -1,0 +1,24 @@
+
+ RUN  v5.1.2 /home/user/RWA-Security-Lab/frontend
+
+ ✓ tests/wallet.test.ts > wallet challenge (API-UI-02) > accepts exactly the expected text 1ms
+ ✓ tests/wallet.test.ts > wallet challenge (API-UI-02) > refuses to sign another investor 0ms
+ ✓ tests/wallet.test.ts > wallet challenge (API-UI-02) > refuses to sign another wallet 0ms
+ ✓ tests/wallet.test.ts > wallet challenge (API-UI-02) > refuses to sign another chain 0ms
+ ✓ tests/wallet.test.ts > wallet challenge (API-UI-02) > refuses to sign another nonce 0ms
+ ✓ tests/wallet.test.ts > wallet challenge (API-UI-02) > refuses to sign added text 0ms
+ ✓ tests/wallet.test.ts > wallet challenge (API-UI-02) > signs with the address it shows 79ms
+ ✓ tests/format.test.ts > amounts (API-UI-01) > shows base units exactly, also above 2^53 2ms
+ ✓ tests/format.test.ts > amounts (API-UI-01) > reads only positive plain amounts with at most 6 decimals 1ms
+ ✓ tests/format.test.ts > amounts (API-UI-01) > shows basis points as percent 0ms
+ ✓ tests/portal.test.tsx > portal (API-UI-03..07) > API-UI-03 shows the simulation notice before and after sign-in 96ms
+ ✓ tests/portal.test.tsx > portal (API-UI-03..07) > API-UI-04 asks for a code when the API requires it, then repeats the request with the new CSRF token 84ms
+ ✓ tests/portal.test.tsx > portal (API-UI-03..07) > API-UI-05 cancelling the code dialog sends nothing more 43ms
+ ✓ tests/portal.test.tsx > portal (API-UI-03..07) > API-UI-06 renders data as text, never as markup 13ms
+ ✓ tests/portal.test.tsx > portal (API-UI-03..07) > API-UI-07 keeps no token or password in web storage and clears a refused password 13ms
+
+ Test Files  3 passed (3)
+      Tests  15 passed (15)
+   Start at  16:29:26
+   Duration  1.41s (environment 57%, import 21%, tests 14%, transform 7%, worker 1%)
+

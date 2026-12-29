@@ -132,7 +132,7 @@ local Anvil (31337). Run in the cloud sandbox on 2026-12-20; not yet on Lex's Wi
 | ID-SC-F1/F2 | Fuzz: verification follows expiry; mask alone governs issuance | TM-008/009 | 1024 runs | No counter-example | None | same | Pass | - |
 | TOK-SC-05..08 | Mint, transfer, transferFrom to unverified / claimless refused | TM-007 | Token | `TransferNotCompliant(1)` | As expected | same | Pass | - |
 | TOK-SC-09..12 | Expired, revoked, de-listed issuer, ineligible sender | TM-008/009 | Holders | Refused (reason 1 or 2) | As expected | same | Pass | - |
-| TOK-SC-13 | Blocked country, holding limit | TM-007 | Rules set | Reasons 3 and 5 | As expected | same | Pass | Per-identity limit (see 12) |
+| TOK-SC-13 | Blocked country, holding limit | TM-007 | Rules set | Reasons 3 and 5 | As expected | same | Pass | Done in Phase 5: per-identity limit (IDL-SC) |
 | TOK-SC-14 | Freeze both directions; pause; pauser cannot unpause | TM-007 | - | Reverts | As expected | same | Pass | - |
 | TOK-SC-15 | Redemption burn still works for an ineligible holder | TM-045 | Revoked claim | Burn succeeds | As expected | same | Pass | - |
 | TOK-SC-16..20 | Recovery: delay, same identity, roles separated, cancel/close, re-check at execution | TM-045, TM-044 | Second wallet for alice | As specified | As expected | same | Pass | Add timelock + M-of-N (Module 05) |
@@ -142,6 +142,7 @@ local Anvil (31337). Run in the cloud sandbox on 2026-12-20; not yet on Lex's Wi
 | ID-PY-01/02 | Salted refs unlinkable; unsalted ids reversed by enumeration, salted not | TM-011 | 10,000 guesses | Unsalted found, salted not | As expected | [pytest-backend.txt](../docs/reports/phase-2-evidence/pytest-backend.txt) | Pass | - |
 | ID-PY-03 | No name, DOB, investor id or KYC case id in on-chain calldata | TM-011 | 4 fictional investors | Absent | Absent | same | Pass | - |
 | ID-PY-04..08 | Retail gets KYC only; validity bounded; salt length; claimRef binds every input; fictional data | TM-007/008 | - | As specified | As expected | same | Pass | - |
+| IDL-SC-01..06, F1 | Holding limit per identity: counts all wallets, own-wallet moves and recovery do not count, exemption, wallet cap | TM-007 | Limit set, several wallets | Reason 6 above the limit | As expected | [forge-test.txt](../docs/reports/phase-5-evidence/forge-test.txt) | Pass | - |
 | SEC-SG-01 | PII rule fires on a `string` field in a contract | TM-011 | Bad fixture | Rule fires | Fires | [semgrep-rule-selftest.txt](../docs/reports/phase-2-evidence/semgrep-rule-selftest.txt) | Pass | - |
 | E2E-P2-05/07 | On Anvil: professionals verified, retail not; transfer to retail refused | TM-007 | Local chain | As specified | As expected | [e2e-phase2.txt](../docs/reports/phase-2-evidence/e2e-phase2.txt) | Pass | - |
 | MUT-02, 03, 08, 09, 10 | Removing compliance, sender, issuer-trust, expiry/revocation or recovery re-check fails tests | All | Mutation script | Killed | 5/5 killed | [mutation-check.txt](../docs/reports/phase-2-evidence/mutation-check.txt) | Pass | - |
@@ -178,8 +179,11 @@ Findings during development (real, not staged):
 
 ## 12. Residual Risks
 
-- **Holding limit is per wallet, not per identity.** An investor with several registered wallets can exceed the
-  intended concentration limit. Fix: aggregate balances per `identityRef` in the compliance check.
+- ~~Holding limit is per wallet, not per identity.~~ **Closed in Phase 5 (2026-12-29).** `Compliance` now also has a
+  limit per identity across all its wallets (`IDENTITY_LIMIT_EXCEEDED`; tests IDL-SC-01..06, IDL-SC-F1; mutants
+  MUT-37..39). It is cheap only because an identity can have at most 10 wallets, and it cannot see one person who
+  holds two identities: that remains a KYC question. Setting a limit exempts nobody by default, so custody or escrow
+  identities need `setLimitExempt`.
 - **Evaluation on use is unforgiving.** A KYC provider outage or late renewal freezes affected investors' ability
   to transfer. Needs monitoring of upcoming expiries (Module 10) and a renewal runbook.
 - **Claims are trusted by sender, not by signature.** A compromised KYC provider key can write claims until it is
@@ -188,7 +192,7 @@ Findings during development (real, not staged):
   duties and four-eyes approval arrive with the role matrix (Module 05).
 - **Recovery has a fixed 2-day delay but no governance timelock or quorum** (CTL-37 partial).
 - **Admins can grant every role to one account.** Tests use separate accounts; enforcement is Module 05.
-- Personal data in the off-chain database is not yet encrypted at field level (Module 09).
+- Personal data in the off-chain database is encrypted at field level since Phase 5 ([Module 09](../09-web-api-security/README.md)).
 
 ## 13. Financial Institution Implications
 

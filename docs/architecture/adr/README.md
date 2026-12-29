@@ -8,7 +8,7 @@ Format: context, decision, consequences (lightweight MADR). Status is Accepted, 
 | [0002](ADR-0002-monorepo-shared-platform.md) | Monorepo with shared platform code and module directories | Accepted |
 | [0003](ADR-0003-toolchain-pinning.md) | Toolchain and dependency pinning | Accepted |
 | [0004](ADR-0004-local-only-environment.md) | Local-only environment with defensive guards | Accepted |
-| [0005](ADR-0005-defer-redis.md) | Defer Redis until needed | Accepted |
+| [0005](ADR-0005-defer-redis.md) | Defer Redis until needed | Accepted (answered by 0018) |
 | [0006](ADR-0006-threat-model-as-code.md) | Threat model as validated code | Accepted |
 | [0007](ADR-0007-erc3643-approximation.md) | ERC-3643 as an educational approximation | Accepted |
 | [0008](ADR-0008-reserve-attestation-design.md) | Reserve attestation design | Accepted |
@@ -20,3 +20,6 @@ Format: context, decision, consequences (lightweight MADR). Status is Accepted, 
 | [0014](ADR-0014-nav-oracle-safe-state.md) | NAV oracle: reject or trip, never guess | Accepted |
 | [0015](ADR-0015-async-redemption-queue.md) | Asynchronous redemption queue and a separate ERC-4626 vault | Accepted |
 | [0016](ADR-0016-bridge-and-dvp-design.md) | Cross-chain settlement: attested lock-and-mint and HTLC DvP | Accepted |
+| [0017](ADR-0017-api-security-architecture.md) | API security: server-side sessions, row-level security, file-based secrets | Accepted |
+| [0018](ADR-0018-rate-limiting-without-redis.md) | Rate limiting in process memory, still without Redis | Accepted |
+| [0019](ADR-0019-foundry-pin-phase-5.md) | Foundry stays on v1.10.1 in Phase 5 | Accepted |

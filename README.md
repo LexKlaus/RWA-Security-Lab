@@ -28,9 +28,9 @@ reconciliation, cross-chain settlement and security monitoring.
 
 ## 2. Status
 
-**Phase 4 - Asset lifecycle: implemented and tested in the sandbox, in review** (Phases 1-3 complete). See
-[PROGRESS.md](PROGRESS.md) for exactly what was built and which tests were executed. Modules 09 and 10 are designed in
-the threat model and roadmap but **not yet implemented**.
+**Phase 5 - Application security: implemented and tested in the sandbox, in review** (Phases 1-4 complete). See
+[PROGRESS.md](PROGRESS.md) for exactly what was built and which tests were executed. Module 10 is designed in the
+threat model and roadmap but **not yet implemented**.
 
 | Module | Status |
 |---|---|
@@ -42,7 +42,8 @@ the threat model and roadmap but **not yet implemented**.
 | 06 Oracle and valuation | Implemented: NAV oracle with freshness, bounds, deviation circuit breaker, explicit decimals, safe state and governed reset; two-source publisher ([README](06-oracle-security/README.md)) |
 | 07 Vault and redemption | Implemented: asynchronous redemption queue with escrow, liquidity limits and round-down payout; ERC-4626 inflation defence; invariants and Echidna ([README](07-vault-security/README.md)) |
 | 08 Cross-chain settlement | Implemented: two local chains, attested lock-and-mint bridge with replay protection, finality and reorg checks, supply reconciliation, HTLC DvP ([README](08-cross-chain-security/README.md)) |
-| 09-10 | Planned - see [ROADMAP.md](ROADMAP.md) |
+| 09 Web and API security | Implemented: investor and staff portals, sessions with simulated MFA, row-level tenant isolation, signed webhooks, encrypted KYC data, audit log ([README](09-web-api-security/README.md)) |
+| 10 | Planned - see [ROADMAP.md](ROADMAP.md) |
 
 ## 3. Repository layout
 
@@ -63,7 +64,7 @@ the threat model and roadmap but **not yet implemented**.
 │   └── references/           Standards and sources
 ├── contracts/                Shared Foundry project (src, test, script; OZ + forge-std submodules)
 ├── backend/                  Shared FastAPI service and off-chain tooling (health, guard, Merkle/attestation, reconciliation, identity)
-├── frontend/                 React/TypeScript portals (Phase 5)
+├── frontend/                 React/TypeScript portals
 ├── infrastructure/           Anvil image, environment smoke test
 ├── monitoring/               Security monitoring (Phase 6)
 ├── tests/                    Repository-wide hygiene tests
@@ -89,11 +90,13 @@ git clone --recurse-submodules <this-repo> && cd RWA-Security-Lab
 cp .env.example .env                       # then set POSTGRES_PASSWORD (e.g. openssl rand -base64 24)
 make bootstrap                             # uv sync for tools and backend
 make test                                  # forge tests + threat-model tests + backend tests + hygiene tests
-make up                                    # docker compose up -d --build (Anvil, PostgreSQL, API)
+make up                                    # docker compose up -d --build (Anvil, PostgreSQL, API, portal)
+make demo-accounts                         # fictional portal accounts with one-time codes
 make smoke                                 # end-to-end environment checks ENV-E2E-01..05
 ```
 
-Then open the API docs at <http://127.0.0.1:8000/docs>. The Anvil RPC is at `http://127.0.0.1:8545`.
+Then open the portal at <http://127.0.0.1:8080> and sign in with a demo account (the passwords are generated on your
+machine at the first start). The API docs are at <http://127.0.0.1:8000/docs>. The Anvil RPC is at `http://127.0.0.1:8545`.
 
 On Windows, `make` targets and the `infrastructure/scripts/*.sh` scripts need a bash shell (Git Bash or WSL);
 `docker compose`, `forge test` and `uv run pytest` work directly in PowerShell.
@@ -107,11 +110,15 @@ Optional second chain for Module 08: `docker compose --profile crosschain up -d`
 | `make threat-model` | Validate the threat model and regenerate register, matrix, requirements and diagrams |
 | `make test-contracts` / `make test-python` | Run only Solidity or only Python tests |
 | `make security` | Slither, Semgrep (local rules) and Gitleaks, if installed |
-| `make db-migrate` | Apply the Phase 2 database schema and load the fictional seed (stack up) |
+| `make demo-accounts` | Show the fictional portal accounts, passwords and current one-time codes (PowerShell: `docker compose run --rm demo-accounts`) |
+| `make db-migrate` | Apply the database migrations and load the fictional seed (`make up` does this too) |
 | `make e2e-phase2` | Phase 2 end-to-end run on the local Anvil node: E2E-P2-01..10 (stack up; Foundry and uv on the host) |
 | `make test-docker` | Whole automated test suite in a container: needs only Docker and `.env` (Windows-friendly, see [docs/RUNNING_TESTS.md](docs/RUNNING_TESTS.md)) |
 | `make e2e-phase3` | Phase 3 end-to-end run: role audit, M-of-N mint, replay, pause and timelocked unpause, event trail (stack up) |
 | `make e2e-phase4` | Phase 4 two-chain run: NAV, redemption, breaker, bridge, reorg, reconciliation, DvP (Anvil A and B up) |
+| `make e2e-phase5` | Phase 5 run through the portal: isolation, step-up, webhook, audit, container credentials (stack up; only Docker) |
+| `make mutation-api` | Switch off each API control in turn and confirm the Module 09 tests fail |
+| `make zap` | OWASP ZAP passive scan of the local portal and API |
 | `make echidna` | Echidna fork-mode fuzzing of the deployed redemption queue (after `make e2e-phase4`) |
 | `make storage-layout` | Compare the upgradeable contract's storage layout with the committed snapshot |
 | `make mutation` | Switch off each key control (Phases 2-4) in turn and confirm the Solidity tests fail |
@@ -124,9 +131,9 @@ Optional second chain for Module 08: `docker compose --profile crosschain up -d`
 ```bash
 make clean
 # equivalent to:
-docker compose --profile crosschain down -v --remove-orphans
-docker image rm rwa-lab/anvil:foundry-v1.10.1 rwa-lab/backend:0.1.0
-rm -rf contracts/out contracts/cache contracts/broadcast .venv backend/.venv
+docker compose --profile crosschain --profile tools down -v --remove-orphans
+docker image rm rwa-lab/anvil:foundry-v1.10.1 rwa-lab/backend:0.5.0 rwa-lab/portal:0.5.0 rwa-lab/test-runner:0.2.0
+rm -rf contracts/out contracts/cache contracts/broadcast .venv backend/.venv frontend/node_modules frontend/dist
 ```
 
 Your `.env` is not deleted by `make clean`; remove it manually if you want no local secrets left behind.
@@ -135,6 +142,7 @@ Your `.env` is not deleted by `make clean`; remove it manually if you want no lo
 
 - All services bind to `127.0.0.1`; nothing is exposed to the network.
 - No credential has a default; Compose refuses to start without `POSTGRES_PASSWORD`.
+- API secrets and demo passwords are generated on first start into Docker volumes; they are never in the repository.
 - Anvil keys are public test keys and are never written to the repository; scripts read them from Anvil's own log at runtime.
 - Toolchain, libraries, images and CI actions are pinned (versions, commits, digests, SHA-256) - see ADR-0003.
 - Security testing is restricted to this local environment and synthetic accounts. Do not point any tool in this

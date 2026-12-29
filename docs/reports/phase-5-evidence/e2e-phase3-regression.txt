@@ -1,0 +1,38 @@
+Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+Creating virtual environment at: .venv
+Installed 54 packages in 40ms
+== Deploying the governed Phase 3 system (deployer 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266)
+   LAB_QUORUM=0x0165878A594ca255338adfa4d48449f69242Eb8F
+   LAB_TIMELOCK=0x5FC8d32690cc91D4c39d9d3abcBD16989F875707
+   LAB_ASSET_REGISTRY=0x5FbDB2315678afecb367f032d93F642f64180aa3
+   LAB_RESERVE_VERIFICATION=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
+   LAB_IDENTITY_REGISTRY=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0
+   LAB_COMPLIANCE=0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9
+   LAB_RWA_CONTRACT=0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9
+   LAB_PROGRAMME_CONFIG=0x1613beB3B2C4f22Ee086B2b38C1476A3cE7f78E8
+   LAB_DEPLOYER=0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+== Running end-to-end checks
+PASS  E2E-P3-01  role audit vs role-matrix.yaml: 0 finding(s); deployer holds no role
+PASS  E2E-P3-02  reserves attested (5608125000000 units); 2 investors verified
+PASS  E2E-P3-03  all 3 signers refused the tampered request: ['CONTENT_MISMATCH', 'CONTENT_MISMATCH', 'CONTENT_MISMATCH']
+PASS  E2E-P3-04  2-of-3 approved mint executed; balance 250000000000
+PASS  E2E-P3-05  replay refused (NonceUsed)
+PASS  E2E-P3-06  single approval refused on-chain (BelowThreshold)
+PASS  E2E-P3-07  pause immediate; transfers blocked; pauser cannot unpause
+PASS  E2E-P3-08  unpause scheduled by quorum; refused before the 2-day delay; executed after it by an unprivileged account
+PASS  E2E-P3-09  deployer cannot grant itself MINTER_ROLE
+
+      Security-event trail (time, event, transaction sender, tx, detail):
+      1798561396  reserves: attestation accepted   from 0x3C44CdDd  tx 0x78d942b330
+      1798561397  identity: registered             from 0x976EA740  tx 0xb475dc5dc1
+      1798561400  identity: registered             from 0x976EA740  tx 0x885ce885dd
+      1798561403  quorum: operation executed       from 0x70997970  tx 0x8de4b3b69a  selector=0x40c10f19 approvers=['0x069C9A96', '0xaB08d1d3']
+      1798561403  token: issued                    from 0x70997970  tx 0x8de4b3b69a
+      1798561404  token: paused                    from 0x15d34AAf  tx 0x58afa51f72
+      1798561405  quorum: operation executed       from 0x70997970  tx 0x6ffebba135  selector=0x01d5062a approvers=['0x069C9A96', '0xDB453487']
+      1798561405  timelock: call scheduled         from 0x70997970  tx 0x6ffebba135
+      1798734206  token: unpaused                  from 0xa0Ee7A14  tx 0x3383bfcf90
+      1798734206  timelock: call executed          from 0xa0Ee7A14  tx 0x3383bfcf90
+PASS  E2E-P3-10  10 security events; all privileged actions attributable
+
+10 passed, 0 failed

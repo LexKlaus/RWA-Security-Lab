@@ -4,6 +4,8 @@
 #
 # Each mutant edits one source file in place and restores it immediately afterwards (also on Ctrl-C).
 # Usage: infrastructure/scripts/mutation-check.sh      (from anywhere; needs forge and python3)
+#        MUT_SHARD=1/3 .../mutation-check.sh           (every third mutant; run each shard in its OWN copy of the
+#                                                       repository, because mutants edit files in place)
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -14,7 +16,10 @@ restore() { if [ -n "$current" ] && [ -f "$current.mutbak" ]; then mv "$current.
 trap restore EXIT INT TERM
 
 survived=0
+shard="${MUT_SHARD:-1/1}"
 mutant() {
+  # 10# because "08" would otherwise be read as an invalid octal number
+  [ $(((10#${1#MUT-} - 1) % ${shard#*/} + 1)) -eq "${shard%/*}" ] || return 0
   local id="$1" file="$2" from="$3" to="$4" what="$5"
   current="$file"
   cp "$file" "$file.mutbak"

@@ -1,0 +1,67 @@
+== Chain A: governed Phase 3 system (deployer 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266)
+   LAB_QUORUM=0x0165878A594ca255338adfa4d48449f69242Eb8F
+   LAB_TIMELOCK=0x5FC8d32690cc91D4c39d9d3abcBD16989F875707
+   LAB_ASSET_REGISTRY=0x5FbDB2315678afecb367f032d93F642f64180aa3
+   LAB_RESERVE_VERIFICATION=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
+   LAB_IDENTITY_REGISTRY=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0
+   LAB_COMPLIANCE=0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9
+   LAB_RWA_CONTRACT=0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9
+   LAB_PROGRAMME_CONFIG=0x1613beB3B2C4f22Ee086B2b38C1476A3cE7f78E8
+   LAB_DEPLOYER=0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
+== Chain B: governance, bridged token, endpoint, cash, DvP escrow
+   LAB_B_TIMELOCK=0x5FbDB2315678afecb367f032d93F642f64180aa3
+   LAB_B_QUORUM=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512
+   LAB_B_BRIDGED_RWA=0x5FC8d32690cc91D4c39d9d3abcBD16989F875707
+   LAB_ENDPOINT_B=0x0165878A594ca255338adfa4d48449f69242Eb8F
+   LAB_B_CASH=0x610178dA211FEF7D417bC0e6FeD39F05609AD788
+   LAB_HTLC_B=0xB7f8BC63BbcaD18155201308C8f3540b07f84F5e
+== Chain A: oracle, cash, redemption queue, treasury vault, bridge escrow, DvP escrow
+   LAB_ORACLE=0x851356ae760d987E095750cCeb3bC6014560891C
+   LAB_CASH=0xf5059a5D33d5853360D16C683c16e67980206f36
+   LAB_QUEUE=0x95401dc811bb5740090279Ba06cfA8fcF6113778
+   LAB_VAULT=0x998abeb3E57409262aE5b751f60747921B33613E
+   LAB_ENDPOINT_A=0x70e0bA845a1A0F2DA3359C97E0285013525FFC49
+   LAB_HTLC_A=0x4826533B4897376654Bb4d4AD88B7faFD0C98528
+== Chain B: link to chain A, hand the endpoint to chain B's timelock
+   LAB_B_PEER=0x70e0bA845a1A0F2DA3359C97E0285013525FFC49
+== Running end-to-end checks
+      setup: queue BURNER_ROLE via governance=True; 700,000 issued
+PASS  E2E-P4-01  role audit of 15 contracts on both chains vs role-matrix.yaml: 0 finding(s)
+PASS  E2E-P4-02  NAV 0.990357 published after 2-source check; decimal mistake held off-chain and refused on-chain
+PASS  E2E-P4-03  request 1: approved at NAV, paid 99,035.714285 once; second claim refused
+PASS  E2E-P4-04  NAV older than 1 day: approval refused (STALE), request stays Pending
+PASS  E2E-P4-05  NAV jump to 0.7704: publisher escalates; forced update trips breaker; approvals stop
+PASS  E2E-P4-06  breaker reset only through quorum + 2-day timelock with a confirmed NAV; pending request then approved
+      request 2 block 71: requested 50000000000 token units by 0xa0Ee7A142d267C1f36714E4a8F75612F20a79720 (tx 0x011996186590b3d7650f8b500d5cdc9812bbab3f22864126b79a88761b613e86)
+      request 2 block 77: approved 49517857142 cash units at NAV 990357142857142857 (as of 1798993490) by 0xFfF45dd702737afd4699FCB2D5938615DD25B9B0 (tx 0x39411e910399ac5b32cec867dcf1c27e4e0d4785aabb4bfa3502b1a38aeeab91)
+      request 2 block 78: paid 49517857142 cash units to 0xa0Ee7A142d267C1f36714E4a8F75612F20a79720 (tx 0xb6d22fb05dd30c610a64a07d20fa935821cb0ea7fd176c6563b3f8ef76e1d85d)
+PASS  E2E-P4-07  ledger rebuilt from 6 queue events matches chain; no double settlement
+      relayer A->B: message b93338a63adf: 0/2 attestations {'0x687ae90fbfC9EC6B4311CFdd280fa4bD28Db6534': 'FINALITY', '0x49463d95251332707D5FDB24f4019ce30aBB21D3': 'FINALITY', '0xa0ebEDe38Cc9a3eA7D68c5183E1680003Aa9D923': 'FINALITY'}
+PASS  E2E-P4-08  attesters waited for 3 confirmations on 2 RPC sources; 2-of-3 delivery minted 50,000 on chain B (relayed by an unprivileged account)
+PASS  E2E-P4-09  replayed, forged (non-attester keys) and tampered (amount x10) deliveries all refused on chain B
+PASS  E2E-P4-10  message dropped by reorg not attested (['REORGED']); disagreeing RPC source blocks signing
+PASS  E2E-P4-11  burned 20,000 on B, released on A; locked 30,000 == supply B 30,000 + in flight 0
+PASS  E2E-P4-12  DvP: unsafe timeout plan refused; bond on A and cash on B exchanged with one secret; both legs final
+
+      Phase 4 security-event trail (chain, block, event, transaction sender):
+      A    45  timelock: call executed              from 0xa0Ee7A14
+      A    65  oracle: NAV accepted                 from 0x9B7F1B6F
+      A    67  redemption: requested                from 0x23618e81
+      A    68  redemption: approved                 from 0xFfF45dd7
+      A    69  redemption: claimed                  from 0x23618e81
+      A    71  redemption: requested                from 0xa0Ee7A14
+      A    73  oracle: circuit breaker tripped      from 0x9B7F1B6F
+      A    76  oracle: breaker reset (governance)   from 0xa0Ee7A14
+      A    76  timelock: call executed              from 0xa0Ee7A14
+      A    77  redemption: approved                 from 0xFfF45dd7
+      A    78  redemption: claimed                  from 0xa0Ee7A14
+      A    80  bridge: message sent                 from 0x23618e81
+      A    88  bridge: message processed            from 0xa0Ee7A14
+      A    90  dvp: leg locked                      from 0x23618e81
+      A    91  dvp: leg claimed                     from 0xa0Ee7A14
+      B    21  bridge: message processed            from 0xa0Ee7A14
+      B    22  bridge: message sent                 from 0x23618e81
+      B    28  dvp: leg locked                      from 0xa0Ee7A14
+      B    29  dvp: leg claimed                     from 0x23618e81
+
+12 passed, 0 failed

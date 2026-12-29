@@ -1,6 +1,6 @@
 # Progress - RWA Security Lab
 
-Last updated: 2026-12-28 (Phase 4: Modules 06, 07 and 08). Rules: only executed tests are reported; raw outputs are linked.
+Last updated: 2026-12-29 (Phase 5: Module 09). Rules: only executed tests are reported; raw outputs are linked.
 
 ## 1. Phase status
 
@@ -9,8 +9,8 @@ Last updated: 2026-12-28 (Phase 4: Modules 06, 07 and 08). Rules: only executed 
 | 1 Architecture and foundation | **Complete**. Merged as PR 1; CI green on GitHub |
 | 2 Asset tokenization and identity | **Complete**. Merged as PR 3; CI green (exit criteria AC-01, AC-03, see §3b) |
 | 3 Signing and governance | **Complete**. Merged as PR 4 after a passing run on Lex's Windows machine (exit criteria AC-02, AC-04 and the on-chain part of AC-09, see §3c) |
-| 4 Asset lifecycle | **Implemented; tested in the sandbox and on Lex's Windows machine; in review** (exit criteria AC-05, AC-06, AC-07 met, see §3d) |
-| 5 Application security | Not started |
+| 4 Asset lifecycle | **Complete**. Merged as PR 5 after a passing run on Lex's Windows machine (exit criteria AC-05, AC-06, AC-07, see §3d) |
+| 5 Application security | **Implemented; tested in the sandbox; in review** (exit criterion AC-08 met, see §3e) |
 | 6 Monitoring and assessment | Not started |
 
 ## 2. Completed tasks (Phase 1)
@@ -301,6 +301,67 @@ the proxy CA; Lex's PC built the committed Dockerfile as-is).
    the script reported it (a second, identical check in the reset function made the first fix ambiguous too). The anchor
    now includes the preceding line, and the full mutation run was repeated: 36 of 36 killed.
 
+## 3e. Phase 5: Module 09 (web and API security) and the per-identity holding limit (2026-12-29)
+
+### What was built
+
+| Area | Output |
+|---|---|
+| API | 29 endpoints under `/api/v1` for investors, firm administrators, issuer, compliance, custodian and auditor. Server-side sessions, simulated MFA as a step-up, CSRF and origin checks, declared function access, signed KYC webhook, rate limits, account lock, two-person rule for asset records, wallet binding by signature |
+| Database | Migrations 0002 and 0003: row-level security on nine tables, restricted role `rwa_app`, hash-chained audit log, AES-256-GCM encryption of personal data including rows from earlier phases |
+| Portal | React, TypeScript, ethers.js and Tailwind CSS; one view per role; strict content security policy; served by unprivileged nginx on the same origin as the API |
+| Stack | `secrets-init` generates secrets into a volume, `migrate` is the only user of the owner account, tools `demo-accounts` and `portal-e2e` |
+| Contracts | Holding limit per identity across all its wallets (at most 10), with exemptions for programme contracts |
+| Checks | API control-removal check, ZAP passive scan script, three Semgrep rules, tests REPO-15..17, Phase 5 end-to-end script, CI job for the portal |
+| Docs | Module 09 README and article, ADR-0017..0019, threat model 0.5.0 |
+
+### Test results (executed 2026-12-29, cloud sandbox)
+
+| Suite | Command | Result | Evidence |
+|---|---|---|---|
+| Module 09 API tests on PostgreSQL 18.7 | `pytest 09-web-api-security/tests` | **153 passed, 0 failed** | [pytest-module09.txt](docs/reports/phase-5-evidence/pytest-module09.txt) |
+| Backend and Modules 02-09 together, including the database tests | `cd backend && uv run pytest` | **347 passed, 0 failed** (includes the 153) | [pytest-backend.txt](docs/reports/phase-5-evidence/pytest-backend.txt) |
+| Portal unit tests | `npm test` | **15 passed, 0 failed** | [portal-tests.txt](docs/reports/phase-5-evidence/portal-tests.txt) |
+| Module 01, Module 05 model tests, repository hygiene | `uv run pytest` | **168 passed, 0 failed** | [pytest-repo.txt](docs/reports/phase-5-evidence/pytest-repo.txt) |
+| Solidity, CI profile | `FOUNDRY_PROFILE=ci forge test` | **218 passed, 0 failed** (was 211) | [forge-test.txt](docs/reports/phase-5-evidence/forge-test.txt) |
+| Phase 5 end to end through the portal | `make e2e-phase5` | **15 passed, 0 failed** | [e2e-phase5.txt](docs/reports/phase-5-evidence/e2e-phase5.txt) |
+| Browser run (Chromium, 6 accounts) | Playwright script, not part of the repository | all steps completed; session cookie not readable by script; no content-policy error | [browser-walkthrough.txt](docs/reports/phase-5-evidence/browser-walkthrough.txt) |
+| OWASP ZAP 2.17.1, passive only | `make zap` | **0 high, medium or low**; 3 informational alert types | [zap-passive.txt](docs/reports/phase-5-evidence/zap-passive.txt) |
+| API control-removal check | `make mutation-api` | **24 of 24 killed**; the first run missed one, see finding 1 | [api-mutation-check.txt](docs/reports/phase-5-evidence/api-mutation-check.txt) |
+| Contract mutation check (MUT-01..39) | `make mutation`, three shards | **39 of 39 killed** (3 new) | [mutation-check.txt](docs/reports/phase-5-evidence/mutation-check.txt) |
+| Regression: end-to-end runs of Phases 2, 3 and 4 | `phase2-e2e.sh`, `phase3-e2e.sh`, `phase4-e2e.sh` | **10/10, 10/10, 12/12** | [2](docs/reports/phase-5-evidence/e2e-phase2-regression.txt), [3](docs/reports/phase-5-evidence/e2e-phase3-regression.txt), [4](docs/reports/phase-5-evidence/e2e-phase4-regression.txt) |
+| Regression: Echidna 2.4.0 | `make echidna` | **7 of 7 properties hold**, 20,000 calls (50,000 in Phase 4) | [echidna-regression.txt](docs/reports/phase-5-evidence/echidna-regression.txt) |
+| Environment smoke test | `make smoke` | **5 passed** | [env-smoke-test.txt](docs/reports/phase-5-evidence/env-smoke-test.txt) |
+| Storage layout | `make storage-layout` | unchanged | [storage-layout.txt](docs/reports/phase-5-evidence/storage-layout.txt) |
+| Slither 0.11.6 | `--fail-medium` | **0 High/Medium**; 24 Low/informational, same detectors as in Phase 4 | [slither.txt](docs/reports/phase-5-evidence/slither.txt) |
+| Semgrep 1.189.0 (9 project rules, 3 new) | `semgrep scan --config .semgrep/ --error` | **0 findings**; rule self-test passes | [semgrep.txt](docs/reports/phase-5-evidence/semgrep.txt) |
+| Gitleaks 8.30.1 | full history | **no leaks found** | [gitleaks.txt](docs/reports/phase-5-evidence/gitleaks.txt) |
+| `npm audit` | locked portal dependencies | **0 known vulnerabilities** | [npm-audit.txt](docs/reports/phase-5-evidence/npm-audit.txt) |
+
+Control status changes: CTL-21, CTL-22, CTL-23, CTL-24, CTL-25, CTL-26 and CTL-34 -> **implemented**; CTL-28 and CTL-40 ->
+**partial**. Risk effect: TM-006 and TM-037 reach their target rating (seven of 47 threats now at target).
+
+Exit criterion **AC-08** (investor and organisation records remain isolated): API-AUTHZ-04..08, API-RLS-01..06,
+E2E-P5-04, 05, 14, and the mutants API-MUT-15..17.
+
+**Not executed in Phase 5:** the manual Burp Suite review (needs a person; checklist in Module 09, section 9); the Docker
+test runner; SMTChecker on the changed contracts; any run on Lex's Windows machine. The sandbox built the images
+from temporary Dockerfile copies that add the proxy certificate; CI builds the committed files.
+
+### Findings during Phase 5 (genuine, not staged)
+
+1. **A missing test, found by removing controls.** Removing the check that refuses sign-in to a disabled account broke no
+   test. The control itself worked; the test now exists (API-AUTH-14).
+2. **Default error handling leaks personal data**: the framework repeats rejected input in its answers, and an unhandled
+   exception would have logged SQL parameters. Both are replaced by generic messages.
+3. **A correct password must not reset the failure counter**, or one-time codes can be guessed without a lock.
+4. **A hash chain does not protect its end**: deleting the newest audit entries is not detected (API-AUD-06). The anchor
+   belongs to Phase 6.
+5. **The identity limit needed a cap on wallets.** Adding up the wallets of an identity is a loop; without a cap, many
+   linked wallets could make every transfer to that identity too expensive.
+6. **Two checks were wrong, not the product** (a public key id of the base image reported as a secret; a Semgrep rule that
+   matched a comment), and one evidence file mixed the output of two runs. The checks were corrected and the run repeated.
+
 ## 4. Outstanding tasks
 
 | Task | Phase |
@@ -308,16 +369,19 @@ the proxy CA; Lex's PC built the committed Dockerfile as-is).
 | Export the threat model to OWASP Threat Dragon JSON | 2 |
 | Second-reviewer challenge of risk ratings | 2 |
 | Run Phase 2 on Lex's Windows machine (`docker compose up`, `make db-migrate`, end-to-end from Git Bash or WSL) | 2 (follow-up) |
-| Per-identity holding limit in `Compliance` (currently per wallet); not done in Phases 3-4 | 5 |
+| Manual Burp Suite review of the local portal (checklist in Module 09, section 9) | 5 (follow-up, needs a person) |
+| Run Phase 5 on Lex's Windows machine | 5 (follow-up) |
+| Anchor the head hash of the audit log on the local chain (CTL-28, CTL-40 rest) | 6 |
+| Retention rule for KYC data; password change and user administration | 6 or later |
 | Bridge rate limit per period and an automated refund path for stuck messages | 6 or later |
 | SMTChecker on the Phase 4 contracts | 6 |
 | Echidna harness: add bridge actions so ECH-07 is exercised (today it only checks the deployed state) | 6 |
 | Monitor that consumes the security events and watches the timelock queue (CTL-29, CTL-41 rest) | 6 |
 | Scheduled role audit after every role change (cross-contract SoD is detective) | 6 |
-| Scheduled register sync with persisted event cursor (CTL-42 rest); UI disclaimers (CTL-34 rest) | 5-6 |
+| Scheduled register sync with persisted event cursor (CTL-42 rest) | 6 |
 | SBOM (CycloneDX) generation | 6 (earlier if a repository is available) |
 | Re-evaluate OpenZeppelin 5.7.0 vs npm `latest` tag (5.6.1) at each phase gate (2026-12-20: GitHub latest release still v5.7.0, npm `latest` 5.6.1, `next` 5.8.0-rc.0 - kept 5.7.0; 2026-12-21 and 2026-12-28: npm dist-tags unchanged (`latest` 5.6.1, `dev` 5.7.0, `next` 5.8.0-rc.0) - kept 5.7.0) | every phase |
-| Foundry v1.11.0: ADR-0013 keeps v1.10.1 through Phase 4; re-evaluate before Phase 5 | 5 |
+| Upgrade Foundry to v1.11.0 or later at the start of Phase 6 (ADR-0019) | 6 |
 
 ## 5. Blockers and environment notes
 
@@ -348,7 +412,7 @@ Findings caught by the lab's own controls during Phase 1 (genuine, not staged):
 | 0002 | Monorepo: shared `contracts/` and `backend/`; modules hold docs, scenarios, tests, evidence |
 | 0003 | Pin everything: Foundry 1.10.1 (SHA-256), solc 0.8.39, OZ v5.7.0 and forge-std v1.18.0 (commits), uv.lock, image digests, action SHAs |
 | 0004 | Local-only environment with guards (chain-id guard, local-only config validation, loopback ports, no default secrets) |
-| 0005 | Redis deferred to Phase 5 |
+| 0005 | Redis deferred to Phase 5 (answered by 0018) |
 | 0006 | Threat model as validated code; Threat Dragon export planned |
 | 0007 | ERC-3643 as an educational approximation (accepted in Phase 2, differences listed) |
 | 0008 | Reserve attestation design: EIP-712, permissionless relay, sequence + freshness, double-hashed Merkle leaves, total checked off-chain |
@@ -360,6 +424,9 @@ Findings caught by the lab's own controls during Phase 1 (genuine, not staged):
 | 0014 | NAV oracle safe state: refuse bad updates, trip a breaker on large moves, non-reverting `tryPrice`, governed reset |
 | 0015 | Asynchronous redemption queue (ERC-7540 style) instead of instant vault redemption |
 | 0016 | Attested lock-and-mint bridge (2-of-3, EIP-712) and HTLC DvP with an off-chain timing policy |
+| 0017 | API security: server-side sessions, row-level security, file-based secrets, one origin |
+| 0018 | Rate limiting in process memory; still no Redis |
+| 0019 | Foundry stays on 1.10.1 in Phase 5; upgrade at the start of Phase 6 |
 
 ## 7. Phase log
 
@@ -371,3 +438,5 @@ Findings caught by the lab's own controls during Phase 1 (genuine, not staged):
 | 2026-12-21 | 3 | Modules 04 and 05: EIP-712 2-of-3 approval quorum, simulated HSM signer with content verification, timelock governance, separation of duties, pause, minimal upgradeability; 9 controls implemented (incl. CTL-37 completed), 2 partial |
 | 2026-12-28 | 3 | Merged as PR 4 after the full Docker test suite passed on Lex's Windows machine |
 | 2026-12-28 | 4 | Modules 06, 07 and 08: NAV oracle with circuit breaker, asynchronous redemption queue, ERC-4626 vault defence, attested two-chain bridge, HTLC DvP, Echidna; 8 controls implemented, 1 partial |
+| 2026-12-28 | 4 | Merged as PR 5 after the full Docker test suite passed on Lex's Windows machine |
+| 2026-12-29 | 5 | Module 09: portal and API with sessions, simulated MFA, tenant isolation in the database, signed webhooks, encrypted KYC data and audit chain; holding limit per identity; 7 controls implemented, 2 partial |

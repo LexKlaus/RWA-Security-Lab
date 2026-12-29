@@ -1,0 +1,93 @@
+'forge clean' running (wd: /tmp/slc)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: /tmp/slc)
+INFO:Detectors:
+Detector: timestamp
+HashTimeLockEscrow.lock(address,uint256,address,bytes32,uint64) (src/bridge/HashTimeLockEscrow.sol#70-89) uses timestamp for comparisons
+	Dangerous comparisons:
+	- timeout < block.timestamp + MIN_TIMELOCK || timeout > block.timestamp + MAX_TIMELOCK (src/bridge/HashTimeLockEscrow.sol#77)
+HashTimeLockEscrow.claim(bytes32,bytes32) (src/bridge/HashTimeLockEscrow.sol#92-99) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp >= l.timeout (src/bridge/HashTimeLockEscrow.sol#94)
+HashTimeLockEscrow.refund(bytes32) (src/bridge/HashTimeLockEscrow.sol#102-108) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < l.timeout (src/bridge/HashTimeLockEscrow.sol#104)
+ApprovalQuorum.execute(address,bytes,uint256,uint64,bytes[]) (src/governance/ApprovalQuorum.sol#108-144) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp > deadline (src/governance/ApprovalQuorum.sol#122)
+	- deadline > block.timestamp + MAX_VALIDITY (src/governance/ApprovalQuorum.sol#123)
+ProgrammeConfig._setTerms(uint16,uint64,bytes32) (src/governance/ProgrammeConfig.sol#79-87) uses timestamp for comparisons
+	Dangerous comparisons:
+	- couponBps_ > MAX_COUPON_BPS || maturity_ <= block.timestamp || termsHash_ == bytes32(0) (src/governance/ProgrammeConfig.sol#80)
+IdentityRegistry.issueClaim(bytes32,uint8,bytes32,uint64) (src/identity/IdentityRegistry.sol#178-193) uses timestamp for comparisons
+	Dangerous comparisons:
+	- expiresAt <= block.timestamp || expiresAt > block.timestamp + MAX_CLAIM_VALIDITY (src/identity/IdentityRegistry.sol#184)
+IdentityRegistry.isClaimValid(bytes32,uint8) (src/identity/IdentityRegistry.sol#211-215) uses timestamp for comparisons
+	Dangerous comparisons:
+	- c.issuer != address(0) && ! c.revoked && block.timestamp < c.expiresAt && isTrustedIssuer(c.issuer,topic) (src/identity/IdentityRegistry.sol#213-214)
+NavOracle.publish(uint64,uint256,uint8,uint64) (src/oracle/NavOracle.sol#94-122) uses timestamp for comparisons
+	Dangerous comparisons:
+	- asOf > block.timestamp (src/oracle/NavOracle.sol#102)
+	- block.timestamp - asOf > maxStaleness (src/oracle/NavOracle.sol#104)
+NavOracle.tryPrice() (src/oracle/NavOracle.sol#127-133) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp - r.asOf > maxStaleness (src/oracle/NavOracle.sol#131)
+NavOracle.resetCircuitBreaker(uint256,uint64) (src/oracle/NavOracle.sol#156-171) uses timestamp for comparisons
+	Dangerous comparisons:
+	- asOf > block.timestamp (src/oracle/NavOracle.sol#163)
+	- block.timestamp - asOf > maxStaleness (src/oracle/NavOracle.sol#165)
+AssetRegistry.registerAsset(bytes32,uint64,uint16) (src/reserves/AssetRegistry.sol#41-52) uses timestamp for comparisons
+	Dangerous comparisons:
+	- maturity <= block.timestamp (src/reserves/AssetRegistry.sol#47)
+AssetRegistry.isEligible(bytes32) (src/reserves/AssetRegistry.sol#72-75) uses timestamp for comparisons
+	Dangerous comparisons:
+	- a.registered && a.eligible && block.timestamp < a.maturity (src/reserves/AssetRegistry.sol#74)
+ReserveVerification.submitAttestation(ReserveVerification.Attestation,bytes) (src/reserves/ReserveVerification.sol#105-124) uses timestamp for comparisons
+	Dangerous comparisons:
+	- a.asOf > block.timestamp (src/reserves/ReserveVerification.sol#114)
+	- block.timestamp - a.asOf > freshnessWindow (src/reserves/ReserveVerification.sol#115)
+ReserveVerification.isFresh() (src/reserves/ReserveVerification.sol#154-157) uses timestamp for comparisons
+	Dangerous comparisons:
+	- _latest.sequence != 0 && block.timestamp - asOf <= freshnessWindow (src/reserves/ReserveVerification.sol#156)
+RWAToken.executeRecovery(uint256) (src/token/RWAToken.sol#160-172) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp < r.eta (src/token/RWAToken.sol#162)
+RedemptionQueue.approve(uint256) (src/vault/RedemptionQueue.sol#167-195) uses timestamp for comparisons
+	Dangerous comparisons:
+	- day != currentDay (src/vault/RedemptionQueue.sol#179)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: assembly
+ApprovalQuorum.execute(address,bytes,uint256,uint64,bytes[]) (src/governance/ApprovalQuorum.sol#108-144) uses assembly
+	- INLINE ASM (src/governance/ApprovalQuorum.sol#140-142)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#assembly-usage
+INFO:Detectors:
+Detector: costly-loop
+BridgeEndpoint._setAttester(address,bool) (src/bridge/BridgeEndpoint.sol#287-294) has costly operations inside a loop:
+	- attesterCount = attesterCount + 1 (src/bridge/BridgeEndpoint.sol#292)
+	Calls stack containing the loop:
+		BridgeEndpoint.constructor(address,address,BridgeEndpoint.Mode,address,uint256,address,address[],uint256,uint256)
+BridgeEndpoint._setAttester(address,bool) (src/bridge/BridgeEndpoint.sol#287-294) has costly operations inside a loop:
+	- attesterCount = attesterCount - 1 (src/bridge/BridgeEndpoint.sol#292)
+	Calls stack containing the loop:
+		BridgeEndpoint.constructor(address,address,BridgeEndpoint.Mode,address,uint256,address,address[],uint256,uint256)
+ApprovalQuorum._addApprover(address) (src/governance/ApprovalQuorum.sol#227-235) has costly operations inside a loop:
+	- approverCount += 1 (src/governance/ApprovalQuorum.sol#233)
+	Calls stack containing the loop:
+		ApprovalQuorum.constructor(address[],address[],uint256,address[])
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#costly-operations-inside-a-loop
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in ApprovalQuorum.execute(address,bytes,uint256,uint64,bytes[]) (src/governance/ApprovalQuorum.sol#108-144):
+	- (ok,result) = target.call(data) (src/governance/ApprovalQuorum.sol#138)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Detectors:
+Detector: missing-inheritance
+BridgedRWAToken (src/bridge/BridgedRWAToken.sol#19-82) should inherit from IMintBurn (src/bridge/BridgeEndpoint.sol#14-17)
+RWAToken (src/token/RWAToken.sol#32-247) should inherit from IMintBurn (src/bridge/BridgeEndpoint.sol#14-17)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-inheritance
+INFO:Detectors:
+Detector: unindexed-event-address
+Event BridgeEndpoint.PeerSet(uint256,address) (src/bridge/BridgeEndpoint.sol#97) has address parameters but no indexed parameters
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unindexed-event-address-parameters
+INFO:Slither:. analyzed (58 contracts with 102 detectors), 24 result(s) found

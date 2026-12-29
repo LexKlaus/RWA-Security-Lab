@@ -27,6 +27,10 @@ Sources used in Phase 1. Versions/dates were checked on 2026-12-15 unless stated
 - OWASP Application Security Verification Standard 5.0 - https://owasp.org/www-project-application-security-verification-standard/
 - OWASP API Security Top 10 (2023) - https://owasp.org/API-Security/editions/2023/en/0x11-t10/
 - OWASP Smart Contract Security Verification Standard / SCS project - https://scs.owasp.org/
+- OWASP ASVS 5.0.0 requirement texts used in Module 09 - https://github.com/OWASP/ASVS (tag v5.0.0, read 2026-12-29)
+- PostgreSQL row security policies - https://www.postgresql.org/docs/current/ddl-rowsecurity.html
+- RFC 6238 (TOTP), RFC 9106 (Argon2), RFC 2104 (HMAC), NIST SP 800-38D (GCM)
+- OWASP ZAP - https://www.zaproxy.org/docs/
 - STRIDE threat modelling - Microsoft Threat Modeling Tool documentation, https://learn.microsoft.com/azure/security/develop/threat-modeling-tool-threats
 
 ## Notes
