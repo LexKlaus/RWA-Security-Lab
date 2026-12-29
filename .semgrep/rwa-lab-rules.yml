@@ -48,3 +48,34 @@ rules:
     paths:
       include: ["contracts/src/**/*.sol"]
     pattern-regex: (?m)(^\s*string\s+(?:public\s+|internal\s+|private\s+)?[A-Za-z_]\w*\s*;|mapping\s*\([^;]*=>\s*string\b)
+  - id: rwa-lab-sql-built-from-data
+    message: >-
+      SQL text built from a value. Pass values as query parameters. Only UPPER_CASE module constants (fixed column
+      lists) may be interpolated (CTL-24, Module 09).
+    severity: ERROR
+    languages: [python]
+    paths:
+      include: ["backend/app/api/**", "backend/app/services/**"]
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern: $C.execute(f"...{$X}...", ...)
+              - metavariable-regex:
+                  metavariable: $X
+                  regex: ^(?![A-Z][A-Z0-9_]*$).*
+          - pattern: $C.execute("..." % $Y, ...)
+          - pattern: $C.execute("...".format(...), ...)
+  - id: rwa-lab-portal-raw-html
+    message: Raw HTML in the portal bypasses React's output encoding (cross-site scripting, Module 09).
+    severity: ERROR
+    languages: [generic]
+    paths:
+      include: ["frontend/src/**"]
+    pattern-regex: dangerouslySetInnerHTML|\.innerHTML\s*=|insertAdjacentHTML|document\.write
+  - id: rwa-lab-portal-web-storage
+    message: Session data and keys must not be put in web storage, where any script can read them (CTL-21).
+    severity: ERROR
+    languages: [generic]
+    paths:
+      include: ["frontend/src/**"]
+    pattern-regex: \b(localStorage|sessionStorage|indexedDB)\s*[.\[]

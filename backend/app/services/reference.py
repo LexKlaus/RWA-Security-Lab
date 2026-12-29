@@ -75,6 +75,10 @@ def investors_data() -> dict:
     return _load("fictional_investors.json")
 
 
+def platform_data() -> dict:
+    return _load("fictional_platform.json")
+
+
 def assets() -> dict[str, AssetRef]:
     out = {}
     for a in bonds_data()["assets"]:

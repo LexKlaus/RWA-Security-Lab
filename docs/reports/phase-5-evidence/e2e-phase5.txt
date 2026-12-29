@@ -1,0 +1,16 @@
+PASS  E2E-P5-01 portal page is served with a strict content security policy
+PASS  E2E-P5-02 API through the portal refuses a request without a session
+PASS  E2E-P5-03 redemption without a one-time code is refused
+PASS  E2E-P5-04 investor sees the own holding and not that of another firm
+PASS  E2E-P5-05 redemption request is stored and invisible to another investor
+PASS  E2E-P5-06 only the issuer can decide the request
+PASS  E2E-P5-07 KYC result with a forged signature is refused
+PASS  E2E-P5-08 signed KYC result is recorded but does not approve the case
+PASS  E2E-P5-09 compliance officer approves the case
+PASS  E2E-P5-10 request naming another investor is refused
+PASS  E2E-P5-11 audit chain is intact and contains the operations
+PASS  E2E-P5-12 session is unusable after signing out
+12 passed, 0 failed (10 fictional accounts available)
+PASS  E2E-P5-13 API container holds no owner password and no demo credentials
+PASS  E2E-P5-14 database account of the API is restricted
+PASS  E2E-P5-15 container logs contain no session tokens or personal data

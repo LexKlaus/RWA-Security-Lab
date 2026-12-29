@@ -1,0 +1,29 @@
+KILLED   API-MUT-01  CTL-22 role check  (caught by test_API_AUD_01_successful_and_refused_operations_are_recorded)
+KILLED   API-MUT-02  CTL-21 one-time code for sensitive actions  (caught by test_API_AUTH_11_step_up_expires_after_ten_minutes)
+KILLED   API-MUT-03  CTL-21 idle timeout  (caught by test_API_AUTH_05_session_expires_when_idle)
+KILLED   API-MUT-04  CTL-21 absolute session lifetime  (caught by test_API_AUTH_06_session_has_an_absolute_lifetime_that_mfa_does_not_extend)
+KILLED   API-MUT-05  CTL-21 sign-out ends the session on the server  (caught by test_API_AUTH_07_logout_revokes_the_session_on_the_server)
+KILLED   API-MUT-06  CTL-21 disabled accounts lose access  (caught by test_API_AUTH_14_disabling_an_account_ends_its_session_at_once)
+KILLED   API-MUT-07  CTL-21 CSRF token  (caught by test_API_AUTH_16_state_change_without_csrf_token_is_refused)
+KILLED   API-MUT-08  CTL-21 Origin check  (caught by test_API_AUTH_18_foreign_origin_is_refused_portal_origin_is_accepted)
+KILLED   API-MUT-09  CTL-24 rate limits  (caught by test_API_PII_08_reveal_needs_a_reason_is_audited_and_limited)
+KILLED   API-MUT-10  CTL-21 one-time codes work once  (caught by test_API_AUTH_02_totp_window_is_one_step_and_used_steps_are_refused)
+KILLED   API-MUT-11  CTL-21 disabled accounts cannot sign in  (caught by test_API_AUTH_14_disabling_an_account_ends_its_session_at_once)
+KILLED   API-MUT-12  CTL-24 account lock  (caught by test_API_AUTH_03_unknown_user_wrong_password_and_locked_account_look_the_same)
+KILLED   API-MUT-13  CTL-25 webhook time window  (caught by test_API_HOOK_04_time_window_is_five_minutes_both_ways)
+KILLED   API-MUT-14  CTL-25 webhook signature  (caught by test_API_HOOK_02_wrong_secret_altered_body_and_garbage_are_refused)
+KILLED   API-MUT-15  CTL-23 isolation between organisations  (caught by test_API_AUTHZ_05_firm_administrator_sees_only_the_own_firm)
+KILLED   API-MUT-16  CTL-22 isolation between investors  (caught by test_API_AUTHZ_04_investor_cannot_read_another_investor)
+KILLED   API-MUT-17  CTL-22 row security on KYC cases  (caught by test_API_AUTHZ_07_kyc_cases_are_need_to_know)
+KILLED   API-MUT-18  CTL-22 second person for asset changes  (caught by test_API_AUTHZ_10_asset_change_needs_a_second_person)
+KILLED   API-MUT-19  CTL-25 KYC approval needs the provider result  (caught by test_API_HOOK_10_case_cannot_be_approved_without_a_provider_result)
+KILLED   API-MUT-20  CTL-27 audit entry for access to personal data  (caught by test_API_PII_08_reveal_needs_a_reason_is_audited_and_limited)
+KILLED   API-MUT-21  CTL-26 masking of names  (caught by test_API_PII_06_each_role_sees_only_what_it_needs)
+KILLED   API-MUT-22  CTL-22 proof of wallet control  (caught by test_API_WAL_02_signature_of_another_wallet_or_text_is_refused)
+KILLED   API-MUT-23  CTL-22 reserved units cannot be redeemed twice  (caught by test_API_AUTHZ_12_parallel_requests_cannot_overdraw_the_holding)
+KILLED   API-MUT-24  CTL-26 rejected input is not echoed  (caught by test_API_AUTHZ_08_request_body_cannot_name_another_investor)
+24 of 24 mutants killed
+
+real	1m37.514s
+user	2m13.096s
+sys	0m15.254s

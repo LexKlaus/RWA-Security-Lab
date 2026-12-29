@@ -1,0 +1,39 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/user/RWA-Security-Lab/backend
+configfile: pyproject.toml
+testpaths: tests, ../02-proof-of-reserve/tests, ../03-identity-security/tests, ../04-signature-security/tests, ../05-access-control/tests/offchain, ../06-oracle-security/tests, ../07-vault-security/tests, ../08-cross-chain-security/tests, ../09-web-api-security/tests
+plugins: anyio-4.16.0, hypothesis-6.177.1
+collected 347 items
+
+tests/test_config_guard.py ............................................. [ 12%]
+......                                                                   [ 14%]
+tests/test_health.py ..........                                          [ 17%]
+test_por_database.py .....                                               [ 19%]
+test_por_merkle_attestation.py .................                         [ 23%]
+test_por_reconciliation.py ......................                        [ 30%]
+test_identity_offchain.py ............                                   [ 33%]
+test_approval_crypto.py ......                                           [ 35%]
+test_approval_workflow.py .........                                      [ 38%]
+test_signer_policy.py ................                                   [ 42%]
+test_role_audit.py ......                                                [ 44%]
+test_nav_publisher.py ............                                       [ 47%]
+test_redemption_ledger.py ....                                           [ 48%]
+test_bridge_attesters.py ............                                    [ 52%]
+test_dvp_coordinator.py .......                                          [ 54%]
+test_xchain_reconciliation.py .....                                      [ 55%]
+test_api_audit.py ........                                               [ 58%]
+test_api_authentication.py ...........................                   [ 65%]
+test_api_authorisation.py .................................              [ 75%]
+test_api_data_protection.py ................                             [ 80%]
+test_api_input_and_limits.py ........................................... [ 92%]
+.......                                                                  [ 94%]
+test_api_webhook.py ...................                                  [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/fastapi/testclient.py:1
+  /home/user/RWA-Security-Lab/backend/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 347 passed, 1 warning in 29.88s ========================

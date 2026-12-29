@@ -1,0 +1,16 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/user/RWA-Security-Lab
+configfile: pyproject.toml
+testpaths: 01-threat-modeling/tests, tests, 05-access-control/tests/model
+collected 168 items
+
+01-threat-modeling/tests/test_threat_model.py .......................... [ 15%]
+...                                                                      [ 17%]
+tests/test_repository_hygiene.py ....................................... [ 40%]
+......................                                                   [ 53%]
+05-access-control/tests/model/test_role_matrix_model.py ................ [ 63%]
+........................................................                 [ 96%]
+05-access-control/tests/model/test_storage_layout_tool.py ......         [100%]
+
+============================= 168 passed in 1.32s ==============================

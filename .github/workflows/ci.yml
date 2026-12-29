@@ -85,7 +85,7 @@ jobs:
           (cd tools/mermaid-check && npm ci --no-audit --no-fund)
           node tools/mermaid-check/check.mjs $(git grep -l '```mermaid' -- '*.md') \
             01-threat-modeling/generated/data-flow-diagram.mmd
-      - name: Backend and Module 02-08 off-chain tests
+      - name: Backend and Module 02-09 off-chain tests
         working-directory: backend
         env:
           LAB_TEST_DATABASE_URL: postgresql://rwa_lab@localhost:5432/rwa_lab
@@ -93,11 +93,34 @@ jobs:
           uv sync --frozen
           uv run ruff check . ../02-proof-of-reserve/tests ../03-identity-security/tests \
             ../04-signature-security/tests ../05-access-control/tests/offchain \
-            ../06-oracle-security/tests ../07-vault-security/tests ../08-cross-chain-security/tests
+            ../06-oracle-security/tests ../07-vault-security/tests ../08-cross-chain-security/tests \
+            ../09-web-api-security/tests
           uv run ruff format --check . ../02-proof-of-reserve/tests ../03-identity-security/tests \
             ../04-signature-security/tests ../05-access-control/tests/offchain \
-            ../06-oracle-security/tests ../07-vault-security/tests ../08-cross-chain-security/tests
+            ../06-oracle-security/tests ../07-vault-security/tests ../08-cross-chain-security/tests \
+            ../09-web-api-security/tests
+          uv run ruff check --config ../pyproject.toml ../infrastructure/scripts
+          uv run ruff format --check --config ../pyproject.toml ../infrastructure/scripts
           uv run pytest
+      - name: API control-removal check (each API control switched off must fail the tests)
+        working-directory: backend
+        env:
+          LAB_TEST_DATABASE_URL: postgresql://rwa_lab@localhost:5432/rwa_lab
+        run: uv run python ../infrastructure/scripts/api-mutation-check.py
+
+  portal:
+    name: Portal build and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Same digest-pinned Node image as the portal build; runs the type check, the build and the unit tests.
+      - name: Build and test
+        run: docker build --target build --progress plain -t portal-build frontend
+      - name: Known vulnerabilities in locked dependencies
+        run: docker run --rm portal-build npm audit --audit-level=high
 
   security:
     name: Static analysis and secret scanning
@@ -141,7 +164,7 @@ jobs:
     name: Local environment smoke test
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    needs: [contracts, python]
+    needs: [contracts, python, portal]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -165,6 +188,8 @@ jobs:
         run: infrastructure/scripts/phase2-e2e.sh
       - name: Phase 3 end-to-end (M-of-N approvals, timelock governance, pause, role audit)
         run: infrastructure/scripts/phase3-e2e.sh
+      - name: Phase 5 end-to-end (portal, sessions, tenancy, webhook, audit)
+        run: infrastructure/scripts/phase5-e2e.sh
       - name: Tear down
         if: always()
-        run: docker compose down -v
+        run: docker compose --profile tools down -v

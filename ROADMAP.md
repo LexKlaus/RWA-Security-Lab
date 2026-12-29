@@ -60,9 +60,13 @@ updated (`make threat-model` clean), control statuses updated only with evidence
 - Defensive regression tests mapped to OWASP API Top 10 (2023) and ASVS 5.0; ZAP passive scan and Burp manual
   review of the **local** app only.
 - **Exit:** AC-08 demonstrated.
+- **Result:** see PROGRESS.md section 3e. CTL-21..26 and CTL-34 implemented; CTL-28 and CTL-40 partial. Redis is still
+  not needed (ADR-0018). The per-identity holding limit carried over from Phase 3 is done. The Burp manual review was
+  **not** executed; Module 09 contains the checklist.
 
 ## Phase 6 - Monitoring and assessment (Module 10)
 
+- First: upgrade Foundry (ADR-0019) and repeat the regression.
 - Structured security event pipeline (on-chain events + API audit log), alert rules, Security Monitoring Dashboard.
 - Full Slither/Semgrep/Gitleaks/Echidna/SMTChecker runs, dependency audit, SBOM (CycloneDX).
 - Executive summary, technical report, risk and control matrices, testing checklist, remediation roadmap, retest

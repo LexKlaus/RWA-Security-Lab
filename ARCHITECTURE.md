@@ -6,8 +6,8 @@
 
 | | |
 |---|---|
-| Status | Phase 1 baseline (architecture defined; only the environment skeleton is implemented) |
-| Version | 0.1.0, 2026-12-15 |
+| Status | Modules 01-09 are implemented (Phase 5); monitoring follows in Phase 6. The status per module is in [README.md](README.md#2-status) |
+| Version | 0.5.0, 2026-12-29 |
 | Machine-readable model | [`01-threat-modeling/model/system.yaml`](01-threat-modeling/model/system.yaml) - components, zones, trust boundaries and data flows below use the same IDs |
 | Decisions | [Architecture Decision Records](docs/architecture/adr/) |
 
@@ -64,7 +64,7 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-  subgraph APP["Application layer (React + TypeScript + ethers.js) - Phase 5"]
+  subgraph APP["Application layer (React + TypeScript + ethers.js)"]
     UI1[Investor Portal]
     UI2[Issuer Dashboard]
     UI3[Custodian Dashboard]
@@ -305,7 +305,7 @@ the off-chain register (in the real world: securities law, custody agreements, i
 - supports governed recovery/forced transfer so the two can be re-aligned (CTL-37),
 - labels every UI and document as a simulation with no legal effect.
 
-## 8. Deployment view (local development, Phase 1)
+## 8. Deployment view (local development)
 
 ```mermaid
 flowchart LR
@@ -314,19 +314,23 @@ flowchart LR
       ANV["anvil :8545<br/>chain 31337"]
       ANVB["anvil-b :8545<br/>chain 31338 (profile crosschain)"]
       PG[("postgres 18.7 :5432")]
-      BE["backend (FastAPI) :8000"]
+      BE["backend (FastAPI) :8000<br/>database role rwa_app"]
+      PO["portal (nginx) :8080<br/>static files, /api proxy"]
+      MI["secrets-init, migrate<br/>one-shot at start"]
     end
     FORGE["forge / cast on host"]
     PYT["pytest / tmtool on host"]
   end
+  PO --> BE
   BE --> ANV
   BE --> PG
+  MI --> PG
   FORGE -->|127.0.0.1:8545| ANV
 ```
 
 Security posture of the local environment (CTL-33 and ADR-0004): ports bound to `127.0.0.1`, no default secrets
 (Compose refuses to start without `POSTGRES_PASSWORD`), containers run as non-root with `no-new-privileges` and
-dropped capabilities, contracts refuse to deploy on non-lab chain ids, the backend refuses non-local RPC/DB URLs.
+dropped capabilities, the API receives its secrets as files and only a restricted database role (ADR-0017), contracts refuse to deploy on non-lab chain ids, the backend refuses non-local RPC/DB URLs.
 
 ## 9. Technology and dependencies
 
@@ -336,8 +340,8 @@ dropped capabilities, contracts refuse to deploy on non-lab chain ids, the backe
 | Framework | Foundry 1.10.1 (forge, anvil, cast) | Release tarball SHA-256 pinned in `infrastructure/anvil/Dockerfile` |
 | Libraries | OpenZeppelin Contracts v5.7.0, forge-std v1.18.0 | Git submodules pinned to tag commits |
 | Backend | Python 3.13, FastAPI 0.168.1, Pydantic Settings 2.16.4, psycopg 3.3.10 | `backend/uv.lock` with hashes |
-| Data | PostgreSQL 18.7 (alpine, digest-pinned) | Redis deferred until rate limiting/session store needs it (ADR-0005) |
-| Frontend | React + TypeScript + ethers.js + Tailwind CSS | Phase 5; versions pinned then |
+| Data | PostgreSQL 18.7 (alpine, digest-pinned) | No Redis: sessions are in PostgreSQL, rate limits in the API process (ADR-0018) |
+| Frontend | React 19.3.1, TypeScript 7.1.2, ethers 6.18.0, Tailwind CSS 4.3.5, Vite 8.4.6 | `frontend/package-lock.json` with integrity hashes; Node and nginx images digest-pinned |
 | Security tools | Slither 0.11.6, Semgrep 1.189.0, Gitleaks 8.30.1, Echidna 2.4.0 (Phase 4), SMTChecker (built into solc) | See ROADMAP for when each is introduced |
 
 ```mermaid
@@ -355,11 +359,10 @@ flowchart LR
 
 | Standard | Lab implementation | Status |
 |---|---|---|
-| ERC-20 | OpenZeppelin ERC20 | Planned (Phase 2) |
-| ERC-3643 (T-REX) | **Educational approximation** of identity registry, compliance and permissioned transfers; not the full interface set | Planned (Phase 2) |
-| ERC-4626 | OpenZeppelin ERC4626 with inflation-attack mitigations | Planned (Phase 4) |
-| ERC-7540 | **Concept demonstration** of asynchronous redeem requests | Planned (Phase 4) |
-| EIP-712 | OpenZeppelin EIP712 + ECDSA | Planned (Phase 3) |
+| ERC-20 | OpenZeppelin ERC20 | Implemented (Module 03) |
+| ERC-3643 (T-REX) | **Educational approximation** of identity registry, compliance and permissioned transfers; not the full interface set | Implemented (Module 03, ADR-0007) |
+| ERC-4626 | OpenZeppelin ERC4626 with inflation-attack mitigations | Implemented (Module 07) |
+| ERC-7540 | **Concept demonstration** of asynchronous redeem requests | Implemented (Module 07, ADR-0015) |
+| EIP-712 | OpenZeppelin EIP712 + ECDSA | Implemented (Modules 02, 04, 08) |
 
-Whether each implementation is standards-compliant or an approximation will be stated explicitly in the
-relevant module README once it exists.
+Whether each implementation is standards-compliant or an approximation is stated in the module README.

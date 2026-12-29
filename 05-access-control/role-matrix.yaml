@@ -144,6 +144,8 @@ functions:
   Compliance:
     - {name: setCountryBlocked, guard: COMPLIANCE_ADMIN_ROLE, holders: [compliance_officer], path: direct, delay: none, event: CountryBlockSet, rbac_test: true}
     - {name: setMaxBalancePerWallet, guard: COMPLIANCE_ADMIN_ROLE, holders: [compliance_officer], path: direct, delay: none, event: MaxBalancePerWalletSet, rbac_test: true}
+    - {name: setMaxBalancePerIdentity, guard: COMPLIANCE_ADMIN_ROLE, holders: [compliance_officer], path: direct, delay: none, event: MaxBalancePerIdentitySet, rbac_test: true}
+    - {name: setLimitExempt, guard: COMPLIANCE_ADMIN_ROLE, holders: [compliance_officer], path: direct, delay: none, event: LimitExemptionSet, rbac_test: true}
     - {name: grantRole, guard: role-admin, holders: [timelock], path: "quorum -> timelock", delay: timelock, event: RoleGranted, rbac_test: true}
   IdentityRegistry:
     - {name: registerIdentity, guard: REGISTRAR_ROLE, holders: [registrar], path: direct, delay: none, event: IdentityRegistered, rbac_test: true}

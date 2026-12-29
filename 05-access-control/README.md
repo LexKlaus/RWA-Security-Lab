@@ -10,7 +10,7 @@ After Phase 2 the deployer key could still do everything: grant roles, change co
 signer, unpause. This module removes that single point of control and proves it is gone:
 
 - **Least privilege** (CTL-01). A [role matrix](role-matrix.yaml) names, for every privileged function on every
-  contract, who may call it. A test calls **43 privileged functions as each of 17 actors (731 calls)**: the
+  contract, who may call it. A test calls **45 privileged functions as each of 17 actors (765 calls)**: the
   authorised holder succeeds and emits its event, everyone else is refused.
 - **Separation of duties** (CTL-02). `RWAToken` refuses to grant a role that conflicts with one the account already
   holds (8 pairs, e.g. admin with minter, minter with burner). A role audit checks conflicts *across* contracts.
@@ -119,7 +119,7 @@ flowchart LR
 
 | Control | Status | What was built | Evidence |
 |---|---|---|---|
-| CTL-01 Role-based access control (least privilege) | **implemented** | Role matrix for 43 privileged functions; governed deployment; deployer renounces everything | RBAC-SC-01/02; RM-PY-01..08; RA-PY-01..06; E2E-P3-01/09; MUT-20 |
+| CTL-01 Role-based access control (least privilege) | **implemented** | Role matrix for 45 privileged functions; governed deployment; deployer renounces everything | RBAC-SC-01/02; RM-PY-01..08; RA-PY-01..06; E2E-P3-01/09; MUT-20 |
 | CTL-02 Separation of duties | **implemented** | On-chain conflict check in `RWAToken`; requester/approver disjointness in the quorum; cross-contract audit | SOD-SC-01..05, F1; SIG-SC-06/22; GOV-SC-08; RA-PY-04/05; MUT-16 |
 | CTL-06 Governance timelock | **implemented** | `TimelockController` holds every admin role; quorum is the only proposer/canceller; self-administered | GOV-SC-01..09; INV-04..06; E2E-P3-08; MUT-21 |
 | CTL-07 Emergency pause | **implemented** | Independent pauser, immediate pause, governed unpause, runbook | PAU-SC-01..05; E2E-P3-07/08; MUT-19 |

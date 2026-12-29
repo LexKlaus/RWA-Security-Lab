@@ -1,7 +1,7 @@
 [project]
 name = "rwa-lab-backend"
 version = "0.1.0"
-description = "RWA Security Lab - off-chain platform API (Phase 1 skeleton: health and environment guard only)"
+description = "RWA Security Lab - off-chain platform API (investor and administrative API, Module 09)"
 requires-python = ">=3.13,<3.14"
 license = "MIT"
 dependencies = [
@@ -9,13 +9,16 @@ dependencies = [
   "uvicorn==0.57.0",
   "pydantic-settings==2.16.4",
   "httpx==0.29.0",
-  "psycopg[binary]==3.3.10",
+  "psycopg[binary,pool]==3.3.10",
   # Phase 2: keccak, ABI encoding and secp256k1 signatures for reserve attestations (Module 02)
   "eth-account==0.14.0",
   "eth-abi==6.0.0",
   "eth-utils==6.0.0",
   # Phase 3: role audit reads 05-access-control/role-matrix.yaml (same pin as the repository tools)
   "pyyaml==6.0.5",
+  # Phase 5: password hashing and field encryption for the API (Module 09)
+  "argon2-cffi==25.1.0",
+  "cryptography==51.0.1",
 ]
 
 [dependency-groups]
@@ -39,6 +42,7 @@ testpaths = [
   "../06-oracle-security/tests",
   "../07-vault-security/tests",
   "../08-cross-chain-security/tests",
+  "../09-web-api-security/tests",
 ]
 addopts = "-q -ra"
 pythonpath = ["."]

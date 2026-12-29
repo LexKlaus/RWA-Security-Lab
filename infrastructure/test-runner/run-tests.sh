@@ -2,10 +2,11 @@
 # Runs inside the test-runner container with the repository mounted at /repo.
 #   contracts : forge build + forge test (FOUNDRY_PROFILE=ci: 1024 fuzz runs, 256x32 invariants)
 #   tools     : Module 01 threat model + drift check, Module 05 role-matrix and storage-layout tests
-#   backend   : backend + Modules 02-08 off-chain tests (database tests run against the compose PostgreSQL)
+#   backend   : backend + Modules 02-09 off-chain tests (database tests run against the compose PostgreSQL)
 #   crosschain: Phase 4 two-chain end-to-end run (E2E-P4-01..12) on two Anvil nodes started inside the
 #               container, then the Echidna property run (ECH-01..07) on a fork of chain A
 # Usage: docker compose --profile tests run --rm tests [contracts|tools|backend|crosschain|all]   (default: all)
+# The portal unit tests (API-UI-xx) run when the portal image is built (docker compose build portal).
 # Repository-hygiene tests (REPO-xx) need git and run in CI and with `uv run pytest` on the host.
 set -uo pipefail
 cd /repo

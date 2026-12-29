@@ -26,6 +26,8 @@ contract IdentityRegistry is AccessControl, LabNetworkGuard {
     uint8 public constant TOPIC_ELIGIBLE_INVESTOR = 2;
 
     uint8 public constant MAX_REQUIRED_TOPICS = 8;
+    /// @dev Bounds the loop that adds up an identity's holdings on every transfer (CTL-09, TM-007).
+    uint8 public constant MAX_WALLETS_PER_IDENTITY = 10;
     /// @dev Upper bound on claim lifetime, so a claim cannot be written to last forever.
     uint64 public constant MAX_CLAIM_VALIDITY = 400 days;
 
@@ -43,7 +45,8 @@ contract IdentityRegistry is AccessControl, LabNetworkGuard {
     }
 
     mapping(address wallet => WalletIdentity) private _wallets;
-    mapping(bytes32 identityRef => uint256 walletCount) private _walletCount;
+    /// @dev All wallets currently linked to an identity, so per-identity limits can be evaluated on-chain.
+    mapping(bytes32 identityRef => address[] wallets) private _identityWallets;
     mapping(bytes32 identityRef => mapping(uint8 topic => Claim)) private _claims;
     mapping(address issuer => uint256 topicMask) private _issuerTopics;
     uint8[] private _requiredTopics;
@@ -66,6 +69,7 @@ contract IdentityRegistry is AccessControl, LabNetworkGuard {
     error IdentityRegistry__ZeroRef();
     error IdentityRegistry__AlreadyRegistered(address wallet);
     error IdentityRegistry__NotRegistered(address wallet);
+    error IdentityRegistry__TooManyWallets(bytes32 identityRef);
     error IdentityRegistry__UnknownIdentity(bytes32 identityRef);
     error IdentityRegistry__IssuerNotTrusted(address issuer, uint8 topic);
     error IdentityRegistry__InvalidExpiry(uint64 expiresAt);
@@ -93,8 +97,11 @@ contract IdentityRegistry is AccessControl, LabNetworkGuard {
         if (wallet == address(0)) revert IdentityRegistry__ZeroAddress();
         if (identityRef == bytes32(0)) revert IdentityRegistry__ZeroRef();
         if (_wallets[wallet].identityRef != bytes32(0)) revert IdentityRegistry__AlreadyRegistered(wallet);
+        if (_identityWallets[identityRef].length >= MAX_WALLETS_PER_IDENTITY) {
+            revert IdentityRegistry__TooManyWallets(identityRef);
+        }
         _wallets[wallet] = WalletIdentity({identityRef: identityRef, country: country});
-        _walletCount[identityRef] += 1;
+        _identityWallets[identityRef].push(wallet);
         emit IdentityRegistered(wallet, identityRef, country);
     }
 
@@ -102,7 +109,15 @@ contract IdentityRegistry is AccessControl, LabNetworkGuard {
         bytes32 ref = _wallets[wallet].identityRef;
         if (ref == bytes32(0)) revert IdentityRegistry__NotRegistered(wallet);
         delete _wallets[wallet];
-        _walletCount[ref] -= 1;
+        address[] storage linked = _identityWallets[ref];
+        uint256 n = linked.length;
+        for (uint256 i; i < n; ++i) {
+            if (linked[i] == wallet) {
+                linked[i] = linked[n - 1];
+                linked.pop();
+                break;
+            }
+        }
         emit IdentityRemoved(wallet, ref);
     }
 
@@ -118,6 +133,11 @@ contract IdentityRegistry is AccessControl, LabNetworkGuard {
 
     function countryOf(address wallet) external view returns (uint16) {
         return _wallets[wallet].country;
+    }
+
+    /// @notice Wallets currently linked to an identity (at most MAX_WALLETS_PER_IDENTITY).
+    function walletsOf(bytes32 identityRef) external view returns (address[] memory) {
+        return _identityWallets[identityRef];
     }
 
     function isRegistered(address wallet) public view returns (bool) {
@@ -159,7 +179,7 @@ contract IdentityRegistry is AccessControl, LabNetworkGuard {
         if (!isTrustedIssuer(msg.sender, topic)) {
             revert IdentityRegistry__IssuerNotTrusted(msg.sender, topic);
         }
-        if (_walletCount[identityRef] == 0) revert IdentityRegistry__UnknownIdentity(identityRef);
+        if (_identityWallets[identityRef].length == 0) revert IdentityRegistry__UnknownIdentity(identityRef);
         if (claimRef == bytes32(0)) revert IdentityRegistry__ZeroRef();
         if (expiresAt <= block.timestamp || expiresAt > block.timestamp + MAX_CLAIM_VALIDITY) {
             revert IdentityRegistry__InvalidExpiry(expiresAt);

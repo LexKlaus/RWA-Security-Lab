@@ -204,6 +204,24 @@ contract RWAToken is ERC20, SeparationOfDuties, Pausable, LabNetworkGuard {
         p[7] = [COMPLIANCE_ROLE, RECOVERY_AGENT_ROLE];
     }
 
+    // ------------------------------------------------------------------ holdings per identity (CTL-09)
+
+    /// @notice Total units held by all wallets currently linked to an identity.
+    function identityBalanceOf(bytes32 identityRef) public view returns (uint256 total) {
+        address[] memory linked = identityRegistry.walletsOf(identityRef);
+        for (uint256 i; i < linked.length; ++i) {
+            total += balanceOf(linked[i]);
+        }
+    }
+
+    /// @dev Moves between two wallets of the same identity (including recovery) do not change its total.
+    function _identityBalanceAfter(address from, address to, uint256 value) private view returns (uint256) {
+        bytes32 ref = identityRegistry.identityOf(to);
+        if (ref == bytes32(0)) return value; // unregistered receiver: Compliance refuses it anyway
+        uint256 current = identityBalanceOf(ref);
+        return from != address(0) && identityRegistry.identityOf(from) == ref ? current : current + value;
+    }
+
     // ------------------------------------------------------------------ the single balance-change hook (CTL-09)
 
     function _update(address from, address to, uint256 value) internal override whenNotPaused {
@@ -215,8 +233,13 @@ contract RWAToken is ERC20, SeparationOfDuties, Pausable, LabNetworkGuard {
             revert RWAToken__WalletFrozen(to);
         }
         if (to != address(0)) {
-            (bool ok, uint8 reason) =
-                compliance.check(recovery ? address(0) : from, to, value, balanceOf(to) + value);
+            (bool ok, uint8 reason) = compliance.check(
+                recovery ? address(0) : from,
+                to,
+                value,
+                balanceOf(to) + value,
+                _identityBalanceAfter(from, to, value)
+            );
             if (!ok) revert RWAToken__TransferNotCompliant(reason);
         }
         super._update(from, to, value);

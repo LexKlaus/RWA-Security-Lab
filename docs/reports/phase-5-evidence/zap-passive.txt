@@ -1,0 +1,10 @@
+ZAP {"version":"2.17.1"}
+== End-to-end run through ZAP (signed-in API traffic)
+12 passed, 0 failed (10 fictional accounts available)
+== Spider on the portal
+messages seen: {"numberOfMessages":"50"}
+== Alerts
+Informational Authentication Request Identified (CWE--1), 5 instance(s), e.g. http://portal:8080/api/v1/auth/login
+Informational Modern Web Application (CWE--1), 3 instance(s), e.g. http://portal:8080/
+Informational Session Management Response Identified (CWE--1), 3 instance(s), e.g. http://portal:8080/api/v1/auth/login
+PASS API-ZAP-01 0 Medium/High alert type(s)
