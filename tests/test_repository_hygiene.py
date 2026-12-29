@@ -1,5 +1,6 @@
 """Repository-wide hygiene tests (REPO-xx). They guard the security posture of the lab itself."""
 
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -84,6 +85,7 @@ IMPLEMENTED_MODULES = [
     "06-oracle-security",
     "07-vault-security",
     "08-cross-chain-security",
+    "09-web-api-security",
 ]
 ARTICLES = IMPLEMENTED_MODULES
 
@@ -195,7 +197,34 @@ def test_REPO_13_no_crlf_in_tracked_text_files():
 
 
 def test_REPO_14_compose_never_interpolates_db_password_into_a_url():
-    backend_env = _compose()["services"]["backend"]["environment"]
-    assert "LAB_DATABASE_URL" not in backend_env, "build the URL in the backend so the password is encoded"
-    assert backend_env["LAB_DB_PASSWORD"].startswith("${POSTGRES_PASSWORD:?")
-    assert backend_env["LAB_DB_HOST"] == "postgres"
+    services = _compose()["services"]
+    for name in ("backend", "migrate"):
+        env = services[name]["environment"]
+        assert "LAB_DATABASE_URL" not in env, "build the URL in the backend so the password is encoded"
+        assert env["LAB_DB_HOST"] == "postgres"
+    assert services["migrate"]["environment"]["LAB_DB_PASSWORD"].startswith("${POSTGRES_PASSWORD:?")
+
+
+def test_REPO_15_api_container_gets_no_owner_or_demo_credentials():
+    """Least privilege (CTL-22, CTL-27): the API uses the restricted role, and its secrets are files."""
+    backend = _compose()["services"]["backend"]
+    assert backend["environment"]["LAB_DB_USER"] == "rwa_app"
+    assert "POSTGRES_PASSWORD" not in str(backend)
+    assert not {k for k in backend["environment"] if re.search(r"PASSWORD|KEY|SECRET$", k)}
+    assert backend["volumes"] == ["lab-secrets:/var/lib/lab/secrets:ro"]
+
+
+def test_REPO_16_portal_dependencies_are_pinned_exactly_and_locked():
+    pkg = json.loads((ROOT / "frontend/package.json").read_text(encoding="utf-8"))
+    lock = json.loads((ROOT / "frontend/package-lock.json").read_text(encoding="utf-8"))
+    for name, version in {**pkg["dependencies"], **pkg["devDependencies"]}.items():
+        assert re.fullmatch(r"\d+\.\d+\.\d+", version), f"{name} is not pinned"
+        assert lock["packages"][f"node_modules/{name}"]["version"] == version
+    assert all("integrity" in p for path, p in lock["packages"].items() if path and not p.get("inBundle"))
+
+
+def test_REPO_17_portal_policy_allows_no_inline_or_foreign_script():
+    conf = (ROOT / "frontend/nginx.conf").read_text(encoding="utf-8")
+    policy = re.search(r'Content-Security-Policy "([^"]+)"', conf)[1]
+    assert "default-src 'none'" in policy and "script-src 'self';" in policy and "frame-ancestors 'none'" in policy
+    assert "unsafe" not in policy and "http" not in policy and "*" not in policy

@@ -23,10 +23,17 @@ cat > "$tmp/contracts/src/identity/BadRegistry.sol" <<'SOL'
 pragma solidity 0.8.39;
 contract BadRegistry { struct Investor { string legalName; bytes32 ref; } mapping(address => string) emails; }
 SOL
+mkdir -p "$tmp/backend/app/api" "$tmp/frontend/src"
+cat > "$tmp/backend/app/api/bad_sql.py" <<'PY'
+def find(conn, name):
+    return conn.execute(f"SELECT * FROM users WHERE username = '{name}'")
+PY
+echo 'const A = () => <p dangerouslySetInnerHTML={{ __html: x }} />;' > "$tmp/frontend/src/Bad.tsx"
+echo 'localStorage.setItem("token", t);' > "$tmp/frontend/src/bad.ts"
 (cd "$tmp" && git init -q && git add -A)
 out=$(cd "$tmp" && SEMGREP_ENABLE_VERSION_CHECK=0 semgrep scan --config "$root/.semgrep/" --metrics off \
       --disable-version-check --json 2>/dev/null)
-expected="rwa-lab-hardcoded-private-key rwa-lab-public-rpc-url rwa-lab-python-requests-verify-false rwa-lab-solidity-floating-pragma rwa-lab-solidity-no-string-pii rwa-lab-solidity-tx-origin-auth"
+expected="rwa-lab-hardcoded-private-key rwa-lab-portal-raw-html rwa-lab-portal-web-storage rwa-lab-public-rpc-url rwa-lab-python-requests-verify-false rwa-lab-solidity-floating-pragma rwa-lab-solidity-no-string-pii rwa-lab-solidity-tx-origin-auth rwa-lab-sql-built-from-data"
 got=$(echo "$out" | python3 -c 'import json,sys; print(" ".join(sorted({r["check_id"].split(".")[-1] for r in json.load(sys.stdin)["results"]})))')
 echo "expected: $expected"
 echo "fired:    $got"

@@ -155,6 +155,9 @@ def test_API_AUTH_14_disabling_an_account_ends_its_session_at_once(lab):
     with lab.owner() as conn:
         conn.execute("UPDATE users SET disabled = true WHERE username = 'issuer.one'")
     assert c.get(f"{API}/admin/assets").status_code == 401
+    # Found by the control-removal check (API-MUT-11): the account must also be unable to sign in again.
+    r = _post_login(lab, "issuer.one", lab.template.credentials["issuer.one"][0])
+    assert r.status_code == 401 and "set-cookie" not in r.headers
 
 
 @pytest.mark.parametrize("token", ["", "x", "' OR 1=1 --", "a" * 5000])

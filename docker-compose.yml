@@ -1,8 +1,10 @@
-# RWA Security Lab - minimal local development environment (Phase 1).
+# RWA Security Lab - local environment: Anvil, PostgreSQL, API and portal.
 #
 # Security posture (see ARCHITECTURE.md section 8 and ADR-0004):
 #   * Every published port is bound to 127.0.0.1 only. Nothing is exposed on the LAN.
 #   * No secret has a default value; Compose refuses to start without a .env file (copy .env.example).
+#   * Phase 5 secrets (API database password, data key, webhook secret) are generated on first start into the
+#     volume "lab-secrets". They are never in this file, in .env or in a container's environment.
 #   * Images are pinned by digest, or built locally from checksum-verified release artifacts.
 #   * Anvil is a throwaway development chain. Its accounts are well-known test accounts with no value.
 #
@@ -67,27 +69,81 @@ services:
       retries: 20
     restart: unless-stopped
 
-  backend:
+  # One-shot: creates the Phase 5 secrets if they do not exist yet.
+  secrets-init:
     build:
       context: backend
-    image: rwa-lab/backend:0.1.0
+    image: rwa-lab/backend:0.5.0
+    command: ["python", "-m", "app.tools.init_secrets"]
+    environment: &lab-dirs
+      LAB_SECRETS_DIR: /var/lib/lab/secrets
+      LAB_DEMO_DIR: /var/lib/lab/demo
+    volumes: ["lab-secrets:/var/lib/lab/secrets", "lab-demo:/var/lib/lab/demo"]
+    network_mode: none
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+
+  # One-shot: the only service that uses the database owner account. It applies migrations, loads the fictional
+  # data and creates the restricted role "rwa_app" that the API uses.
+  migrate:
+    image: rwa-lab/backend:0.5.0
+    command: ["python", "-m", "app.db.migrate", "--seed", "--app-role", "--demo-users"]
+    environment:
+      <<: *lab-dirs
+      LAB_DB_HOST: postgres
+      LAB_DB_NAME: ${POSTGRES_DB:-rwa_lab}
+      LAB_DB_USER: ${POSTGRES_USER:-rwa_lab}
+      # Passed as a separate part, not inside a URL, so the password may contain any character (@ # / : % ...).
+      LAB_DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      LAB_APP_DB_PASSWORD_FILE: /var/lib/lab/secrets/lab_db_password
+    volumes: ["lab-secrets:/var/lib/lab/secrets:ro", "lab-demo:/var/lib/lab/demo:ro"]
+    depends_on:
+      secrets-init: {condition: service_completed_successfully}
+      postgres: {condition: service_healthy}
+    networks: [lab]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+
+  backend:
+    image: rwa-lab/backend:0.5.0
     environment:
       LAB_ENVIRONMENT: local
       LAB_RPC_URL: http://anvil:8545
       LAB_EXPECTED_CHAIN_ID: "31337"
-      # Database settings are passed as separate parts, not as one URL, so the password may contain any
-      # character (@ # / : % ...). The backend percent-encodes each part itself (backend/app/config.py).
+      # The API connects as the restricted role. Its password, the data key and the webhook secret are files in
+      # LAB_SECRETS_DIR (backend/app/config.py). It never receives the owner password or the demo accounts.
+      LAB_SECRETS_DIR: /var/lib/lab/secrets
       LAB_DB_HOST: postgres
       LAB_DB_PORT: "5432"
       LAB_DB_NAME: ${POSTGRES_DB:-rwa_lab}
-      LAB_DB_USER: ${POSTGRES_USER:-rwa_lab}
-      LAB_DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      LAB_DB_USER: rwa_app
+      LAB_PORTAL_ORIGINS: "http://127.0.0.1:${PORTAL_HOST_PORT:-8080},http://localhost:${PORTAL_HOST_PORT:-8080}"
+    volumes: ["lab-secrets:/var/lib/lab/secrets:ro"]
     ports:
       - "127.0.0.1:${BACKEND_HOST_PORT:-8000}:8000"
     depends_on:
       anvil:
         condition: service_healthy
-      postgres:
+      migrate:
+        condition: service_completed_successfully
+    networks: [lab]
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    restart: unless-stopped
+
+  # Investor and staff portals (Module 09): static files and a same-origin proxy to the API.
+  portal:
+    build:
+      context: frontend
+    image: rwa-lab/portal:0.5.0
+    ports:
+      - "127.0.0.1:${PORTAL_HOST_PORT:-8080}:8080"
+    depends_on:
+      backend:
         condition: service_healthy
     networks: [lab]
     read_only: true
@@ -95,6 +151,32 @@ services:
     security_opt: ["no-new-privileges:true"]
     cap_drop: ["ALL"]
     restart: unless-stopped
+
+  # Prints the fictional portal accounts and their current one-time codes:
+  #   docker compose run --rm demo-accounts
+  demo-accounts:
+    profiles: ["tools"]
+    image: rwa-lab/backend:0.5.0
+    command: ["python", "-m", "app.tools.init_secrets", "--show"]
+    environment: {LAB_DEMO_DIR: /var/lib/lab/demo}
+    volumes: ["lab-demo:/var/lib/lab/demo:ro"]
+    network_mode: none
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+
+  # Module 09 end-to-end checks against the running stack (E2E-P5-xx):
+  #   docker compose run --rm portal-e2e
+  portal-e2e:
+    profiles: ["tools"]
+    image: rwa-lab/backend:0.5.0
+    command: ["python", "-m", "app.tools.portal_e2e"]
+    environment: *lab-dirs
+    volumes: ["lab-secrets:/var/lib/lab/secrets:ro", "lab-demo:/var/lib/lab/demo:ro"]
+    networks: [lab]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
 
   # Whole automated test suite in a container (no Foundry, Python or uv needed on the host). Not started by
   # `docker compose up`. Run:  docker compose --profile tests run --rm tests     (see docs/RUNNING_TESTS.md)
@@ -124,3 +206,5 @@ networks:
 
 volumes:
   pgdata:
+  lab-secrets:
+  lab-demo:

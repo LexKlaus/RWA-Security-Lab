@@ -1,4 +1,4 @@
-# RWA Security Lab API (Phase 1 skeleton). Base image pinned by digest (ADR-0003).
+# RWA Security Lab API (also used by the one-shot migration and secret tools). Base image pinned by digest (ADR-0003).
 FROM python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_PROJECT_ENVIRONMENT=/opt/venv UV_COMPILE_BYTECODE=1
@@ -9,6 +9,8 @@ COPY pyproject.toml uv.lock ./
 # --frozen: install exactly what uv.lock records (versions and hashes); fail if the lock is stale.
 RUN uv sync --frozen --no-dev --no-install-project
 COPY app ./app
+# New named volumes take over the owner of these directories, so the unprivileged user can write to them.
+RUN install -d -o app -g app -m 0700 /var/lib/lab/secrets /var/lib/lab/demo
 USER app
 ENV PATH=/opt/venv/bin:$PATH
 EXPOSE 8000
